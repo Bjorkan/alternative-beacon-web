@@ -7,6 +7,7 @@ import { Dropdown } from "./Dropdown";
 import { fieldButtonClass, FIELD_LABEL_CLASS, FIELD_VALUE_CLASS } from "./sheet-field";
 import { FieldChevron } from "./FieldChevron";
 import { SheetOptionList } from "./SheetOptionList";
+import { navigateOptions } from "./option-navigation";
 
 interface SelectOption {
   value: string;
@@ -72,7 +73,7 @@ export function SelectDropdown({ label, options, value, onChange, align = "right
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2">
               <SheetOptionList
                 mode="single"
-          label={label}
+                label={label}
                 options={options}
                 isSelected={(v) => v === value}
                 onPick={(v) => { onChange(v); close(); }}
@@ -112,7 +113,7 @@ export function SelectDropdown({ label, options, value, onChange, align = "right
           emptyLabel={hideAll && options.length === 0 ? t("common.noOptions") : undefined}
         />
       ) : (
-        <div role="listbox" aria-label={label}>
+        <div role="listbox" aria-label={label} onKeyDown={navigateOptions}>
           {!hideAll && (
             <button
               type="button"

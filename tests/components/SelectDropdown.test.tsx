@@ -88,3 +88,17 @@ it("reports desktop expansion and restores focus after picking an option", () =>
   expect(trigger).toHaveFocus();
   expect(trigger).toHaveAttribute("aria-expanded", "false");
 });
+
+it("moves keyboard focus through options without selecting until activation", () => {
+  const change = vi.fn();
+  render(<SelectDropdown label="Type" options={options} value="b" onChange={change} />);
+  fireEvent.click(screen.getByRole("button", { name: /Type/ }));
+  const first = screen.getByRole("option", { name: "Alpha" });
+  const last = screen.getByRole("option", { name: "Beta" });
+  first.focus();
+  fireEvent.keyDown(first, { key: "ArrowDown" });
+  expect(last).toHaveFocus();
+  expect(change).not.toHaveBeenCalled();
+  fireEvent.keyDown(last, { key: "Home" });
+  expect(screen.getByRole("option", { name: "All" })).toHaveFocus();
+});

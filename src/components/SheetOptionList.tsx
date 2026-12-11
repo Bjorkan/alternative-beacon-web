@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { navigateOptions } from "./option-navigation";
 
 interface Option {
   value: string;
@@ -60,6 +61,7 @@ export function SheetOptionList({ mode, options, isSelected, onPick, firstRow, h
       <div
         role="listbox"
         aria-label={label}
+        onKeyDown={navigateOptions}
         aria-multiselectable={mode === "multi" ? true : undefined}
         className="max-h-[40dvh] overflow-y-auto overscroll-contain"
       >

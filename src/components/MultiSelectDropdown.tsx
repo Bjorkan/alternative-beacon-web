@@ -4,6 +4,7 @@ import { useClickOutside } from "../hooks/useClickOutside";
 import { fieldButtonClass, FIELD_LABEL_CLASS, FIELD_VALUE_CLASS } from "./sheet-field";
 import { FieldChevron } from "./FieldChevron";
 import { SheetOptionList } from "./SheetOptionList";
+import { navigateOptions } from "./option-navigation";
 
 interface Option {
   value: string;
@@ -161,7 +162,7 @@ export function MultiSelectDropdown({ label, options, selected, onChange, search
             </button>
           </div>
 
-          <div className="max-h-64 overflow-y-auto" role="listbox" aria-label={label} aria-multiselectable="true">
+          <div className="max-h-64 overflow-y-auto" role="listbox" aria-label={label} aria-multiselectable="true" onKeyDown={navigateOptions}>
             {filtered.map((opt) => {
               const isSelected = selected.includes(opt.value);
               return (

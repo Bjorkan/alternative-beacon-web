@@ -126,7 +126,7 @@ describe("packet reception evidence", () => {
     const section = screen.getByRole("region", { name: "Observations" });
     expect(within(section).getByText("Path 12").closest("details")).toHaveAttribute("open");
     expect(within(section).queryByText("Path 4")).not.toBeInTheDocument();
-    fireEvent.click(within(section).getByRole("button", { name: "Load more (9 left)" }));
+    fireEvent.click(within(section).getByRole("button", { name: "Load more (8 left)" }));
     expect(within(section).getByText("Path 4")).toBeInTheDocument();
     expect(within(section).getByText("Path 6")).toBeInTheDocument();
     expect(within(section).queryByText("Path 7")).not.toBeInTheDocument();
@@ -167,10 +167,11 @@ describe("transport scope", () => {
     d.scope = "#yow";
     return d;
   };
-  it("boxes the summary scope chip like the type badge", () => {
+  it("presents summary scope as metadata without decorative borders", () => {
     render(<MemoryRouter><PacketAnalyzerDrawer detail={transport()} selectedObservationId={null} onClose={() => {}} /></MemoryRouter>);
     const chip = within(screen.getByText("Summary").parentElement!).getByText("#yow");
-    expect((chip.getAttribute("class") ?? "").split(/\s+/)).toEqual(expect.arrayContaining(["border", "px-2", "py-0.5"]));
+    expect(chip).toHaveClass("font-mono", "text-secondary");
+    expect(chip).not.toHaveClass("border");
   });
   it("breaks the transport codes out of the frame and shows the matched scope", () => {
     render(<MemoryRouter><PacketAnalyzerDrawer detail={transport()} selectedObservationId={null} onClose={() => {}} /></MemoryRouter>);
