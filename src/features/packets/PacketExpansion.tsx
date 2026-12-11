@@ -17,7 +17,7 @@ const SKELETON_ROW_CAP = 12;
 
 // full-width and taller below md for a real tap target; desktop keeps its inline density
 const ACTION_BUTTON_CLASS =
-  "border border-border rounded-sm w-full md:w-auto px-3 py-2 md:px-2 md:py-0.5 text-[11px] md:text-[10px] bg-bg-raised text-text-normal hover:bg-text-normal/3 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors";
+  "border border-border rounded-sm w-full md:w-auto px-3 py-2 md:px-2 md:py-0.5 text-xs bg-bg-raised text-text-normal hover:bg-text-normal/3 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors";
 
 interface Props {
   packet: PacketSummary;
@@ -42,7 +42,7 @@ export function PacketExpansion({ packet, onOpenAnalyzer, onViewPath, selectedOb
   // The summary already knows the count is zero, so skip the fetch-driven states entirely rather
   // than showing a blank (0-row) skeleton while it loads.
   const noObservations = packet.observationCount === 0;
-  const emptyState = <div className="text-[10px] text-text-dim py-2">{t("packetRow.noObservations")}</div>;
+  const emptyState = <div className="text-xs text-text-muted py-2">{t("packetRow.noObservations")}</div>;
   // Picking an observation is the way into the analyzer — it opens on the one you clicked.
   const handleSelectObservation = useCallback(
     (id: number) => {
@@ -52,11 +52,10 @@ export function PacketExpansion({ packet, onOpenAnalyzer, onViewPath, selectedOb
     [onSelectObservation, onOpenAnalyzer],
   );
 
-  // below md the expansion is the bottom half of the tapped card (the row's own border-b is the
-  // divider); at md+ it stays the flat left-accented strip.
+  // The expansion is a continuous strip under its disclosure row on either layout.
   return (
-    <div data-testid="packet-expansion" className="bg-bg-surface border border-t-0 border-primary rounded-b-md px-3.5 py-2 md:border-0 md:border-l-2 md:rounded-none md:pl-6 md:pr-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] md:text-[10px] text-text-muted pb-2">
+    <div data-testid="packet-expansion" className="bg-bg-surface border-b border-primary px-3 py-2 md:pl-6 md:pr-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted pb-2">
         {/* the mobile card header right above already names the latest observer */}
         <span className="hidden md:inline">
           {t("packetRow.observer")}{" "}
@@ -81,7 +80,7 @@ export function PacketExpansion({ packet, onOpenAnalyzer, onViewPath, selectedOb
       {/* capped scroller is desktop-only; on touch it would trap the page scroll */}
       <div data-testid="observation-scroller" className="md:max-h-[360px] md:overflow-y-auto">
         {isError ? (
-          <div className="flex flex-wrap items-center gap-3 text-[11px] md:text-[10px] text-danger py-2">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-danger py-2">
             <span>{t("packetRow.loadFailed")}</span>
             <button type="button" onClick={() => refetch()} className={ACTION_BUTTON_CLASS}>
               {t("observerPage.retry")}
@@ -105,7 +104,7 @@ export function PacketExpansion({ packet, onOpenAnalyzer, onViewPath, selectedOb
           // The table's eight columns need ~407px, so below md its Path column lands off-screen
           // behind a nested sideways scroll. Cards give the path a full-width row of its own.
           isMobile ? (
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col">
               {data.observations.map((o) => (
                 <ObservationCard
                   key={o.id}

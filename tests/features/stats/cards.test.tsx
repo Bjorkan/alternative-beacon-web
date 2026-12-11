@@ -59,3 +59,16 @@ it("makes a sparkline with data a named button, and nothing else", () => {
   render(<StatCard label="Noise" value="-110" accent="red" spark={[1, 2]} />);
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
+
+it("keeps analytics sections flat and reserves boxes for independently arranged modules", () => {
+  const { rerender, container } = render(<Card title="Traffic">data</Card>);
+  expect(container.firstElementChild).toHaveClass("border-t");
+  expect(container.firstElementChild).not.toHaveClass("rounded-lg");
+  rerender(<Card boxed title="Traffic">data</Card>);
+  expect(container.firstElementChild).toHaveClass("rounded-lg", "border");
+});
+it("does not reserve chart space for a metric without a series", () => {
+  const { container } = render(<StatCard label="Count" value="8" accent="red" />);
+  expect(container.querySelector("svg")).toBeNull();
+  expect(container.firstElementChild?.lastElementChild).toBeEmptyDOMElement();
+});

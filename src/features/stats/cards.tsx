@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { EChart } from "./EChart";
 import type { EChartsOption } from "./echarts-setup";
 
-// Titled surface card matching the app's panel language.
+// Analytics sections share the page surface. Independent movable Atlas modules opt into a box.
 export function Card({
   title,
   right,
@@ -11,6 +11,7 @@ export function Card({
   className,
   wrap,
   below,
+  boxed = false,
 }: {
   title: ReactNode;
   right?: ReactNode;
@@ -18,9 +19,10 @@ export function Card({
   className?: string;
   wrap?: boolean; // let `right` drop under the title when the card is too narrow for both
   below?: ReactNode; // a full-width row under the title and `right`
+  boxed?: boolean;
 }) {
   return (
-    <div className={`min-w-0 rounded-lg border border-border bg-bg-surface p-3.5 ${className ?? ""}`}>
+    <div className={`min-w-0 ${boxed ? "rounded-lg border border-border bg-bg-surface p-3.5" : "border-t border-border pt-3 pb-2"} ${className ?? ""}`}>
       <div className={`${below ? "mb-1.5" : "mb-2.5"} flex items-center justify-between gap-2 ${wrap ? "flex-wrap" : ""}`}>
         <div className="min-w-0 break-words text-sm font-semibold text-text-bright">{title}</div>
         {right}
@@ -118,13 +120,13 @@ export function StatCard({
   onSparkClick?: () => void; // makes a sparkline that has data a button
   sparkLabel?: string; // that button's accessible name
 }) {
-  const sparkline = spark ? <Sparkline values={spark} color={accent} markPeak={markPeak} interpolateGaps={interpolateGaps} /> : sparkSpacer;
+  const sparkline = spark?.some((v) => v !== null) ? <Sparkline values={spark} color={accent} markPeak={markPeak} interpolateGaps={interpolateGaps} /> : null;
   const clickable = !!onSparkClick && !visual && !presence && !!spark?.some((v) => v !== null);
   return (
     <div className="flex min-w-0 flex-col border-t border-border px-1.5 py-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
         <span className="min-w-0 break-words text-xs font-medium text-text-normal">{label}</span>
-        {sublabel && <span className={`min-w-0 max-w-full text-[11px] text-text-muted ${wrapSublabel ? "" : "truncate"}`}>{sublabel}</span>}
+        {sublabel && <span className={`min-w-0 max-w-full text-[11px] text-text-muted ${wrapSublabel ? "break-words" : "truncate"}`}>{sublabel}</span>}
       </div>
       <div className={`mt-0.5 break-words font-mono text-xl font-semibold tabular-nums text-text-bright ${compact ? "" : "sm:text-2xl"}`}>{value}</div>
       <div className="mt-auto">

@@ -41,10 +41,10 @@ export function ObserverSidebar({ observers, filtered, isPending, isError, unsup
   // Incomplete coverage is a footnote in the tip; counts missing altogether changes the list, so that stays visible.
 
   return (
-    <div className="flex min-h-0 w-full flex-col bg-bg-base md:rounded-lg md:border md:border-border md:bg-bg-surface md:p-3.5">
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-2 md:mb-2.5 md:border-0 md:p-0">
+    <div className="flex min-h-0 w-full flex-col bg-bg-base md:border-r md:border-border">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-3 py-2">
         <div className="flex items-center gap-1.5">
-          <div className="hidden font-mono text-[11px] font-semibold uppercase tracking-wider text-text-normal md:block">{t("tabs.Observers")}</div>
+          <div className="hidden text-sm font-semibold text-text-bright md:block">{t("tabs.Observers")}</div>
           {windowEnd != null && <InfoTip text={[
             partial && t("observerPage.countsPartial"),
             t("observerPage.directoryPeriod"),
@@ -53,7 +53,7 @@ export function ObserverSidebar({ observers, filtered, isPending, isError, unsup
         </div>
         <div className="ml-auto flex items-center gap-2">
           {onRefresh && !unsupported && <button type="button" onClick={onRefresh} disabled={isPending || isFetchingNextPage}
-            className="font-mono text-[10px] text-primary disabled:opacity-50">{t("observerPage.refresh")}</button>}
+            className="text-xs text-primary underline-offset-2 hover:underline disabled:opacity-50">{t("observerPage.refresh")}</button>}
           <Segmented size="sm" ariaLabel={t("observerPage.sort")} value={sort} onChange={v => onSortChange(v as ObserverDirectorySort)}
             options={[{ value: "traffic", label: t("observerPage.sortActivity") }, { value: "name", label: t("observerPage.sortName") }]} />
         </div>
@@ -66,21 +66,21 @@ export function ObserverSidebar({ observers, filtered, isPending, isError, unsup
         : isPending ? <div className={messageClass}>{t("common.loading")}</div>
         : isError && observers.length === 0 ? retry
         : observers.length === 0 ? <div className={messageClass}>{t(filtered ? "observerPage.noMatches" : "observerPage.none")}</div>
-        : <div ref={scroller} onScroll={loadNearEnd} className="min-h-0 overflow-y-auto md:-mx-1 md:px-1">
-          <div role="listbox" aria-label={t("tabs.Observers")} className="flex flex-col md:gap-0.5">
+        : <div ref={scroller} onScroll={loadNearEnd} className="min-h-0 overflow-y-auto">
+          <div role="listbox" aria-label={t("tabs.Observers")} className="flex flex-col">
             {observers.map(o => {
               const active = o.id === selectedId;
               const count = o.observationCount;
               return (
                 <button key={o.id} type="button" role="option" aria-selected={active} onClick={() => onSelect(o.id)}
-                  className={`relative shrink-0 overflow-hidden border-b border-l-2 border-b-border-subtle px-4 py-3 text-left md:rounded md:border-b-0 md:px-2.5 md:py-1.5 transition-colors ${
-                    active ? "border-primary bg-primary/10" : "border-transparent hover:bg-text-normal/3"
+                  className={`relative shrink-0 overflow-hidden border-b border-border-subtle px-3 py-2.5 text-left md:py-2 transition-colors ${
+                    active ? "bg-primary/10 outline outline-1 -outline-offset-1 outline-primary" : "hover:bg-text-normal/3"
                   }`}>
-                  {count != null && maxObservationCount != null && <div className="absolute inset-y-0 left-0 bg-secondary/8 md:bg-secondary/15"
+                  {count != null && maxObservationCount != null && <div className="absolute bottom-0 left-0 h-0.5 bg-secondary/60"
                     style={{ width: `${maxObservationCount > 0 ? Math.min(1, Math.max(0, count / maxObservationCount)) * 100 : 0}%` }} aria-hidden />}
                   <div className="relative flex items-center gap-2">
                     <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${deriveObserverStatus(o) === "online" ? "bg-green" : "bg-text-dim/30"}`} />
-                    <span className={`min-w-0 flex-1 truncate font-mono text-[13px] md:text-[12px] ${active ? "text-text-bright" : "text-text-normal"}`}><EmojiText text={nameOf(o)} /></span>
+                    <span className={`min-w-0 flex-1 truncate text-[13px] ${active ? "text-text-bright" : "text-text-normal"}`}><EmojiText text={nameOf(o)} /></span>
                     <span className="shrink-0 font-mono text-[11px] tabular-nums text-text-muted">{count != null && maxObservationCount != null ? formatCount(count) : "-"}</span>
                   </div>
                 </button>

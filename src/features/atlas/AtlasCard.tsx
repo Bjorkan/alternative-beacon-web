@@ -567,7 +567,7 @@ export function AtlasCard({
   };
 
   return (
-    <Card title={title} right={actions} below={tagRow} className={`flex h-full flex-col ${editing ? "border-dashed" : ""}`}>
+    <Card boxed title={title} right={actions} below={tagRow} className={`flex h-full flex-col ${editing ? "border-dashed" : ""}`}>
       {views.length > 1 && (
         <ViewTabs className="mb-3" ariaLabel={t("atlas.view")} views={views} value={view} onChange={changeView} label={(value) => t(VIEW_LABEL[value])} />
       )}

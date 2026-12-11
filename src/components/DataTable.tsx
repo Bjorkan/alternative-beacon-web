@@ -154,6 +154,7 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
                   data-index={index}
                   ref={measureRow}
                   type="button"
+                  aria-pressed={isSelected}
                   className={`w-full text-left px-3 py-2.5 ${divider} border-l-2 cursor-pointer transition-colors ${
                     isSelected
                       ? "bg-primary/10 border-l-primary"
@@ -188,15 +189,15 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
             </colgroup>
           )}
           <thead className="sticky top-0 bg-bg-surface z-10">
-            <tr className="text-text-muted text-[11px] uppercase tracking-wider border-b border-border" aria-rowindex={virtualize ? 1 : undefined}>
+            <tr className="font-sans text-text-normal text-xs border-b border-border" aria-rowindex={virtualize ? 1 : undefined}>
               {columns.map((col) => {
                 const id = col.id ?? col.header;
                 if (!col.sortValue) {
-                  return <th key={id} className="text-left px-4 py-2 font-medium">{col.header}</th>;
+                  return <th key={id} scope="col" className="text-left px-4 py-2 font-medium">{col.header}</th>;
                 }
                 const active = sort.id === id;
                 return (
-                  <th key={id} className="text-left px-4 py-2 font-medium">
+                  <th key={id} scope="col" aria-sort={active ? sort.direction === "asc" ? "ascending" : "descending" : undefined} className="text-left px-4 py-2 font-medium">
                     <button
                       type="button"
                       onClick={() => toggleSort(id, col.firstSortDirection)}
@@ -225,6 +226,14 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
                   data-index={index}
                   ref={measureRow}
                   aria-rowindex={virtualize ? index + 2 : undefined}
+                  tabIndex={0}
+                  aria-selected={isSelected}
+                  onKeyDown={(e) => {
+                    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      if (!e.repeat) onSelect(isSelected ? null : key);
+                    }
+                  }}
                   className={`border-b border-border/40 border-l-2 cursor-pointer transition-colors ${
                     isSelected
                       ? "bg-primary/10 border-l-primary"

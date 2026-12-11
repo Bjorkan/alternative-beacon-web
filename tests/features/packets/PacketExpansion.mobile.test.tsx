@@ -108,13 +108,14 @@ describe("PacketExpansion below md", () => {
     expect(screen.getByText("8.00 dB")).toBeInTheDocument();
   });
 
-  // the expansion is the unfolded bottom half of the tapped card, not a separate square slab
-  it("frames itself as a continuation of the packet card", () => {
+  // The expansion shares the disclosure list surface.
+  it("uses a flat continuation of the packet row", () => {
     usePacketDetail.mockReturnValue({ data: detail([obs(1)]) });
     render(<PacketExpansion {...props} />);
 
     const cls = tokens(screen.getByTestId("packet-expansion"));
-    expect(cls).toEqual(expect.arrayContaining(["border", "border-t-0", "rounded-b-md", "px-3.5"]));
+    expect(cls).toEqual(expect.arrayContaining(["border-b", "border-primary", "px-3"]));
+    expect(cls).not.toContain("rounded-b-md");
   });
 
   // the card header directly above already names the latest observer, so the strip's copy is noise
@@ -132,9 +133,9 @@ describe("PacketExpansion below md", () => {
 
     const button = screen.getByRole("button", { name: "Map all paths" });
     expect(tokens(button)).toEqual(
-      expect.arrayContaining(["w-full", "md:w-auto", "py-2", "md:py-0.5", "text-[11px]", "md:text-[10px]"]),
+      expect.arrayContaining(["w-full", "md:w-auto", "py-2", "md:py-0.5", "text-xs"]),
     );
-    expect(tokens(button.parentElement!)).toEqual(expect.arrayContaining(["text-[11px]", "md:text-[10px]"]));
+    expect(tokens(button.parentElement!)).toEqual(expect.arrayContaining(["text-xs"]));
   });
 
   it("gives the retry action the same touch sizing", () => {

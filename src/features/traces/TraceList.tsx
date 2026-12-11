@@ -35,14 +35,14 @@ function TracePathPreview({ hashes, snrs }: { hashes: string[]; snrs: number[] }
           <span key={i} className="contents">
             {i > 0 && <span className="text-text-dim" aria-hidden>→</span>}
             <span className="inline-flex flex-col items-center gap-0.5">
-              <span className="px-1.5 py-px rounded-sm bg-primary/6 text-primary font-mono text-[11px] font-semibold">
+              <span className="px-1 py-px text-text-normal font-mono text-xs font-semibold">
                 {hash.toUpperCase()}
               </span>
               {/* keep a sub-line on every hop (SNR or a placeholder) so the badges across the row line up */}
               {snr != null ? (
-                <span className={`font-mono text-[10px] ${sigClass}`}>{formatSnr(snr)} dB</span>
+                <span className={`font-mono text-[11px] ${sigClass}`}>{formatSnr(snr)} dB</span>
               ) : (
-                <span className="font-mono text-[10px] text-text-dim" aria-hidden>-</span>
+                <span className="font-mono text-[11px] text-text-dim" aria-hidden>-</span>
               )}
             </span>
           </span>
@@ -52,7 +52,7 @@ function TracePathPreview({ hashes, snrs }: { hashes: string[]; snrs: number[] }
   );
 }
 
-// A trace tag as a selectable card, echoing PacketRow's look so the tab reads like the Packets tab.
+// Trace tags share a continuous list surface with their path evidence.
 function TraceTagCard({ tag, selected, onSelect }: {
   tag: TraceTagSummary;
   selected: boolean;
@@ -61,16 +61,17 @@ function TraceTagCard({ tag, selected, onSelect }: {
   const { t } = useTranslation();
   return (
     <div
-      className={`bg-bg-surface border rounded-md px-3.5 py-2.5 cursor-pointer ${
-        selected ? "border-primary bg-primary/10" : "border-border hover:border-text-dim/30 hover:bg-bg-raised/50"
+      className={`border-b border-border-subtle px-3 py-2.5 cursor-pointer ${
+        selected ? "bg-primary/10 outline outline-1 -outline-offset-1 outline-primary" : "hover:bg-bg-raised/50"
       }`}
       onClick={() => onSelect(tag.traceTag)}
+      role="button"
       aria-pressed={selected}
       tabIndex={0}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
-          onSelect(tag.traceTag);
+          if (!e.repeat) onSelect(tag.traceTag);
         }
       }}
     >
@@ -109,7 +110,7 @@ export function TraceList({ onAnalyze, onViewNode }: TraceListProps) {
     }
   }, [regionKey]);
 
-  const { data: tags, isLoading } = useQuery({
+  const { data: tags, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ["traces", regionKey, typeFilter],
     queryFn: () => getTraces(iatas, { limit: TRACE_LIST_LIMIT, type: typeFilter || undefined }),
     staleTime: 30_000,
@@ -133,15 +134,21 @@ export function TraceList({ onAnalyze, onViewNode }: TraceListProps) {
             />
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
+        <div className="flex-1 overflow-y-auto flex flex-col">
           {isLoading || isResolved === false ? (
             <SkeletonRows rows={8} />
-          ) : (tags?.length ?? 0) === 0 ? (
-            <EmptyState title={t("traces.empty")} />
           ) : (
-            tags!.map((tag) => (
-              <TraceTagCard key={tag.traceTag} tag={tag} selected={tag.traceTag === selectedTag} onSelect={setSelectedTag} />
-            ))
+            <>
+              {isError && (
+                <div role="alert" className="flex items-center justify-between gap-3 border-b border-border px-3 py-2 text-sm text-danger">
+                  <span>{t("common.loadFailed")}</span>
+                  <button type="button" disabled={isFetching} className="min-h-9 px-2 text-primary underline disabled:opacity-50" onClick={() => void refetch()}>{t("observerPage.retry")}</button>
+                </div>
+              )}
+              {tags?.length ? tags.map((tag) => (
+                <TraceTagCard key={tag.traceTag} tag={tag} selected={tag.traceTag === selectedTag} onSelect={setSelectedTag} />
+              )) : !isError && <EmptyState title={t("traces.empty")} />}
+            </>
           )}
         </div>
       </div>

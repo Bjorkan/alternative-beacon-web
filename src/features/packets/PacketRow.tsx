@@ -15,33 +15,23 @@ interface PacketRowProps {
   onToggle: () => void;
 }
 
-// selectable packet card; observations live in the analyzer drawer
+// A compact disclosure row; observations expand directly below it.
 
 export function PacketRow({ packet, expanded, isFresh, onToggle }: PacketRowProps) {
   const { t } = useTranslation();
   const heardBy = t("packetRow.heardBy", { count: packet.observationCount });
   return (
-    <div
-      className={`group bg-bg-surface border rounded-md px-3.5 py-2.5 cursor-pointer ${
-        expanded
-          // squared bottom joins the expansion below into one unfolded card
-          ? "border-primary bg-primary/10 rounded-b-none"
-          : isFresh
-            ? "packet-fresh"
-            : "border-border hover:border-text-dim/30 hover:bg-bg-raised/50"
-      }`}
-      onClick={() => onToggle()}
-      aria-pressed={expanded}
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onToggle();
-        }
-      }}
+    <button
+      type="button"
+      className={`group block w-full min-w-0 border-b px-3 py-2 text-left cursor-pointer ${
+        expanded ? "border-primary bg-primary/10" : "border-border-subtle hover:bg-bg-raised/50"
+      } ${isFresh && !expanded ? "packet-fresh" : ""}`}
+      onClick={onToggle}
+      aria-expanded={expanded}
     >
-      <div className="flex items-center gap-2.5">
-        <span className="font-mono text-xs font-semibold text-primary tracking-wider">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span aria-hidden className={`shrink-0 text-text-muted transition-transform ${expanded ? "rotate-90" : ""}`}>›</span>
+        <span className="font-mono text-xs font-semibold text-primary">
           {formatHex(packet.packetHash)}
         </span>
         <Badge variant={payloadTypeVariant(packet.payloadType)}>
@@ -49,41 +39,40 @@ export function PacketRow({ packet, expanded, isFresh, onToggle }: PacketRowProp
         </Badge>
         <Tooltip label={heardBy}>
           <span
-            className="font-mono text-[11px] text-primary font-semibold whitespace-nowrap bg-primary/6 px-1.5 rounded-sm"
+            className="font-mono text-xs tabular-nums text-text-normal whitespace-nowrap"
             aria-label={heardBy}
           >
             ×{packet.observationCount}
           </span>
         </Tooltip>
-      </div>
+        <Timestamp value={packet.lastHeardAt} className="ml-auto shrink-0 text-xs tabular-nums text-text-muted" />
+      </span>
 
-      {packet.summary && <div className="mt-1 truncate font-mono text-[10px] text-text-muted tracking-wider" title={packet.summary}>{packet.summary}</div>}
+      {packet.summary && <span className="mt-1 block break-words text-sm text-text-bright">{packet.summary}</span>}
 
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-text-dim">
-        <span className="font-mono text-[11px] text-text-muted uppercase tracking-wider bg-text-muted/8 px-1.5 py-px rounded-sm">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-text-muted">
+        <span className="text-xs text-text-normal">
           {packet.routeTypeName || t("packetRow.unknown")}
         </span>
         {packet.scope && (
           <>
-            <span className="text-[6px] text-border" aria-hidden>·</span>
+            <span className="text-xs text-text-muted" aria-hidden>·</span>
             <span className="min-w-0 max-w-full" title={packet.scope}>
               <ScopeTag className="block truncate">{packet.scope}</ScopeTag>
             </span>
           </>
         )}
-        <span className="text-[6px] text-border" aria-hidden>·</span>
-        <Timestamp value={packet.lastHeardAt} />
         {packet.latestObserver && (
           <>
-            <span className="text-[6px] text-border" aria-hidden>·</span>
-            <span className="text-text-normal">{packet.latestObserver.displayName ?? packet.latestObserver.id.slice(0, 8)}</span>
-            <span className="text-[6px] text-border" aria-hidden>·</span>
-            <span className="font-mono font-bold text-primary text-[11px] tracking-wider">
+            <span className="text-xs text-text-muted" aria-hidden>·</span>
+            <span className="min-w-0 break-words text-text-normal">{packet.latestObserver.displayName ?? packet.latestObserver.id.slice(0, 8)}</span>
+            <span className="text-xs text-text-muted" aria-hidden>·</span>
+            <span className="font-mono font-medium text-text-muted text-xs">
               {packet.latestObserver.iata}
             </span>
           </>
         )}
-      </div>
-    </div>
+      </span>
+    </button>
   );
 }
