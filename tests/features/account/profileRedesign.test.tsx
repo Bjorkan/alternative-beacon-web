@@ -42,13 +42,14 @@ async function openRequests(list: ReturnType<typeof req>[]) {
 }
 
 describe("profile page", () => {
-  it("makes every section its own card with a heading", async () => {
+  it("gives every section a heading and a flat divider", async () => {
     vi.mocked(requests.list).mockResolvedValue({ limit: 3, requests: [] });
     renderAt("?tab=Map&view=profile", <AccountViews />);
     await screen.findByRole("heading", { name: "Profile" });
     for (const name of ["Account", "Password", "Telemetry requests", "Devices", "Delete account"]) {
       const card = screen.getByRole("region", { name });
-      expect(card.className).toContain("rounded-lg");
+      expect(card).toHaveClass("border-t");
+      expect(card).not.toHaveClass("rounded-lg");
       expect(within(card).getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();

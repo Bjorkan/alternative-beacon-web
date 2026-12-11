@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TraceDetailPanel } from "../../../src/features/traces/TraceDetailPanel";
 import { getTraceDetail } from "../../../src/api/client";
@@ -33,4 +33,13 @@ describe("TraceDetailPanel", () => {
     renderPanel([pkt({ rawPath: null, resolvedRoute: null })]);
     expect(await screen.findByText("no path")).toBeInTheDocument();
   });
+});
+
+it("reports a failed trace request and retries without claiming the trace is empty", async () => {
+  vi.mocked(getTraceDetail).mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce({ traceTag: "deadbeef", packets: [pkt({ rawPath: [{ hash: "cd", snr: 4 }] })] });
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={qc}><TraceDetailPanel tag="deadbeef" onClose={() => {}} onAnalyze={() => {}} /></QueryClientProvider>);
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /retry/i }));
+  expect(await screen.findByText("CD")).toBeInTheDocument();
 });

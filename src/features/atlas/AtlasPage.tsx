@@ -257,7 +257,7 @@ export function AtlasPage({ active = true, ...actions }: AtlasActions & { active
         {!isMobile && <InfoTip text={t("atlas.searchHelp", { min: SEARCH_MIN, limit: limit })} />}
         <span data-toolbar-controls className={`flex shrink-0 items-center gap-2 font-mono text-[11px] text-text-muted ${narrow ? "w-full" : "ml-auto"}`}>
           <Tooltip label={t(synced ? "atlas.syncedToAccount" : "atlas.localOnly")}>
-            <span className={`rounded-sm border px-2.5 py-1 ${full ? "border-warn/15 bg-warn/7 text-warn" : "border-border bg-bg-surface"}`}>
+            <span className={`tabular-nums px-1 py-1 ${full ? "text-warn font-semibold" : "text-text-muted"}`}>
               {t(isMobile ? "atlas.savedCountShort" : "atlas.savedCount", { count: saved.pins.length, limit: limit })}
             </span>
           </Tooltip>
@@ -276,7 +276,7 @@ export function AtlasPage({ active = true, ...actions }: AtlasActions & { active
             <Tooltip label={t(editing ? "atlas.editDoneHelp" : "atlas.editHelp")}>
               <button
                 type="button"
-                className={`flex h-[26px] items-center gap-1.5 rounded border px-2 font-mono text-[11px] font-semibold ${editing ? "border-primary bg-primary text-bg-base" : "border-border text-primary hover:bg-bg-raised"}`}
+                className={`flex min-h-9 items-center gap-1.5 rounded-sm border px-2 text-xs font-medium ${editing ? "border-primary bg-primary text-bg-base" : "border-border text-primary hover:bg-bg-raised"}`}
                 aria-label={t(editing ? "atlas.editDone" : "atlas.edit")}
                 aria-pressed={editing}
                 onClick={() => setEditing((value) => !value)}

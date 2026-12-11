@@ -94,7 +94,7 @@ describe("Atlas page", () => {
     await screen.findByRole("button", { name: "Renamed repeater" });
     const bar = screen.getByRole("toolbar", { name: "Add nodes" });
     expect(within(bar).getByRole("textbox", { name: "Find a node" })).toBeInTheDocument();
-    expect(within(bar).getByText("1 / 12 saved")).toHaveClass("rounded-sm");
+    expect(within(bar).getByText("1 / 12 saved")).toHaveClass("tabular-nums");
     expect(within(bar).getByRole("button", { name: "3d" })).toBeInTheDocument();
     expect(screen.queryByText("Matches")).not.toBeInTheDocument();
     typeSearch("repeater");
@@ -160,7 +160,7 @@ describe("Atlas page", () => {
     const bar = screen.getByRole("toolbar", { name: "Add nodes" });
     expect(bar).not.toHaveClass("flex-wrap");
     expect(bar.querySelector("[data-toolbar-search]")).not.toHaveClass("w-full");
-    expect(within(bar).getByText("1/12")).toHaveClass("rounded-sm");
+    expect(within(bar).getByText("1/12")).toHaveClass("tabular-nums");
     expect(within(bar).queryByText("1 / 12 saved")).not.toBeInTheDocument();
     expect(within(bar).getByRole("button", { name: "3d" })).toBeInTheDocument();
     expect(within(bar).queryByText(/More information/)).not.toBeInTheDocument();

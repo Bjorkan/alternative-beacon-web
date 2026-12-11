@@ -1081,7 +1081,8 @@
       }
     },
     "search": {
-      "placeholder": "Sök efter {{field}}..."
+      "placeholder": "Sök efter {{field}}...",
+      "clear": "Rensa sökning"
     },
     "errorBoundary": {
       "message": "Något gick fel när den här vyn skulle visas.",

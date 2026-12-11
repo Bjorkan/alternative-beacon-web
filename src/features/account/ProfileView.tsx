@@ -16,10 +16,10 @@ import type { User } from "./types";
 function ProfileHeader({ user, portal }: { user: User; portal: boolean }) {
   const { t } = useTranslation();
   return (
-    <header data-testid="profile-header" className="relative flex flex-col gap-1 pr-12">
+    <header data-testid="profile-header" className="relative flex flex-col gap-1 pr-12 pb-6">
       <CloseButton className="absolute -right-2 -top-1.5 sm:right-0" />
       <h1 className="sr-only">{t("account.profile.title")}</h1>
-      <p className="break-words font-mono text-xl font-semibold text-text-bright">{user.displayName}</p>
+      <p className="break-words text-2xl font-semibold text-text-bright">{user.displayName}</p>
       <p className="font-mono text-sm text-text-normal">@{user.username}</p>
       {!portal && (
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-text-muted">
@@ -46,7 +46,7 @@ export function ProfileView() {
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto">
-      <div key={user.id} className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-3 pb-12 pt-4 sm:gap-5 sm:px-4 sm:pt-8">
+      <div key={user.id} className="mx-auto flex w-full max-w-[680px] flex-col px-4 pb-12 pt-4 sm:px-6 sm:pt-8">
         <ProfileHeader user={user} portal={portal} />
         <AccountSection user={user} portal={portal} />
         {portal ? <PortalManagedSection portalUrl={features.portalUrl} /> : <PasswordSection />}

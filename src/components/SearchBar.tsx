@@ -69,10 +69,11 @@ export function SearchBar({ value, onChange, fields, field, onFieldChange, hideF
       {!hideField && <Dropdown
         align="left"
         width="w-32"
-        renderTrigger={({ toggle }) => (
+        renderTrigger={({ open, toggle }) => (
           <button
             type="button"
             className="flex min-h-11 md:min-h-8 items-center gap-1 text-xs px-2 py-1 rounded-l-sm border border-r-0 border-border bg-bg-surface text-text-muted hover:text-text-normal transition-colors cursor-pointer"
+            aria-expanded={open}
             onClick={toggle}
           >
             {currentField?.label ?? ""}
@@ -127,7 +128,7 @@ export function SearchBar({ value, onChange, fields, field, onFieldChange, hideF
         {localValue && (
           <button
             type="button"
-            aria-label={t("common.clear")}
+            aria-label={t("search.clear")}
             className="absolute right-0 top-1/2 -translate-y-1/2 flex h-10 w-10 md:h-8 md:w-8 items-center justify-center text-text-muted hover:text-text-normal text-lg cursor-pointer"
             onClick={() => handleChange("")}
           >
