@@ -38,7 +38,7 @@ export function FormButton({ busy, busyLabel, variant = "primary", size, disable
       type={type}
       disabled={disabled || busy}
       aria-busy={busy ? true : undefined}
-      className={`inline-flex items-center justify-center rounded border ${look} ${sizing} font-mono font-semibold${className ? ` ${className}` : ""}`}
+      className={`inline-flex items-center justify-center rounded border ${look} ${sizing} font-semibold${className ? ` ${className}` : ""}`}
     >
       {busy && size && <Spinner />}
       {busy && busyLabel ? busyLabel : children}

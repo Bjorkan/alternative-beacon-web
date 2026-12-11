@@ -8,7 +8,7 @@ interface SegmentedControlProps {
   value: string;
   onChange: (value: string) => void;
   ariaLabel: string;
-  // wrap = individual rounded pills (flex-wrap); default = a connected bar
+  // Wrap options on narrow panels; otherwise distribute them evenly.
   wrap?: boolean;
   className?: string;
   // locks the control (e.g. a setting another mode overrides); the value still shows
@@ -22,18 +22,18 @@ interface SegmentedControlProps {
 export function SegmentedControl({ options, value, onChange, ariaLabel, wrap = false, className, disabled = false, disabledValues }: SegmentedControlProps) {
   const containerCls = wrap
     ? `flex flex-wrap gap-1 ${className ?? ""}`
-    : `flex bg-bg-raised border border-border rounded-sm overflow-hidden ${className ?? ""}`;
+    : `flex border-b border-border ${className ?? ""}`;
   const stateCls = disabled ? "opacity-50" : "";
 
   const buttonCls = (active: boolean) =>
     wrap
-      ? `px-2 py-0.5 font-mono text-[11px] rounded-sm border transition-colors cursor-pointer ${
+      ? `min-h-8 px-2 py-1 text-xs border-b-2 transition-colors cursor-pointer ${
           active
-            ? "border-primary-dim bg-primary/10 text-text-bright"
-            : "border-border text-text-muted hover:text-text-normal hover:border-text-dim"
+            ? "border-primary text-text-bright"
+            : "border-transparent text-text-muted hover:text-text-normal hover:bg-bg-surface"
         }`
-      : `flex-1 px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
-          active ? "text-text-bright bg-primary/10" : "text-text-muted hover:text-text-normal hover:bg-text-normal/3"
+      : `flex-1 min-h-8 px-2 py-1 text-xs border-b-2 transition-colors cursor-pointer ${
+          active ? "border-primary text-text-bright" : "border-transparent text-text-muted hover:text-text-normal hover:bg-text-normal/3"
         }`;
 
   return (

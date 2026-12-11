@@ -1,20 +1,20 @@
 import type { CopyState } from "../hooks/useCopyToClipboard";
 
-// variant styles for badge colors
+// Semantic text colors. Labels are not interactive controls and do not need a button-shaped fill.
 
 export type BadgeVariant = "advert" | "text" | "trace" | "ack" | "group" | "request" | "default" | "live" | "stale" | "offline";
 
 export const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  advert: "bg-green/8 text-green border-green/12",
-  text: "bg-primary/6 text-primary border-primary/12",
-  trace: "bg-warn/7 text-warn border-warn/12",
-  ack: "bg-text-muted/10 text-text-muted border-text-muted/12",
-  group: "bg-secondary/6 text-secondary border-secondary/12",
-  request: "bg-warn/7 text-warn border-warn/12",
-  default: "bg-text-muted/10 text-text-muted border-text-muted/12",
-  live: "bg-green/8 text-green border-green/15",
-  stale: "bg-warn/7 text-warn border-warn/15",
-  offline: "bg-danger/8 text-danger border-danger/15",
+  advert: "text-green",
+  text: "text-primary",
+  trace: "text-warn",
+  ack: "text-text-muted",
+  group: "text-secondary",
+  request: "text-warn",
+  default: "text-text-muted",
+  live: "text-green",
+  stale: "text-warn",
+  offline: "text-danger",
 };
 
 // copy-button pill color per copy outcome

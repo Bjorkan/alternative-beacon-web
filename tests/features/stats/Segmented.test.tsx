@@ -7,7 +7,8 @@ const options = [{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }];
 describe("Segmented", () => {
   it("sizes to its content by default", () => {
     render(<Segmented options={options} value="a" onChange={() => {}} ariaLabel="Pick" />);
-    expect(screen.getByRole("group", { name: "Pick" })).toHaveClass("inline-flex");
+    expect(screen.getByRole("group", { name: "Pick" })).toHaveClass("inline-flex", "border-b");
+    expect(screen.getByRole("group", { name: "Pick" })).not.toHaveClass("rounded-md");
     expect(screen.getByRole("group", { name: "Pick" })).not.toHaveClass("w-full");
     expect(screen.getByRole("button", { name: "Alpha" })).not.toHaveClass("flex-1");
   });

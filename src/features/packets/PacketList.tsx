@@ -187,7 +187,7 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
 
         {/* A hash-only link still selects a row; offer the existing analyzer when there is no row. */}
         {expandedHash && !isLoading && searchParams.get("analyze") !== "1" && !packets.some(p => p.packetHash === expandedHash) && (
-          <section aria-label={t("packetList.selectedPacket")} className="mx-4 my-2 px-3 py-2 border border-border rounded-sm bg-bg-surface flex items-start justify-between gap-3 text-xs text-text-muted">
+          <section aria-label={t("packetList.selectedPacket")} className="px-3 py-2 border-b border-border flex items-start justify-between gap-3 text-xs text-text-muted">
             <div>
               {selectedError ? (
                 <>
@@ -206,7 +206,7 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
         )}
 
         {laggedCount > 0 && (
-          <div className="mx-4 px-3 py-1.5 bg-warn/6 border border-warn/12 text-warn text-xs font-medium font-mono rounded-b flex items-center justify-between">
+          <div className="px-3 py-2 border-b border-border text-warn text-xs font-medium flex items-center justify-between">
             <span>{t("packetList.dropped", { count: laggedCount })}</span>
             <button type="button" className="underline cursor-pointer" onClick={dismissLagged}>{t("packetList.dismiss")}</button>
           </div>
@@ -215,16 +215,16 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
         {bannerCount > 0 ? (
           <button
             type="button"
-            className="mx-4 flex items-center justify-center gap-2 px-3 py-1.5 bg-primary/10 hover:bg-primary/15 border border-primary/20 border-t-0 text-primary text-[11px] font-medium tracking-wide cursor-pointer font-mono rounded-b transition-colors"
+            className="flex min-h-9 items-center justify-between gap-2 px-3 py-2 border-b border-border bg-primary/10 hover:bg-primary/15 text-primary text-xs font-medium cursor-pointer transition-colors"
             onClick={handleScrollToTop}
           >
             <span aria-hidden>▲</span>
             {t("packetList.newPackets", { count: bannerCount })}
-            <span className="text-primary/60 font-normal">{t("packetList.scrollToTop")}</span>
+            <span className="text-text-normal font-normal">{t("packetList.scrollToTop")}</span>
           </button>
         ) : (
-          <div className="mx-4 flex items-center justify-center gap-1.5 px-3 py-1.5 bg-primary/8 border border-primary/15 border-t-0 text-primary text-[11px] font-medium tracking-wide font-mono rounded-b">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+          <div className="flex items-center gap-1.5 px-3 py-1 border-b border-border-subtle text-text-muted text-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
             {t("packetList.live")}
           </div>
         )}

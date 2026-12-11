@@ -6,7 +6,8 @@ describe("NodeChips", () => {
   it("tints each known type and matches it case-insensitively", () => {
     const { container } = render(<><TypeChip typeName="REPEATER" /><TypeChip typeName="sensor" /></>);
     const [a, b] = [...container.querySelectorAll("[data-chip=type]")];
-    expect(a).toHaveClass("text-secondary");
+    expect(a).toHaveClass("text-secondary", "border-transparent");
+    expect(a).not.toHaveClass("bg-secondary/8");
     expect(b).toHaveClass("text-warn");
   });
 

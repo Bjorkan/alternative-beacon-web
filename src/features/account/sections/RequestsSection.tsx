@@ -66,9 +66,9 @@ function RequestRow({ request }: { request: TelemetryRequest }) {
         : "";
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-bg-base p-3 sm:p-4">
+    <li className="flex flex-col gap-3 border-b border-border py-4">
       <div className="flex min-w-0 flex-col gap-1.5">
-        <div className="font-mono text-sm font-semibold text-text-bright">
+        <div className="text-sm font-semibold text-text-bright">
           {request.node.id ? (
             <Link to={{ search: `?tab=Nodes&node=${encodeURIComponent(request.node.id)}` }} className="break-words text-primary hover:underline">{name}</Link>
           ) : (
@@ -180,7 +180,7 @@ export function RequestsSection() {
         </p>
       )}
       {items.length > 0 && (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col">
           {items.map((r) => <RequestRow key={r.id} request={r} />)}
         </ul>
       )}
