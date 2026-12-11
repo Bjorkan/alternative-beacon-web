@@ -23,25 +23,25 @@ export function PacketInvestigation({ detail, selectedId, onSelect, onViewObserv
   const [open, setOpen] = useState(defaultOpen);
   // a selected report deeper in the list stays visible even before it's paged in
   const visible = groups.filter((group, index) => index < shown || group.reports.some(o => o.id === selectedId));
-  const remaining = Math.max(0, groups.length - shown);
+  const remaining = groups.length - visible.length;
   return <section aria-label={t("investigation.title")} className="space-y-2 border-t border-border-subtle px-3 py-2.5">
     <div className="flex items-center gap-2">
-      <h2><button type="button" className="group flex cursor-pointer items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-wider text-text-bright" aria-expanded={open} onClick={() => setOpen(v => !v)}>
+      <h2><button type="button" className="group flex min-h-9 cursor-pointer items-center gap-1.5 text-sm font-semibold text-text-bright" aria-expanded={open} onClick={() => setOpen(v => !v)}>
         <span aria-hidden className="w-3.5 text-[11px] text-text-muted transition-colors group-hover:text-text-normal">{open ? "▾" : "▸"}</span>
         {t("investigation.title")}
       </button></h2>
       <InfoTip text={[t(isTrace ? "investigation.traceNote" : "investigation.pathNote"), t("investigation.retention")]} />
     </div>
-    <p className="font-mono text-[11px] text-text-muted">{detail.observations.length === observerCount ? t("investigation.heardBy", { count: observerCount }) : `${t("investigation.heardTimes", { count: detail.observations.length })} ${t("investigation.byObservers", { count: observerCount })}`}</p>
-    {(detail.brokers ?? []).length > 0 && <p data-brokers className="font-mono text-[11px] text-text-muted">{t("investigation.via", { brokers: detail.brokers!.join(" · ") })}</p>}
-    {groups.length === 0 ? <p role="status" className="text-sm text-text-muted">{t("investigation.empty")}</p> : open && visible.map(group => <details key={group.key} open={group.reports.some(o => o.id === selectedId)} className="group/path">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded px-1 py-1.5 font-mono text-xs hover:bg-text-normal/3 [&::-webkit-details-marker]:hidden">
-        <span aria-hidden className="text-[9px] text-text-dim transition-transform group-open/path:rotate-90">▶</span>
+    <p className="text-xs text-text-muted">{detail.observations.length === observerCount ? t("investigation.heardBy", { count: observerCount }) : `${t("investigation.heardTimes", { count: detail.observations.length })} ${t("investigation.byObservers", { count: observerCount })}`}</p>
+    {(detail.brokers ?? []).length > 0 && <p data-brokers className="text-xs text-text-muted">{t("investigation.via", { brokers: detail.brokers!.join(" · ") })}</p>}
+    {groups.length === 0 ? <p role="status" className="text-sm text-text-muted">{t("investigation.empty")}</p> : open && visible.map(group => <details key={group.key} open={group.reports.some(o => o.id === selectedId)} className="group/path border-t border-border-subtle">
+      <summary className="flex min-h-9 cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 px-1 py-2 text-xs hover:bg-text-normal/3 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="text-xs text-text-muted transition-transform group-open/path:rotate-90">▶</span>
         <span className="shrink-0 text-text-normal">{t(group.kind === "empty" ? "investigation.noEntries" : group.kind === "unavailable" ? "investigation.unavailablePath" : isTrace ? "investigation.tracePath" : "investigation.path", { number: groups.indexOf(group) + 1 })}</span>
-        {group.hashes.length > 0 && <code className="min-w-0 truncate text-primary">{group.hashes.join(" → ")}</code>}
-        <span className="ml-auto shrink-0 rounded-sm bg-text-normal/5 px-1.5 text-[11px] text-text-muted" aria-label={t("investigation.observations", { count: group.reports.length })}>×{group.reports.length}</span>
+        {group.hashes.length > 0 && <code className="min-w-0 break-all text-text-normal">{group.hashes.join(" → ")}</code>}
+        <span className="ml-auto shrink-0 tabular-nums text-xs text-text-muted" aria-label={t("investigation.observations", { count: group.reports.length })}>×{group.reports.length}</span>
       </summary>
-      <ul className="mt-1 mb-2 flex flex-col gap-1.5">{group.reports.map(report => {
+      <ul className="mt-1 mb-2 flex flex-col">{group.reports.map(report => {
         const key = isTrace ? "trace" : report.observerId;
         const canMap = mappedKeys.has(key);
         const name = report.observerName ?? report.observerId.slice(0, 8);

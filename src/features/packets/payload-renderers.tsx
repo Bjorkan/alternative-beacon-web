@@ -23,7 +23,7 @@ interface EndpointProps {
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="text-text-dim text-xs font-medium uppercase tracking-wider mb-1">{children}</div>;
+  return <div className="text-text-muted text-xs font-medium mb-1">{children}</div>;
 }
 
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
@@ -54,7 +54,7 @@ function TruncatedHex({ label, value, maxChars = 16, accentClass }: {
 
 function HexBadge({ value }: { value: string }) {
   return (
-    <span className="px-1.5 py-px rounded-sm bg-primary/6 text-primary font-semibold">
+    <span className="font-mono text-text-normal font-medium">
       {value.toUpperCase()}
     </span>
   );
@@ -81,8 +81,8 @@ function FlagChip({ label, active, variant = "green" }: { label: string; active:
 function EncryptedIndicator() {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-1.5 text-text-muted text-xs bg-text-muted/5 border border-text-muted/10 rounded px-2 py-1">
-      <svg width="10" height="10" viewBox="0 0 16 16" fill="none" className="shrink-0">
+    <div className="flex items-center gap-1.5 text-text-muted text-xs py-1">
+      <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
         <rect x="3" y="8" width="10" height="6" rx="1" stroke="currentColor" strokeWidth="1.3" />
         <path d="M5 8V5.5C5 3.567 6.567 2 8.5 2V2C10.433 2 12 3.567 12 5.5V8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
       </svg>
@@ -184,8 +184,8 @@ function AdvertPayload({ payload }: PayloadProps) {
       )}
 
       <ColorAccentField field="flags">
-        <div className="text-text-dim text-xs font-medium uppercase tracking-wider mb-1">{t("packetAnalyzer.payload.appFlags")}</div>
-        <div className="flex gap-x-4">
+        <div className="text-text-muted text-xs font-medium mb-1">{t("packetAnalyzer.payload.appFlags")}</div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
           <span><span className="text-text-dim">{t("packetAnalyzer.payload.role")} </span><span className="text-text-normal">{String(flags.deviceRoleName ?? "?")}</span></span>
           <span><span className="text-text-dim">{t("packetAnalyzer.payload.loc")} </span><BooleanValue value={!!flags.hasLocation} /></span>
           <span><span className="text-text-dim">F1 </span><BooleanValue value={!!flags.hasFeature1} /></span>
@@ -257,7 +257,7 @@ function TracePayload({ payload, resolvedRoute, onViewNode }: PayloadProps & {
 
       {pathHashes && pathHashes.length > 0 && (
         <ColorAccentField field="tracePath">
-          <div className="text-text-dim text-xs font-medium uppercase tracking-wider mb-1">{t("packetAnalyzer.payload.tracePath")}</div>
+          <div className="text-text-muted text-xs font-medium mb-1">{t("packetAnalyzer.payload.tracePath")}</div>
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[13px]">
             {pathHashes.map((hash, i) => {
               // When the packet detail resolved this trace's route, overlay it onto each hash block:
@@ -427,7 +427,7 @@ function PathDecryptedContent({ decrypted }: { decrypted: Record<string, unknown
   return (
     <div className="flex flex-col gap-2.5">
       <div>
-        <div className="flex gap-x-4">
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
           {pathLength != null && (
             <FieldRow label={t("observerPage.hops")}><span className="text-text-normal">{pathLength}</span></FieldRow>
           )}

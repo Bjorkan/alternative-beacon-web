@@ -20,6 +20,8 @@ export function ChannelSidebar({ channels, selectedId, onSelect }: ChannelSideba
           return (
             <button
               key={ch.id}
+              type="button"
+              aria-pressed={isSelected}
               onClick={() => onSelect(ch.id)}
               className={`w-full text-left px-3 py-2.5 border-l-2 transition-colors cursor-pointer ${
                 isSelected
@@ -28,7 +30,7 @@ export function ChannelSidebar({ channels, selectedId, onSelect }: ChannelSideba
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className={`font-mono text-xs truncate ${isSelected ? "text-text-bright" : "text-text-normal"}`}>
+                <span className={`min-w-0 break-words text-sm font-medium ${isSelected ? "text-text-bright" : "text-text-normal"}`}>
                   {channelDisplayName(ch)}
                 </span>
                 <Timestamp value={ch.lastSeen} className="text-[11px] text-text-dim ml-2 shrink-0" />

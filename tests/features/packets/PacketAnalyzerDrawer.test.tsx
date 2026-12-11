@@ -279,3 +279,14 @@ describe("PacketAnalyzerDrawer TRACE path data", () => {
     expect(screen.getAllByText("AB").some((el) => el.className.includes("text-green"))).toBe(true);
   });
 });
+
+it("reports a failed packet request with a retry instead of a decorative empty state", () => {
+  const onRetry = vi.fn();
+  const { rerender } = render(<MemoryRouter><PacketAnalyzerDrawer detail={undefined} selectedObservationId={null} onClose={() => {}} error onRetry={onRetry} /></MemoryRouter>);
+  expect(screen.getByRole("alert")).toHaveTextContent("Failed to load");
+  const retry = screen.getByRole("button", { name: "Retry" });
+  fireEvent.click(retry);
+  expect(onRetry).toHaveBeenCalledOnce();
+  rerender(<MemoryRouter><PacketAnalyzerDrawer detail={undefined} selectedObservationId={null} onClose={() => {}} error retrying onRetry={onRetry} /></MemoryRouter>);
+  expect(screen.getByRole("button", { name: "Retry" })).toBeDisabled();
+});

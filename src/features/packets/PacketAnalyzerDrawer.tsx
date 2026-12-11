@@ -38,13 +38,16 @@ interface PacketAnalyzerDrawerProps {
   onViewPath?: (key?: string) => void;
   onViewObserver?: (id: string, observationId?: number) => void;
   loading?: boolean;
+  error?: boolean;
+  retrying?: boolean;
+  onRetry?: () => void;
   requireSelectedObservation?: boolean;
   syncUrl?: boolean;
 }
 
 // side panel (full-screen on mobile) showing packet structure and payload breakdown
 
-export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, onSelectObservation, onViewNode, onViewPath, onViewObserver, loading, requireSelectedObservation = false, syncUrl = true }: PacketAnalyzerDrawerProps) {
+export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, onSelectObservation, onViewNode, onViewPath, onViewObserver, loading, error, retrying, onRetry, requireSelectedObservation = false, syncUrl = true }: PacketAnalyzerDrawerProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
 
@@ -90,26 +93,25 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
       </div>
 
       <div className="flex-1 overflow-y-auto min-h-0">
-        {!detail ? (
-          <div className="flex flex-col items-center justify-center h-full gap-2.5 text-text-dim">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" className="text-border">
-              <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.2" />
-              <line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" strokeWidth="1.2" />
-              <line x1="8" y1="9" x2="8" y2="19" stroke="currentColor" strokeWidth="1.2" />
-            </svg>
-            <span className="text-[13px] font-mono">{loading ? t("common.loading") : t("packetAnalyzer.empty")}</span>
+        {error && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-3 text-sm text-danger">
+            <span>{t("common.loadFailed")}</span>
+            {onRetry && <button type="button" className="min-h-9 px-2 text-primary underline disabled:opacity-50" disabled={retrying} onClick={onRetry}>{t("observerPage.retry")}</button>}
           </div>
+        )}
+        {!detail ? (
+          !error && <p role="status" className="px-3 py-5 text-sm text-text-muted">{loading ? t("common.loading") : t("packetAnalyzer.empty")}</p>
         ) : (
           <>
             <DrawerSection title={t("packetAnalyzer.summary")} first>
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="font-mono text-xs font-semibold text-primary tracking-wider">
                   {formatHex(detail.packetHash)}
                 </span>
                 <Badge variant={payloadTypeVariant(detail.header.payloadType)}>
                   {PAYLOAD_TYPE_NAMES[detail.header.payloadType as PayloadTypeValue] ?? t("observerPage.unknown")}
                 </Badge>
-                {detail.scope && <ScopeTag boxed>{detail.scope}</ScopeTag>}
+                {detail.scope && <ScopeTag>{detail.scope}</ScopeTag>}
                 <Tooltip
                   label={t("investigation.heardBy", { count: observerCount })}
                   className="ml-auto"
@@ -122,7 +124,7 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
                   </span>
                 </Tooltip>
               </div>
-              <div className="flex items-center gap-3 text-[13px] font-mono">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-mono">
                 <span><span className="text-text-dim">{t("investigation.first")} </span><Timestamp value={detail.firstHeardAt} className="text-text-normal" /></span>
                 <span className="text-xs text-text-muted" aria-hidden>·</span>
                 <span><span className="text-text-dim">{t("investigation.last")} </span><Timestamp value={detail.lastHeardAt} className="text-text-normal" /></span>
@@ -139,7 +141,7 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
                 onClick={() => onViewPath?.()}
                 disabled={!hasPath || !onViewPath}
                 title={hasPath ? undefined : t("investigation.unmappable")}
-                className="w-full flex items-center justify-center gap-1.5 rounded border border-border bg-bg-base px-3 py-1.5 text-[13px] font-mono text-text-normal hover:bg-text-normal/3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="w-full flex min-h-11 md:min-h-9 items-center justify-center gap-1.5 rounded-sm border border-border bg-bg-base px-3 py-1.5 text-sm text-text-normal hover:bg-text-normal/3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path d="M9 5l-6 2v12l6-2 6 2 6-2V5l-6 2-6-2z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
@@ -154,7 +156,7 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
 
             {rawHex && (
               <DrawerSection title={t("packetAnalyzer.rawPacket")}>
-                <div className="bg-bg-base border border-border rounded p-2 max-h-40 overflow-y-auto">
+                <div className="bg-bg-base border-y border-border py-2 md:max-h-40 md:overflow-y-auto">
                   <ColoredHexDump data={rawHex} ranges={fieldRanges} />
                 </div>
               </DrawerSection>
@@ -165,7 +167,7 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
                 {/* Header byte */}
                 <ColorAccentField field="header">
                   <div className="text-text-muted text-xs font-medium mb-1">{t("packetAnalyzer.headerByte")}</div>
-                  <div className="flex gap-x-4">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1">
                     <span><span className="text-text-dim">{t("packetAnalyzer.ver")} </span><span className="text-text-normal">{detail.header.payloadVersion}</span></span>
                     <span><span className="text-text-dim">{t("packetAnalyzer.type")} </span><span className="text-text-normal">{PAYLOAD_TYPE_NAMES[detail.header.payloadType as PayloadTypeValue] ?? "?"} ({detail.header.payloadType})</span></span>
                     <span><span className="text-text-dim">{t("packetAnalyzer.route")} </span><span className="text-text-normal">{ROUTE_TYPE_NAMES[detail.header.routeType as RouteTypeValue] ?? "?"} ({detail.header.routeType})</span></span>
@@ -200,7 +202,7 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
                 {selectedObs && (
                   <ColorAccentField field="pathLength">
                     <div className="text-text-muted text-xs font-medium mb-1">{t("packetAnalyzer.pathLength")}</div>
-                    <div className="flex gap-x-4">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1">
                       <span><span className="text-text-dim">{t("packetAnalyzer.hashSize")} </span><span className="text-text-normal">{selectedObs.pathLength.hashSize}B</span></span>
                       <span><span className="text-text-dim">{t("observerPage.hops")} </span><span className="text-text-normal">{selectedObs.pathLength.hopCount}</span></span>
                     </div>
@@ -239,7 +241,7 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
               if (!hex) return null;
               return (
                 <DrawerSection title={t("packetAnalyzer.payloadData")}>
-                  <div className="bg-bg-base border border-border rounded p-2 max-h-40 overflow-y-auto">
+                  <div className="bg-bg-base border-y border-border py-2 md:max-h-40 md:overflow-y-auto">
                     <pre className="text-[13px] font-mono text-text-muted leading-relaxed whitespace-pre-wrap">
                       {(hex.match(/.{1,2}/g) ?? []).reduce((acc, b, i) => {
                         const sep = i > 0 ? " " : "";

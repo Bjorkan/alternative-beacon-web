@@ -25,7 +25,7 @@ export function InvestigationPanel({ target, inactive, onClose, onOpen, onViewOb
   onViewOnMap?: (nodeId: string, lat: number, lng: number) => void;
 }) {
   const { t } = useTranslation();
-  const { data: detail, isLoading } = usePacketDetail(target.kind === "packet" ? target.hash : null);
+  const { data: detail, isLoading, isError, isFetching, refetch } = usePacketDetail(target.kind === "packet" ? target.hash : null);
   const [selected, setSelected] = useState<number | null>(target.kind === "packet" ? target.observationId ?? null : null);
   const node = (id: string) => onOpen({ kind: "node", id });
   const packet = (hash: string, observationId?: number) => onOpen({ kind: "packet", hash, observationId });
@@ -35,7 +35,7 @@ export function InvestigationPanel({ target, inactive, onClose, onOpen, onViewOb
       <NodeDetailPanel nodeId={target.id} view={target.view} onClose={onClose} onViewObserver={(id, view) => onViewObserver(id, undefined, view)} onOpenObserverDashboard={onOpenObserverDashboard} onViewNode={node} onAnalyzePacket={packet} onViewOnMap={onViewOnMap && ((lat, lng) => onViewOnMap(target.id, lat, lng))} />
     ) : (
       <PacketAnalyzerDrawer
-        detail={detail} loading={isLoading} selectedObservationId={selected} onSelectObservation={setSelected}
+        detail={detail} loading={isLoading} error={isError} retrying={isFetching} onRetry={() => void refetch()} selectedObservationId={selected} onSelectObservation={setSelected}
         requireSelectedObservation={target.observationId !== undefined} syncUrl={false}
         onClose={onClose} onViewObserver={(id, observationId) => onViewObserver(id, { hash: target.hash, observationId: observationId ?? selected ?? undefined })} onViewNode={node}
         onViewPath={key => { if (detail) onOpen({ kind: "path", detail, selectedKey: key }); }}

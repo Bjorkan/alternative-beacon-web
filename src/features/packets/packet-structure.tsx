@@ -216,7 +216,7 @@ export const FIELD_COLORS: Record<FieldId, { hex: string; accent: string }> = {
 
 export function DrawerSection({ title, children, first, collapsible, defaultOpen = true }: { title: string; children: React.ReactNode; first?: boolean; collapsible?: boolean; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
-  const titleClass = "text-xs font-mono font-medium text-text-bright uppercase tracking-wider";
+  const titleClass = "text-sm font-semibold text-text-bright";
 
   if (!collapsible) {
     return (
@@ -289,8 +289,8 @@ export function HeaderBitBreakdown({ headerHex }: { headerHex: string }) {
   const route = bits.slice(6, 8);
 
   return (
-    <div className="mt-1.5 font-mono text-xs bg-bg-base border border-primary/20 rounded px-2 py-1.5">
-      <div className="flex items-start gap-1">
+    <div className="mt-1.5 font-mono text-xs border-y border-border-subtle py-2">
+      <div className="flex flex-wrap items-start gap-1">
         <span className="text-text-dim leading-none pt-px">0x{headerHex.toUpperCase()} = [</span>
         <span className="flex flex-col items-center leading-none">
           <span className="text-secondary">{ver}</span>
@@ -323,8 +323,8 @@ export function PathLengthBitBreakdown({ pathLengthByte }: { pathLengthByte: num
   const hopCount = pathLengthByte & 0x3f;
 
   return (
-    <div className="mt-1.5 font-mono text-xs bg-bg-base border border-primary/20 rounded px-2 py-1.5">
-      <div className="flex items-start gap-1">
+    <div className="mt-1.5 font-mono text-xs border-y border-border-subtle py-2">
+      <div className="flex flex-wrap items-start gap-1">
         <span className="text-text-dim leading-none pt-px">0x{pathLengthByte.toString(16).toUpperCase().padStart(2, "0")} = [</span>
         <span className="flex flex-col items-center leading-none">
           <span className="text-secondary">{hashBits}</span>
@@ -354,8 +354,8 @@ export function AdvertFlagsBitBreakdown({ flagsByte }: { flagsByte: number }) {
   const roleName = DEVICE_ROLE_NAMES[role] ?? `0x${role.toString(16)}`;
 
   return (
-    <div className="mt-1.5 font-mono text-xs bg-bg-base border border-primary/20 rounded px-2 py-1.5">
-      <div className="flex items-start gap-1">
+    <div className="mt-1.5 font-mono text-xs border-y border-border-subtle py-2">
+      <div className="flex flex-wrap items-start gap-1">
         <span className="text-text-dim leading-none pt-px">0x{flagsByte.toString(16).toUpperCase().padStart(2, "0")} = [</span>
         <span className="flex flex-col items-center leading-none">
           <span className="text-warn">{roleBits}</span>
