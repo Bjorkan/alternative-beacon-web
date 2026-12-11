@@ -62,3 +62,16 @@ describe("MultiSelectDropdown search", () => {
     expect(screen.getByRole("button", { name: "None" })).toBeInTheDocument();
   });
 });
+
+it("clears the old search and returns focus on Escape", () => {
+  render(<MultiSelectDropdown label="Types" options={[{ value: "a", label: "Alpha" }]} selected={[]} onChange={() => {}} searchable />);
+  const trigger = screen.getByRole("button", { name: /Types/ });
+  fireEvent.click(trigger);
+  const input = screen.getByPlaceholderText("Filter...");
+  fireEvent.change(input, { target: { value: "missing" } });
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(trigger).toHaveFocus();
+  fireEvent.click(trigger);
+  expect(screen.getByPlaceholderText("Filter...")).toHaveValue("");
+  expect(screen.getByRole("option", { name: "Alpha" })).toBeInTheDocument();
+});

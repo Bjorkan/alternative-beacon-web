@@ -347,3 +347,18 @@ it("allows keyboard selection and deselection of desktop data rows", () => {
   fireEvent.keyDown(row, { key: " " });
   expect(onSelect).toHaveBeenLastCalledWith(null);
 });
+
+it("does not advertise actions for read-only datasets on desktop or mobile", () => {
+  const view = <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} selectedKey={null} emptyLabel="none" renderCard={(r) => <span>{r.id}</span>} />;
+  setMobile(false);
+  const { unmount } = render(view);
+  const row = screen.getByText("a").closest("tr")!;
+  expect(row).not.toHaveAttribute("tabindex");
+  expect(row).not.toHaveAttribute("aria-selected");
+  expect(row).not.toHaveClass("cursor-pointer");
+  unmount();
+  setMobile(true);
+  render(view);
+  expect(screen.getByText("a")).toBeInTheDocument();
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
+});

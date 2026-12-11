@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from "react";
 import { FIELD_INPUT_CLASS, FIELD_LABEL_CLASS } from "./sheet-field";
 
-// A text input styled as a filter sheet field: floating label on the top border, never auto-focused.
+// A text input styled as a filter sheet field: visible label above the input, never auto-focused.
 export function SheetTextField({ label, value, onChange, onKeyDown, placeholder }: {
   label: string;
   value: string;
@@ -10,7 +10,7 @@ export function SheetTextField({ label, value, onChange, onKeyDown, placeholder 
   placeholder?: string;
 }) {
   return (
-    <label className="relative block w-full">
+    <label className="flex w-full flex-col gap-1.5">
       <span className={FIELD_LABEL_CLASS}>{label}</span>
       <input
         type="text"

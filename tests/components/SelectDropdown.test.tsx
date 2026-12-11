@@ -11,7 +11,7 @@ describe("SelectDropdown in the filter sheet", () => {
     const field = screen.getByRole("button", { name: /Type/ });
     expect(within(field).getByText("Type")).toBeInTheDocument();
     expect(within(field).getByText("Beta")).toBeInTheDocument();
-    expect(field).toHaveClass("h-14");
+    expect(field).toHaveClass("min-h-14");
   });
 
   it("shows the all label when nothing is chosen", () => {
@@ -42,7 +42,7 @@ describe("SelectDropdown in the filter sheet", () => {
 
   it("keeps the compact desktop trigger when not full width", () => {
     render(<SelectDropdown label="Type" options={options} value="" onChange={() => {}} />);
-    expect(screen.getByRole("button", { name: /Type/ })).not.toHaveClass("h-14");
+    expect(screen.getByRole("button", { name: /Type/ })).not.toHaveClass("min-h-14");
   });
 });
 
@@ -72,4 +72,19 @@ describe("SelectDropdown sheetOnMobile", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("listbox")).toBeInTheDocument();
   });
+});
+
+it("reports desktop expansion and restores focus after picking an option", () => {
+  const change = vi.fn();
+  render(<SelectDropdown label="Type" options={options} value="b" onChange={change} />);
+  const trigger = screen.getByRole("button", { name: /Type/ });
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(trigger);
+  expect(trigger).toHaveAttribute("aria-expanded", "true");
+  const option = screen.getByRole("option", { name: "Alpha" });
+  option.focus();
+  fireEvent.click(option);
+  expect(change).toHaveBeenCalledWith("a");
+  expect(trigger).toHaveFocus();
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
 });

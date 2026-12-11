@@ -23,7 +23,7 @@ interface DataTableProps<T> {
   rows: T[] | undefined;
   rowKey: (row: T) => string;
   selectedKey: string | null;
-  onSelect: (key: string | null) => void;
+  onSelect?: (key: string | null) => void; // omit for read-only datasets
   isLoading?: boolean;
   emptyLabel: string;
   defaultSort?: ({ id: string } | { header: string }) & { direction?: SortDirection };
@@ -148,6 +148,11 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
               const isSelected = key === selectedKey;
               // divider by list position, not mounted position, so a card's height doesn't change as others mount
               const divider = index < sortedRows.length - 1 ? "border-b border-border/40" : "";
+              if (!onSelect) return (
+                <div key={key} data-index={index} ref={measureRow} className={`w-full px-3 py-2.5 ${divider}`}>
+                  {renderCard!(row)}
+                </div>
+              );
               return (
                 <button
                   key={key}
@@ -226,20 +231,20 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
                   data-index={index}
                   ref={measureRow}
                   aria-rowindex={virtualize ? index + 2 : undefined}
-                  tabIndex={0}
-                  aria-selected={isSelected}
-                  onKeyDown={(e) => {
+                  tabIndex={onSelect ? 0 : undefined}
+                  aria-selected={onSelect ? isSelected : undefined}
+                  onKeyDown={onSelect ? (e) => {
                     if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                       e.preventDefault();
                       if (!e.repeat) onSelect(isSelected ? null : key);
                     }
-                  }}
-                  className={`border-b border-border/40 border-l-2 cursor-pointer transition-colors ${
-                    isSelected
+                  } : undefined}
+                  className={`border-b border-border/40 ${onSelect ? "border-l-2 cursor-pointer transition-colors" : ""} ${
+                    !onSelect ? "" : isSelected
                       ? "bg-primary/10 border-l-primary"
                       : "border-l-transparent hover:bg-primary/5 hover:border-l-primary/50"
                   }`}
-                  onClick={() => onSelect(isSelected ? null : key)}
+                  onClick={onSelect ? () => onSelect(isSelected ? null : key) : undefined}
                 >
                   {columns.map((col) => (
                     <td key={col.id ?? col.header} className={`px-4 py-2 ${col.className ?? ""}`}>{col.cell(row)}</td>

@@ -8,8 +8,9 @@ interface Option {
 
 // The one option list for every mobile filter sheet field: optional search row, a scrolling list and
 // rows with a leading marker (round radio for single-select, square checkbox for multi-select).
-export function SheetOptionList({ mode, options, isSelected, onPick, firstRow, header, emptyLabel }: {
+export function SheetOptionList({ mode, options, isSelected, onPick, firstRow, header, emptyLabel, label }: {
   mode: "single" | "multi";
+  label?: string;
   options: Option[];
   isSelected: (value: string) => boolean;
   onPick: (value: string) => void;
@@ -49,14 +50,16 @@ export function SheetOptionList({ mode, options, isSelected, onPick, firstRow, h
             type="text"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
+            aria-label={t("common.filterPlaceholder")}
             placeholder={t("common.filterPlaceholder")}
-            className="h-11 min-w-0 flex-1 bg-transparent font-mono text-base text-text-bright placeholder:text-text-dim focus:outline-none"
+            className="h-11 min-w-0 flex-1 bg-transparent text-base text-text-bright placeholder:text-text-muted"
           />
         </div>
       )}
       {header}
       <div
         role="listbox"
+        aria-label={label}
         aria-multiselectable={mode === "multi" ? true : undefined}
         className="max-h-[40dvh] overflow-y-auto overscroll-contain"
       >
@@ -65,7 +68,7 @@ export function SheetOptionList({ mode, options, isSelected, onPick, firstRow, h
           <Row key={o.value} mode={mode} label={o.label} selected={isSelected(o.value)} onPick={() => onPick(o.value)} />
         ))}
         {filtered.length === 0 && !showFirst && (
-          <div className="min-h-11 px-4 py-3 font-mono text-[15px] text-text-dim">{emptyLabel ?? t("common.noMatches")}</div>
+          <div className="min-h-11 px-4 py-3 text-[15px] text-text-dim">{emptyLabel ?? t("common.noMatches")}</div>
         )}
       </div>
     </div>
@@ -79,12 +82,12 @@ function Row({ mode, label, selected, onPick }: { mode: "single" | "multi"; labe
       role="option"
       aria-selected={selected}
       onClick={onPick}
-      className={`flex min-h-11 w-full items-center gap-3 px-4 text-left font-mono text-[15px] transition-colors ${
+      className={`flex min-h-11 w-full items-center gap-3 px-4 text-left text-[15px] transition-colors ${
         selected ? "bg-bg-raised text-text-bright" : "text-text-normal"
       }`}
     >
       <OptionMarker mode={mode} selected={selected} />
-      <span className="min-w-0 truncate">{label}</span>
+      <span className="min-w-0 break-words py-2">{label}</span>
     </button>
   );
 }
@@ -92,6 +95,7 @@ function Row({ mode, label, selected, onPick }: { mode: "single" | "multi"; labe
 export function OptionMarker({ mode, selected }: { mode: "single" | "multi"; selected: boolean }) {
   return (
     <span
+        aria-hidden="true"
         data-marker={mode === "single" ? "radio" : "checkbox"}
         className={`flex h-5 w-5 shrink-0 items-center justify-center border-2 ${mode === "single" ? "rounded-full" : "rounded-[5px]"} ${
           selected ? "border-primary" : "border-border"
