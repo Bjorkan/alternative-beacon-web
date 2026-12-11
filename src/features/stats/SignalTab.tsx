@@ -55,8 +55,8 @@ export function SignalTab({ range }: { range: StatsRange }) {
           )}
         </Card>
       </div>
-      {data && data.receptions > 0 && <details className="rounded-lg border border-border bg-bg-surface p-3.5">
-        <summary className="cursor-pointer font-mono text-[11px] font-semibold uppercase tracking-wider text-text-normal">{t("signal.details")} <InfoTip text={t("signal.binsHelp")} /></summary>
+      {data && data.receptions > 0 && <details className="border-t border-border p-3.5">
+        <summary className="cursor-pointer text-sm font-semibold text-text-normal">{t("signal.details")} <InfoTip text={t("signal.binsHelp")} /></summary>
         <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(["snr", "rssi"] as const).map((metric) => <table key={metric} aria-label={t("signal.histogramTable", { metric: metric.toUpperCase() })} className="w-full text-left font-mono text-xs">
             <thead className="text-text-muted"><tr><th scope="col" className="py-2">{metric.toUpperCase()} · {metric === "snr" ? "dB" : "dBm"}</th><th scope="col" className="text-right">{t("signal.samples")}</th></tr></thead>

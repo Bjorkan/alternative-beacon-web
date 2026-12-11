@@ -31,7 +31,7 @@ function ObserverNodeRow({ observerId, onViewNode }: { observerId: string; onVie
   const { data: node } = useObserverNode(observerId);
   if (!node) return null;
   return <div className="mx-auto w-full max-w-[1600px] px-4 pt-4">
-    <section aria-label={t("observerPage.nodeRecord")} className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-bg-surface px-3.5 py-2">
+    <section aria-label={t("observerPage.nodeRecord")} className="flex min-w-0 items-center gap-2 border-b border-border px-1 py-2">
       <span className={`min-w-0 truncate font-mono text-xs font-semibold tracking-wider ${node.name ? "text-primary" : "italic text-text-dim"}`}>
         <EmojiText text={node.name ?? formatHex(node.id)} />
       </span>

@@ -39,14 +39,14 @@ describe("ObservationCard", () => {
     }
   });
 
-  // The left edge mirrors the SNR coloring the desktop table applies to its SNR column.
   it.each([
-    [12, "border-l-green"],
-    [7, "border-l-warn"],
-    [2, "border-l-danger"],
-  ])("colors the left edge by signal level (snr %s → %s)", (snr, cls) => {
+    [12, "text-green"],
+    [7, "text-warn"],
+    [2, "text-danger"],
+  ])("keeps signal coloring in the data rather than the container (snr %s)", (snr, cls) => {
     const { container } = render(<ObservationCard observation={obs({ snr })} />);
-    expect(tokens(container.firstElementChild!)).toContain(cls);
+    expect(screen.getByText("SNR").nextElementSibling).toHaveClass(cls);
+    expect(tokens(container.firstElementChild!).some((token) => token.startsWith("border-l-"))).toBe(false);
   });
 
   it("dashes a missing signal and keeps a real zero", () => {
@@ -54,24 +54,35 @@ describe("ObservationCard", () => {
     const missing = render(<ObservationCard observation={obs({ snr: null, rssi: null })} />);
     expect(stat("SNR")).toHaveTextContent(/^—$/);
     expect(stat("RSSI")).toHaveTextContent(/^—$/);
-    expect(tokens(missing.container.firstElementChild!)).toContain("border-l-primary");
+    expect(tokens(missing.container.firstElementChild!)).toContain("border-border-subtle");
     missing.unmount();
-    const zero = render(<ObservationCard observation={obs({ snr: 0, rssi: 0 })} />);
+    render(<ObservationCard observation={obs({ snr: 0, rssi: 0 })} />);
     expect(stat("SNR")).toHaveTextContent(/^0\.00$/);
     expect(stat("RSSI")).toHaveTextContent(/^0$/);
-    expect(tokens(zero.container.firstElementChild!)).toContain("border-l-danger");
+    expect(stat("SNR")).toHaveClass("text-danger");
   });
 
-  it("keeps a neutral edge when SNR is unknown", () => {
+  it("keeps an unselected observation neutral when SNR is unknown", () => {
     const { container } = render(<ObservationCard observation={obs()} />);
-    expect(tokens(container.firstElementChild!)).toContain("border-l-primary");
+    expect(tokens(container.firstElementChild!)).toContain("border-border-subtle");
+    expect(tokens(container.firstElementChild!)).not.toContain("outline-primary");
   });
 
-  it("lets selection override the signal edge", () => {
+  it("distinguishes selection without removing signal coloring", () => {
     const { container } = render(<ObservationCard observation={obs({ snr: 12 })} selected />);
     const cls = tokens(container.firstElementChild!);
-    expect(cls).toEqual(expect.arrayContaining(["border-l-primary", "bg-primary/6"]));
-    expect(cls).not.toContain("border-l-green");
+    expect(cls).toEqual(expect.arrayContaining(["outline-primary", "bg-primary/10"]));
+    expect(screen.getByText("SNR").nextElementSibling).toHaveClass("text-green");
+  });
+
+  it("allows keyboard activation even without a custom selection label", () => {
+    const onClick = vi.fn();
+    render(<ObservationCard observation={obs()} onClick={onClick} />);
+    const row = screen.getByRole("button");
+    expect(row).toHaveAttribute("tabindex", "0");
+    fireEvent.keyDown(row, { key: "Enter" });
+    fireEvent.keyDown(row, { key: " " });
+    expect(onClick).toHaveBeenCalledTimes(2);
   });
 
   // Guards the analyzer-drawer usage: content and click-through must survive the layout change.

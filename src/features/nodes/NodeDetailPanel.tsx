@@ -31,14 +31,17 @@ const NodeObserverSection = lazy(() => import("./NodeObserverSection"));
 
 export type NodeView = "node" | "observer" | "poller";
 
-const SUBHEAD = "mt-2 mb-0.5 font-mono text-[10px] uppercase tracking-wider text-text-dim first:mt-0";
+const SUBHEAD = "mt-2 mb-0.5 text-xs font-medium text-text-muted first:mt-0";
 
 function NodeNeighborRow({ neighbor, onClick }: { neighbor: NodeNeighbor; onClick?: () => void }) {
   const { t } = useTranslation();
   return (
     <div
-      className={`bg-bg-base border border-border rounded px-3 py-2 ${onClick ? "cursor-pointer hover:bg-text-normal/3" : ""}`}
+      className={`border-b border-border-subtle px-2 py-2 ${onClick ? "cursor-pointer hover:bg-text-normal/3" : ""}`}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
       onClick={onClick}
+      onKeyDown={onClick ? (e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) onClick(); } } : undefined}
     >
       <div className="flex items-center gap-2 text-[11px]">
         <span className={`font-mono font-semibold tracking-wider truncate ${neighbor.name ? "text-primary" : "text-text-dim italic"}`}>
@@ -62,8 +65,11 @@ function NodeObservationRow({ obs, onClick }: { obs: NodeObservation; onClick?: 
   const level = snrLevel(obs.snr);
   return (
     <div
-      className={`bg-bg-base border border-border rounded px-3 py-2 border-l-2 border-l-primary ${onClick ? "cursor-pointer hover:bg-text-normal/3" : ""}`}
+      className={`border-b border-border-subtle px-2 py-2 ${onClick ? "cursor-pointer hover:bg-text-normal/3" : ""}`}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
       onClick={onClick}
+      onKeyDown={onClick ? (e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) onClick(); } } : undefined}
     >
       <div className="flex items-center gap-2 text-[11px] mb-1.5">
         <Badge variant="default">{obs.payloadTypeName}</Badge>
@@ -72,19 +78,19 @@ function NodeObservationRow({ obs, onClick }: { obs: NodeObservation; onClick?: 
       </div>
       <div className="flex gap-5 font-mono text-xs">
         <div className="flex flex-col">
-          <span className="text-text-dim text-[10px] font-medium uppercase tracking-wider">SNR</span>
+          <span className="text-text-muted text-[11px] font-medium">SNR</span>
           <span className={`font-medium ${level ? SIGNAL_LEVEL_CLASSES[level] : "text-text-normal"}`}>
             {formatSnr(obs.snr)}
           </span>
         </div>
         <div className="flex flex-col">
-          <span className="text-text-dim text-[10px] font-medium uppercase tracking-wider">RSSI</span>
+          <span className="text-text-muted text-[11px] font-medium">RSSI</span>
           <span className={`font-medium ${level ? SIGNAL_LEVEL_CLASSES[level] : "text-text-normal"}`}>
             {obs.rssi ?? "—"}
           </span>
         </div>
         <div className="flex flex-col">
-          <span className="text-text-dim text-[10px] font-medium uppercase tracking-wider">{t("nodeDetail.hops")}</span>
+          <span className="text-text-muted text-[11px] font-medium">{t("nodeDetail.hops")}</span>
           <span className="font-medium text-text-normal">{obs.hopCount ?? "—"}</span>
         </div>
       </div>

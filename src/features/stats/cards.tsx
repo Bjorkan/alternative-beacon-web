@@ -20,9 +20,9 @@ export function Card({
   below?: ReactNode; // a full-width row under the title and `right`
 }) {
   return (
-    <div className={`rounded-lg border border-border bg-bg-surface p-3.5 ${className ?? ""}`}>
+    <div className={`min-w-0 rounded-lg border border-border bg-bg-surface p-3.5 ${className ?? ""}`}>
       <div className={`${below ? "mb-1.5" : "mb-2.5"} flex items-center justify-between gap-2 ${wrap ? "flex-wrap" : ""}`}>
-        <div className="min-w-0 font-mono text-[11px] font-semibold uppercase tracking-wider text-text-normal">{title}</div>
+        <div className="min-w-0 break-words text-sm font-semibold text-text-bright">{title}</div>
         {right}
       </div>
       {below && <div className="mb-2.5">{below}</div>}
@@ -121,15 +121,15 @@ export function StatCard({
   const sparkline = spark ? <Sparkline values={spark} color={accent} markPeak={markPeak} interpolateGaps={interpolateGaps} /> : sparkSpacer;
   const clickable = !!onSparkClick && !visual && !presence && !!spark?.some((v) => v !== null);
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-bg-surface px-3.5 py-3">
+    <div className="flex min-w-0 flex-col border-t border-border px-1.5 py-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-        <span className="min-w-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-text-muted">{label}</span>
-        {sublabel && <span className={`min-w-0 max-w-full font-mono text-[9px] text-text-dim ${wrapSublabel ? "" : "truncate"}`}>{sublabel}</span>}
+        <span className="min-w-0 break-words text-xs font-medium text-text-normal">{label}</span>
+        {sublabel && <span className={`min-w-0 max-w-full text-[11px] text-text-muted ${wrapSublabel ? "" : "truncate"}`}>{sublabel}</span>}
       </div>
-      <div className={`mt-0.5 font-mono text-xl font-bold tabular-nums text-text-bright ${compact ? "" : "sm:text-2xl"}`}>{value}</div>
+      <div className={`mt-0.5 break-words font-mono text-xl font-semibold tabular-nums text-text-bright ${compact ? "" : "sm:text-2xl"}`}>{value}</div>
       <div className="mt-auto">
         {visual ?? (presence ? <PresenceStrip hours={presence} color={accent} /> : clickable ? (
-          <button type="button" aria-label={sparkLabel} onClick={onSparkClick} className="group -mt-1.5 flex w-full cursor-pointer items-end gap-1.5 rounded-sm pt-1.5 hover:bg-text-normal/5">
+          <button type="button" aria-label={sparkLabel} onClick={onSparkClick} className="group -mt-1.5 flex w-full cursor-pointer items-end gap-1.5 min-h-8 rounded-sm pt-1.5 hover:bg-text-normal/5">
             <span className="min-w-0 flex-1">{sparkline}</span>
             {/* says the sparkline opens larger */}
             <svg data-expand width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-text-muted group-hover:text-text-bright" aria-hidden>
@@ -144,7 +144,7 @@ export function StatCard({
 
 function Centered({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-full items-center justify-center font-mono text-[11px] text-text-dim">{children}</div>
+    <div className="flex h-full items-center justify-center text-xs text-text-muted">{children}</div>
   );
 }
 

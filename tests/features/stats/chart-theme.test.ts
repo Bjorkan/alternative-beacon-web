@@ -40,3 +40,14 @@ describe("distinctColors", () => {
     }
   });
 });
+
+// Text tokens are also used at 11–13px in tables, maps and telemetry panels.
+it("keeps every bundled theme's text readable on its three main surfaces", () => {
+  for (const theme of themes) {
+    for (const text of ["bright", "normal", "muted", "dim"]) {
+      for (const surface of ["base", "surface", "raised"]) {
+        expect(colorContrast(theme.vars[`--palette-text-${text}`]!, theme.vars[`--palette-bg-${surface}`]!), `${theme.id}: ${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  }
+});

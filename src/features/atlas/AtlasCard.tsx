@@ -144,14 +144,14 @@ function TypeMix({ types, colors, unknown, other }: { types: PayloadShare[]; col
   ];
   const share = (n: number) => `${Math.round((n / total) * 100)}%`;
   return (
-    <div className="mt-1.5 flex h-[20px] flex-col justify-between">
+    <div className="mt-1.5 flex min-h-[20px] flex-col gap-1">
       <div className="flex h-1.5 overflow-hidden rounded-full" aria-hidden>
         {slices.map((s) => (
           <span key={s.name} title={`${s.name} ${share(s.count)}`} style={{ width: `${(s.count / total) * 100}%`, background: s.color }} />
         ))}
       </div>
       {/* one line: entries that don't fit wrap out of sight rather than cut mid-word */}
-      <p className="flex h-[9px] flex-wrap gap-x-2 overflow-hidden font-mono text-[9px] leading-none text-text-muted">
+      <p className="flex flex-wrap gap-x-2 gap-y-0.5 font-mono text-[11px] leading-tight text-text-muted">
         {slices.slice(0, 3).map((s) => (
           <span key={s.name} className="whitespace-nowrap">
             <span style={{ color: s.color }}>■</span> {s.name} {share(s.count)}

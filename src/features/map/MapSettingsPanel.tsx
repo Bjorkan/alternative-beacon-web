@@ -15,7 +15,7 @@ const OPEN_STORAGE_KEY = "beacon-map-settings-open";
 function BorderLegend() {
   const { t } = useTranslation();
   return (
-    <div className="mt-2.5 flex items-center gap-1.5 text-[10px] text-text-dim">
+    <div className="mt-2.5 flex items-center gap-1.5 text-xs text-text-muted">
       <span
         className="inline-block h-2.5 w-4 rounded-sm border"
         style={{ borderColor: "var(--palette-secondary)", backgroundColor: "var(--palette-secondary)", opacity: 0.5 }}
@@ -31,17 +31,17 @@ function NeighborLegend() {
   const { t } = useTranslation();
   return (
     <div className="mt-2.5">
-      <div className="text-[10px] text-text-dim uppercase tracking-wider mb-1">{t("map.observations")}</div>
+      <div className="text-xs font-medium text-text-muted mb-1">{t("map.observations")}</div>
       <div
         className="h-2 rounded-sm border border-border-subtle"
         style={{ background: "linear-gradient(to right, var(--palette-danger) 0%, var(--palette-warn) 60%, var(--palette-green) 100%)" }}
       />
-      <div className="relative h-3 mt-0.5 text-[9px] text-text-dim tabular-nums">
+      <div className="relative h-4 mt-0.5 text-[11px] text-text-muted tabular-nums">
         <span className="absolute left-0">1</span>
         <span className="absolute -translate-x-1/2" style={{ left: "60%" }}>20</span>
         <span className="absolute right-0">150+</span>
       </div>
-      <div className="text-[9px] text-text-dim mt-1">{t("map.fainter")}</div>
+      <div className="text-[11px] text-text-muted mt-1">{t("map.fainter")}</div>
     </div>
   );
 }
@@ -116,12 +116,12 @@ export function MapSettingsPanel({
   };
 
   return (
-    <div className="absolute top-3 left-3 z-10 w-60 max-w-[calc(100vw-1.5rem)] bg-bg-raised border border-border rounded-md shadow-lg overflow-hidden font-mono">
+    <div className="absolute top-3 left-3 z-10 w-64 max-w-[calc(100vw-1.5rem)] max-h-[calc(100%-1.5rem)] bg-bg-raised border border-border rounded-md overflow-y-auto font-sans">
       <button
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="flex items-center justify-between w-full px-3 py-2 text-[11px] uppercase tracking-wider text-text-dim hover:text-text-normal transition-colors cursor-pointer"
+        className="flex items-center justify-between w-full px-3 py-2 min-h-10 text-sm font-medium text-text-normal hover:text-text-normal transition-colors cursor-pointer"
       >
         <span className="flex items-center gap-1.5">
           <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden>
@@ -169,7 +169,7 @@ export function MapSettingsPanel({
               className="w-full"
               disabled={liveMap}
             />
-            {liveMap && <div className="text-[9px] text-text-dim mt-1">{t("map.clusteringLiveNote")}</div>}
+            {liveMap && <div className="text-[11px] text-text-muted mt-1">{t("map.clusteringLiveNote")}</div>}
           </Section>
           <Section title={t("map.neighborLines")}>
             <SegmentedControl
@@ -180,7 +180,7 @@ export function MapSettingsPanel({
               className="w-full"
               disabledValues={liveMap ? ["on"] : undefined}
             />
-            {liveMap && <div className="text-[9px] text-text-dim mt-1">{t("map.neighborLinesLiveNote")}</div>}
+            {liveMap && <div className="text-[11px] text-text-muted mt-1">{t("map.neighborLinesLiveNote")}</div>}
             {liveNeighborLines(neighborLines, liveMap) === "selected" && <NeighborLegend />}
           </Section>
           <Section title={t("map.areaBorders")}>

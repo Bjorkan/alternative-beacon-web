@@ -20,7 +20,7 @@ function Measure({ text }: { text: string }) {
     /\d/.test(part) ? <span key={i}>{part}</span> : <span key={i} className="text-sm font-semibold text-text-muted">{part}</span>)}</>;
 }
 
-const DT = "text-[11px] text-text-dim";
+const DT = "text-xs text-text-muted";
 const BROKER_DOT = { gone: "bg-danger", stripped: "bg-warn", ok: "bg-green" } as const;
 
 function AlertIcon({ size }: { size: number }) {
@@ -73,7 +73,7 @@ export function ObserverSummary({ observer, activity, points, pending = false, a
   ];
   const Heading = compact ? "h2" : "h1";
   return <>
-    <section aria-labelledby={headingId} className={`flex flex-col gap-3 rounded-lg border border-border bg-bg-surface px-3.5 py-3 ${compact ? "" : "sm:flex-row sm:items-start"}`}>
+    <section aria-labelledby={headingId} className={`flex flex-col gap-3 border-b border-border px-1 py-2.5 ${compact ? "" : "sm:flex-row sm:items-start"}`}>
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
           <Heading id={headingId} className={`min-w-0 break-words font-semibold text-text-bright ${compact ? "text-sm" : "text-lg"}`}><EmojiText text={observer.displayName ?? observer.id.slice(0, 8)} /></Heading>
@@ -87,7 +87,7 @@ export function ObserverSummary({ observer, activity, points, pending = false, a
           {device.length > 0 && <>
             <dt className={DT}>{t("observerPage.deviceInfo")}</dt>
             <dd className="flex flex-wrap gap-1.5 text-text-normal">
-              {device.map(([label, value]) => <Tooltip key={label} label={label}><span className="rounded-sm bg-bg-raised px-1.5 py-0.5">{value}</span></Tooltip>)}
+              {device.map(([label, value]) => <Tooltip key={label} label={label}><span className="text-text-normal">{value}</span></Tooltip>)}
             </dd>
           </>}
           {observer.publicKey && !compact && <>
@@ -121,11 +121,11 @@ export function ObserverSummary({ observer, activity, points, pending = false, a
       </div>
       {actions && <div className="flex shrink-0 flex-row flex-wrap gap-2 sm:w-40 sm:flex-col sm:items-stretch">{actions}</div>}
     </section>
-    <ul role="list" aria-label={t("observerPage.metrics")} className={compact ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6"}>
+    <ul role="list" aria-label={t("observerPage.metrics")} className={compact ? "grid grid-cols-3 gap-x-3 gap-y-2" : "grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-3 2xl:grid-cols-6"}>
       {cards.map(({ key, label, value, title }) => {
         const shown = <span className={`font-mono font-bold tabular-nums text-text-bright ${compact ? "text-base" : "text-xl sm:text-2xl"}`}><Measure text={value} /></span>;
-        return <li key={key} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-border bg-bg-surface text-center ${compact ? "px-1.5 py-2" : "px-2 py-3"}`}>
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-text-muted">{label}</span>
+        return <li key={key} className={`flex min-w-0 flex-col items-center justify-center gap-1 border-t border-border text-center ${compact ? "px-1.5 py-2" : "px-2 py-3"}`}>
+          <span className="text-xs font-medium text-text-normal">{label}</span>
           {title ? <Tooltip label={title}>{shown}</Tooltip> : shown}
         </li>;
       })}

@@ -28,15 +28,12 @@ export function BottomSheet({ onClose, label, role = "dialog", children }: {
       <div
         ref={ref}
         role={role}
-        aria-modal="true"
+        aria-modal={role === "dialog" || role === "alertdialog" ? true : undefined}
         aria-label={label}
         tabIndex={-1}
-        className="bg-bg-surface border-t border-border rounded-t-xl pb-[env(safe-area-inset-bottom)] shadow-2xl max-h-[85dvh] flex flex-col"
+        className="bg-bg-surface border-t border-border rounded-t-md pt-2 pb-[env(safe-area-inset-bottom)] max-h-[85dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex justify-center pt-2 pb-1 shrink-0">
-          <span className="w-9 h-1 rounded-full bg-border" aria-hidden />
-        </div>
         {children}
       </div>
     </div>

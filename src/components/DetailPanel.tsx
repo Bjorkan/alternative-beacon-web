@@ -6,7 +6,7 @@ import { InfoTip } from "./InfoTip";
 // shared scaffolding for the right-hand entity detail panels (observers, nodes, …)
 
 type InfoLines = string | (string | false | null | undefined)[];
-const TITLE = "text-xs font-mono font-medium text-text-bright uppercase tracking-wider";
+const TITLE = "text-sm font-semibold text-text-bright";
 
 function Title({ title, info }: { title: ReactNode; info?: InfoLines }) {
   return (
@@ -75,7 +75,7 @@ export function MinimizeButton({ collapsed, onToggle }: { collapsed: boolean; on
       type="button"
       onClick={onToggle}
       aria-label={t(collapsed ? "common.expandDetailPanel" : "common.minimizeDetailPanel")}
-      className="md:hidden flex items-center justify-center w-9 h-9 rounded text-text-muted hover:text-text-bright hover:bg-text-normal/5 cursor-pointer transition-colors"
+      className="md:hidden flex items-center justify-center w-11 h-11 rounded text-text-muted hover:text-text-bright hover:bg-text-normal/5 cursor-pointer transition-colors"
     >
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
         <path d={collapsed ? "M3 10L8 5L13 10" : "M3 6L8 11L13 6"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -109,7 +109,7 @@ export function DetailPanel({ title, onClose, closeLabel, collapsible, isLoading
   return (
     <div className={`${minimized ? "absolute inset-x-0 bottom-0" : "absolute inset-0"} z-30 w-full md:static md:inset-auto md:z-auto md:shrink-0 md:w-[400px] md:border-l border-border bg-bg-surface flex flex-col min-h-0 overflow-hidden`}>
       <div className="flex items-center justify-between px-3 py-2 border-b border-border-subtle shrink-0">
-        <span className="text-[13px] font-mono font-medium text-text-dim uppercase tracking-wider">{title}</span>
+        <span className="text-sm font-semibold text-text-normal">{title}</span>
         <div className="flex items-center gap-1.5 -mr-1">
           {headerAction}
           <div className="flex items-center gap-0.5">

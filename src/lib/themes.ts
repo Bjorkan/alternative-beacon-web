@@ -27,8 +27,8 @@ const FALLBACK: Theme = {
     "--palette-warn": "#EAB308",
     "--palette-text-bright": "#FAFAFA",
     "--palette-text-normal": "#A1A1AA",
-    "--palette-text-muted": "#73737B",
-    "--palette-text-dim": "#5F5F65",
+    "--palette-text-muted": "#8D8D93",
+    "--palette-text-dim": "#838387",
   },
 };
 

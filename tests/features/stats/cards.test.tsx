@@ -14,7 +14,9 @@ it("keeps the header on one line unless a caller asks for the right slot to wrap
 it("keeps a compact tile's value small and its chart at the foot so stretched tiles stay uniform", () => {
   const { container } = render(<StatCard label="Mean RSSI" value="-77.2 dBm" accent="red" spark={[1, 2]} compact />);
   const tile = container.firstElementChild!;
-  expect(tile).toHaveClass("flex", "flex-col");
+  expect(tile).toHaveClass("flex", "flex-col", "border-t");
+  expect(tile).not.toHaveClass("bg-bg-surface");
+  expect(tile).not.toHaveClass("rounded-lg");
   expect(screen.getByText("-77.2 dBm")).toHaveClass("text-xl");
   expect(screen.getByText("-77.2 dBm")).not.toHaveClass("sm:text-2xl");
   expect(container.querySelector("svg")!.parentElement).toHaveClass("mt-auto");
