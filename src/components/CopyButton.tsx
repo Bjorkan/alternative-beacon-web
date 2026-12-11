@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { VARIANT_CLASSES, COPY_STATE_VARIANT } from "./badge-utils";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 
-// Copy-to-clipboard pill, styled to match the analyzer's "Copy Link" button: flips to a green
+// Copy-to-clipboard control, styled like the analyzer's "Copy Link" button: flips to a green
 // "Copied" state for 1.5s after a click (or a red "Copy failed"). aria-label defaults to the visible label.
 export function CopyButton({
   value,

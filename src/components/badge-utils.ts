@@ -17,7 +17,7 @@ export const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   offline: "text-danger",
 };
 
-// copy-button pill color per copy outcome
+// Copy-button text color reflects the actual operation result.
 export const COPY_STATE_VARIANT: Record<CopyState, BadgeVariant> = { idle: "text", copied: "live", failed: "offline" };
 
 // maps MeshCore payload type codes to badge variants
