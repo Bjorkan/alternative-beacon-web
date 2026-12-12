@@ -35,8 +35,9 @@ describe("PayloadBreakdown — trace resolvedRoute overlay", () => {
     // hop 0 is high-confidence with one node → the hash badge itself opens that node
     fireEvent.click(screen.getByRole("button", { name: "AB" }));
     expect(onViewNode).toHaveBeenCalledWith("n1");
-    // hop 1 is ambiguous (two candidates) → not a direct button; resolved via the popover instead
-    expect(screen.queryByRole("button", { name: "CD" })).not.toBeInTheDocument();
+    // Ambiguous hops open the candidate chooser rather than navigating directly.
+    fireEvent.click(screen.getByRole("button", { name: "CD" }));
+    expect(onViewNode).toHaveBeenCalledTimes(1);
   });
 
   it("renders a '-' placeholder under a hop that has no SNR, so badges stay aligned", () => {
