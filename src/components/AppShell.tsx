@@ -43,12 +43,12 @@ function LiveBadge({ wsManager, compact = false }: { wsManager: WsManager; compa
   if (status === "connected") {
     if (compact) return (
       <span role="status" aria-label={t("connection.live")} title={t("connection.live")} className="flex h-6 w-6 items-center justify-center">
-        <span className="h-2 w-2 rounded-full bg-green animate-pulse" />
+        <span className="h-2 w-2 rounded-full bg-green" />
       </span>
     );
     return (
-      <div className="flex items-center gap-1.5 font-mono text-[11px] text-green bg-green/8 border border-green/15 px-2 py-0.5 rounded-sm">
-        <span className="w-1.5 h-1.5 rounded-full bg-green animate-pulse" />
+      <div role="status" className="flex items-center gap-1.5 font-mono text-[11px] text-green px-1.5 py-0.5">
+        <span className="w-1.5 h-1.5 rounded-full bg-green" />
         {t("connection.live")}
       </div>
     );
@@ -59,21 +59,21 @@ function LiveBadge({ wsManager, compact = false }: { wsManager: WsManager; compa
     if (compact) {
       const full = t("connection.stale", { age: staleStr });
       return (
-        <div role="status" aria-label={full} title={full} className="flex items-center gap-1 font-mono text-[11px] text-warn bg-warn/7 border border-warn/15 px-1.5 py-0.5 rounded-sm whitespace-nowrap">
+        <div role="status" aria-label={full} title={full} className="flex items-center gap-1 font-mono text-[11px] text-warn px-1.5 py-0.5 whitespace-nowrap">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-warn" />
           <span aria-hidden>{staleStr}</span>
         </div>
       );
     }
     return (
-      <div className="flex items-center gap-1.5 font-mono text-[11px] text-warn bg-warn/7 border border-warn/15 px-2 py-0.5 rounded-sm">
+      <div className="flex items-center gap-1.5 text-xs text-warn px-2 py-0.5">
         {t("connection.stale", { age: staleStr })}
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-1.5 font-mono text-[11px] text-danger bg-danger/8 border border-danger/15 px-2 py-0.5 rounded-sm">
+    <div className="flex items-center gap-1.5 text-xs text-danger px-2 py-0.5">
       {t("connection.offline")}
     </div>
   );
@@ -99,7 +99,7 @@ function RateLimitBadge() {
   if (until === null || remaining <= 0) return null;
 
   return (
-    <div role="status" className="flex items-center gap-1.5 font-mono text-[11px] text-warn bg-warn/7 border border-warn/15 px-2 py-0.5 rounded-sm">
+    <div role="status" className="flex items-center gap-1.5 text-xs text-warn px-2 py-0.5">
       {t("connection.rateLimited", { seconds: remaining })}
     </div>
   );
@@ -148,7 +148,7 @@ function RegionSelector() {
       className="flex items-center gap-1.5 bg-bg-raised border border-border rounded px-3 py-1 text-text-bright font-mono text-xs font-semibold hover:border-text-dim/30 transition-colors"
       onClick={toggle}
     >
-      <span className="text-text-muted font-normal text-[11px] uppercase">{t("region.label")}</span>
+      <span className="text-text-muted font-normal text-xs">{t("region.label")}</span>
       {regionSummaryLabel(selection, t)}
       <span className="text-text-dim text-[11px]">▾</span>
     </button>
@@ -249,7 +249,7 @@ function RegionSelectorPanel({ sheet = false }: { sheet?: boolean }) {
   const rowClass = (on: boolean) => sheet
     ? `flex min-h-11 w-full items-center gap-3 px-4 text-left font-mono text-[15px] transition-colors ${on ? "bg-bg-raised text-text-bright" : "text-text-normal"}`
     : `w-full flex items-center gap-2.5 px-3 py-1.5 text-left text-xs font-mono transition-colors ${on ? "text-text-bright bg-primary/10" : "text-text-muted hover:text-text-normal hover:bg-text-normal/3"}`;
-  const headingClass = sheet ? "px-4 pt-3 pb-1 text-[11px] font-mono uppercase tracking-wide text-text-dim" : "px-3 pt-2 pb-1 text-[10px] font-mono uppercase tracking-wide text-text-dim";
+  const headingClass = sheet ? "px-4 pt-3 pb-1 text-xs font-medium text-text-normal" : "px-3 pt-2 pb-1 text-xs font-medium text-text-normal";
   const mark = (on: boolean) => sheet ? <OptionMarker mode="multi" selected={on} /> : <CheckBox checked={on} />;
 
   return (
@@ -396,7 +396,7 @@ function GitHubLink() {
   );
 }
 
-const MENU_GROUP = "px-3 pt-2 pb-1 text-[10px] font-mono uppercase tracking-wide text-text-dim";
+const MENU_GROUP = "px-3 pt-2 pb-1 text-xs font-medium text-text-normal";
 
 // Account, language, about links and theme share one menu so the header stays a single row.
 function SettingsMenu() {

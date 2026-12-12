@@ -10,6 +10,7 @@ it("keeps a stable column's default sort and focused button when its label chang
   const { container, rerender } = render(view("ID"));
   const order = () => [...container.querySelectorAll("tbody tr")].map((r) => r.textContent);
   expect(order()).toEqual(["b", "a"]);
+  expect(screen.getByRole("columnheader")).toHaveAttribute("aria-sort", "descending");
   const button = screen.getByRole("button", { name: /^ID\s*▼$/ });
   button.focus();
   rerender(view("Identifiant"));
@@ -18,6 +19,7 @@ it("keeps a stable column's default sort and focused button when its label chang
   expect(button).toHaveFocus();
   fireEvent.click(button);
   expect(order()).toEqual(["a", "b"]);
+  expect(screen.getByRole("columnheader")).toHaveAttribute("aria-sort", "ascending");
 });
 
 it("retains header-based default and user sorting for callers without column IDs", () => {
@@ -329,4 +331,34 @@ describe("DataTable controlled sort", () => {
     rerender(view("desc"));
     expect(scroller.scrollTop).toBe(0);
   });
+});
+
+it("allows keyboard selection and deselection of desktop data rows", () => {
+  setMobile(false);
+  const onSelect = vi.fn();
+  const view = (selectedKey: string | null) => <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} selectedKey={selectedKey} onSelect={onSelect} emptyLabel="none" />;
+  const { rerender } = render(view(null));
+  const row = screen.getByText("a").closest("tr")!;
+  expect(row).toHaveAttribute("tabindex", "0");
+  fireEvent.keyDown(row, { key: "Enter" });
+  expect(onSelect).toHaveBeenLastCalledWith("a");
+  rerender(view("a"));
+  expect(row).toHaveAttribute("aria-selected", "true");
+  fireEvent.keyDown(row, { key: " " });
+  expect(onSelect).toHaveBeenLastCalledWith(null);
+});
+
+it("does not advertise actions for read-only datasets on desktop or mobile", () => {
+  const view = <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} selectedKey={null} emptyLabel="none" renderCard={(r) => <span>{r.id}</span>} />;
+  setMobile(false);
+  const { unmount } = render(view);
+  const row = screen.getByText("a").closest("tr")!;
+  expect(row).not.toHaveAttribute("tabindex");
+  expect(row).not.toHaveAttribute("aria-selected");
+  expect(row).not.toHaveClass("cursor-pointer");
+  unmount();
+  setMobile(true);
+  render(view);
+  expect(screen.getByText("a")).toBeInTheDocument();
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });

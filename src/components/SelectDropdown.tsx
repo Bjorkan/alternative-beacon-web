@@ -7,6 +7,7 @@ import { Dropdown } from "./Dropdown";
 import { fieldButtonClass, FIELD_LABEL_CLASS, FIELD_VALUE_CLASS } from "./sheet-field";
 import { FieldChevron } from "./FieldChevron";
 import { SheetOptionList } from "./SheetOptionList";
+import { navigateOptions } from "./option-navigation";
 
 interface SelectOption {
   value: string;
@@ -42,9 +43,9 @@ export function SelectDropdown({ label, options, value, onChange, align = "right
     <button
       type="button"
       disabled={disabled}
-      className={`flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-sm border font-mono cursor-pointer transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`flex min-h-11 md:min-h-8 max-w-full items-center gap-1.5 text-xs px-2.5 py-1 rounded-sm border cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
         active
-          ? "border-primary-dim bg-primary/6 text-primary"
+          ? "border-primary text-text-normal"
           : "border-border bg-bg-surface text-text-muted hover:border-text-dim hover:text-text-normal"
       }`}
       onClick={toggle}
@@ -54,7 +55,7 @@ export function SelectDropdown({ label, options, value, onChange, align = "right
     >
       {showLabel && label}
       <span className={active ? "text-primary" : "text-text-dim"}>{active ? selectedLabel : allLabel}</span>
-      <span className="text-text-dim text-[9px]">▾</span>
+      <span aria-hidden className="text-text-muted text-xs">▾</span>
     </button>
   );
 
@@ -66,12 +67,13 @@ export function SelectDropdown({ label, options, value, onChange, align = "right
         {sheetOpen && (
           <BottomSheet onClose={close} label={label}>
             <div className="flex items-center justify-between px-4 pb-3 shrink-0">
-              <span className="text-lg font-mono font-medium text-text-bright">{label}</span>
+              <span className="text-lg font-semibold text-text-bright">{label}</span>
               <CloseButton onClose={close} label={t("common.close")} className="-mr-2 w-11! h-11!" />
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2">
               <SheetOptionList
                 mode="single"
+                label={label}
                 options={options}
                 isSelected={(v) => v === value}
                 onPick={(v) => { onChange(v); close(); }}
@@ -92,17 +94,18 @@ export function SelectDropdown({ label, options, value, onChange, align = "right
       fullWidth={fullWidth}
       renderTrigger={({ open, toggle }) => (
         fullWidth ? (
-          <button type="button" className={fieldButtonClass(open)} onClick={toggle} aria-haspopup="listbox" aria-expanded={open}>
+          <button type="button" disabled={disabled} className={fieldButtonClass(open)} onClick={toggle} aria-haspopup="listbox" aria-expanded={open}>
             <span className={FIELD_LABEL_CLASS}>{label}</span>
             <span className={FIELD_VALUE_CLASS}>{active ? selectedLabel : allLabel}</span>
             <FieldChevron open={open} />
           </button>
-        ) : compactTrigger(toggle)
+        ) : compactTrigger(toggle, open)
       )}
     >
       {(close) => fullWidth ? (
         <SheetOptionList
           mode="single"
+          label={label}
           options={options}
           isSelected={(v) => v === value}
           onPick={(v) => { onChange(v); close(); }}
@@ -110,13 +113,13 @@ export function SelectDropdown({ label, options, value, onChange, align = "right
           emptyLabel={hideAll && options.length === 0 ? t("common.noOptions") : undefined}
         />
       ) : (
-        <div role="listbox">
+        <div role="listbox" aria-label={label} onKeyDown={navigateOptions}>
           {!hideAll && (
             <button
               type="button"
               role="option"
               aria-selected={!active}
-              className={`w-full text-left px-2.5 py-1 text-xs font-mono transition-colors ${
+              className={`w-full min-h-8 text-left px-3 py-1.5 text-xs break-words transition-colors ${
                 !active ? "text-text-bright bg-primary/10" : "text-text-muted hover:text-text-normal hover:bg-text-normal/3"
               }`}
               onClick={() => { onChange(""); close(); }}
@@ -132,7 +135,7 @@ export function SelectDropdown({ label, options, value, onChange, align = "right
                 type="button"
                 role="option"
                 aria-selected={isSelected}
-                className={`w-full text-left px-2.5 py-1 text-xs font-mono transition-colors ${
+                className={`w-full min-h-8 text-left px-3 py-1.5 text-xs break-words transition-colors ${
                   isSelected ? "text-text-bright bg-primary/10" : "text-text-muted hover:text-text-normal hover:bg-text-normal/3"
                 }`}
                 onClick={() => { onChange(opt.value); close(); }}
@@ -142,7 +145,7 @@ export function SelectDropdown({ label, options, value, onChange, align = "right
             );
           })}
           {hideAll && options.length === 0 && (
-            <div className="px-2.5 py-1 text-xs font-mono text-text-dim">{t("common.noOptions")}</div>
+            <div className="px-3 py-2 text-xs text-text-muted">{t("common.noOptions")}</div>
           )}
         </div>
       )}

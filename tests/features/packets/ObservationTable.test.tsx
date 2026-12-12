@@ -24,6 +24,16 @@ describe("ObservationTable", () => {
     expect(onSelect).toHaveBeenCalledWith(1);
   });
 
+  it("opens the focused observation using Enter or Space", () => {
+    const onSelect = vi.fn();
+    render(<ObservationTable observations={[obs(1), obs(2)]} selectedId={null} onSelect={onSelect} />);
+    const row = screen.getByText("Observer 2").closest("tr")!;
+    expect(row).toHaveAttribute("tabindex", "0");
+    fireEvent.keyDown(row, { key: "Enter" });
+    fireEvent.keyDown(row, { key: " " });
+    expect(onSelect.mock.calls).toEqual([[2], [2]]);
+  });
+
   it("marks the selected row", () => {
     render(<ObservationTable observations={[obs(1)]} selectedId={1} onSelect={() => {}} />);
     expect(screen.getByRole("row", { selected: true })).toBeInTheDocument();

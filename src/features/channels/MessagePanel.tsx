@@ -40,7 +40,7 @@ function MessageRow({ msg, heardCount, onAnalyze }: { msg: ChannelMessage; heard
       onClick={onAnalyze ? () => onAnalyze(msg.packetHash) : undefined}
     >
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className={`text-xs font-semibold font-mono break-all ${senderColor(msg.senderName)}`}>
+        <span className={`text-sm font-semibold break-words ${senderColor(msg.senderName)}`}>
           <EmojiText text={msg.senderName} />
         </span>
         <Timestamp value={msg.sentAt} className="text-[11px] text-text-dim" />
@@ -48,13 +48,13 @@ function MessageRow({ msg, heardCount, onAnalyze }: { msg: ChannelMessage; heard
           <Badge variant="text"><span aria-hidden>×{reach}</span><span className="sr-only">{t("channelMessages.heardTimes", { count: reach })}</span></Badge>
         </span>}
         {/* Unscoped is the default, so only a named or unresolved scope earns a chip. */}
-        {msg.scope ? <ScopeTag boxed className="max-w-full break-all">{msg.scope}</ScopeTag>
-          : msg.scopeStatus === "unknown" && <span className="rounded-sm bg-text-normal/5 px-1.5 py-px font-mono text-[11px] text-text-dim">{t("channelMessages.unknownScope")}</span>}
+        {msg.scope ? <ScopeTag className="max-w-full break-all">{msg.scope}</ScopeTag>
+          : msg.scopeStatus === "unknown" && <span className="text-xs text-text-muted">{t("channelMessages.unknownScope")}</span>}
         {onAnalyze && <button type="button" aria-label={t("channelMessages.inspect", { sender: msg.senderName })}
           className="ml-auto shrink-0 cursor-pointer font-mono text-[11px] text-text-dim transition-colors hover:text-primary group-hover:text-primary"
           onClick={(event) => { event.stopPropagation(); onAnalyze(msg.packetHash); }}>{t("channelMessages.viewPacket")} ›</button>}
       </div>
-      <div className="text-text-normal text-xs mt-0.5 whitespace-pre-wrap break-words"><EmojiText text={msg.content} /></div>
+      <div className="text-text-bright text-sm mt-1 whitespace-pre-wrap break-words"><EmojiText text={msg.content} /></div>
     </div>
   );
 }
@@ -185,14 +185,14 @@ export function MessagePanel({ channel, heardCounts, iatas, regionKey, onAnalyze
               type="button"
               onClick={onBack}
               aria-label={t("channelMessages.back")}
-              className="self-center flex items-center justify-center w-9 h-9 -ml-1.5 rounded text-text-muted hover:text-text-bright hover:bg-text-normal/5 cursor-pointer transition-colors shrink-0"
+              className="self-center flex items-center justify-center w-11 h-11 -ml-1.5 rounded text-text-muted hover:text-text-bright hover:bg-text-normal/5 cursor-pointer transition-colors shrink-0"
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path d="M10 4L6 8L10 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
           )}
-          <span className="text-text-bright text-sm font-mono truncate">
+          <span className="text-text-bright text-sm font-semibold truncate">
             {channelDisplayName(channel)}
           </span>
           <span className="text-text-dim text-[11px] font-mono truncate">{t("channelMessages.hash", { hash: channel.channelHash })}</span>

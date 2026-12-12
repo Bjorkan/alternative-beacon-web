@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { InfoTip } from "./InfoTip";
 import { Tooltip } from "./Tooltip";
 
-// One chip style for a node's identity: type (tinted), role (outline) and caution (outline). Shared by
-// the nodes list and the node panel so size, radius and weight match.
+// Type labels are unboxed; outlined role chips retain the local/foreign distinction.
 
 // Glyphs are simplified versions of the map marker glyphs, kept here in one place.
 const GLYPHS: Record<string, { viewBox: string; body: ReactNode }> = {
@@ -86,24 +85,24 @@ export function Glyph({ name, size = 12 }: { name: string; size?: number }) {
   return <svg viewBox={g.viewBox} width={size} height={size} aria-hidden="true" className="shrink-0">{g.body}</svg>;
 }
 
-const BASE = "inline-flex items-center gap-1 font-mono text-[11px] font-semibold py-0.5 rounded-sm border tracking-wider";
+const BASE = "inline-flex items-center gap-1 text-[11px] font-medium py-0.5 rounded-sm border";
 
 // Type colour = the map marker colour for that type (NODE_TYPE_COLOR in features/map/node-icons.ts);
 // keep the two in step.
 const TYPE_CLASSES: Record<string, string> = {
-  companion: "bg-primary/8 text-primary border-primary/30",
-  repeater: "bg-secondary/8 text-secondary border-secondary/30",
-  room_server: "bg-green/8 text-green border-green/30",
-  sensor: "bg-warn/8 text-warn border-warn/30",
+  companion: "text-primary border-transparent",
+  repeater: "text-secondary border-transparent",
+  room_server: "text-green border-transparent",
+  sensor: "text-warn border-transparent",
 };
-const UNKNOWN_TYPE = "bg-text-muted/10 text-text-muted border-text-muted/12";
+const UNKNOWN_TYPE = "text-text-muted border-transparent";
 
 export function TypeChip({ typeName }: { typeName: string }) {
   const { t } = useTranslation();
   const key = typeName.toLowerCase();
   const known = key in TYPE_CLASSES;
   return (
-    <span data-chip="type" className={`${BASE} px-2 uppercase ${known ? TYPE_CLASSES[key] : UNKNOWN_TYPE}`}>
+    <span data-chip="type" className={`${BASE} px-0 ${known ? TYPE_CLASSES[key] : UNKNOWN_TYPE}`}>
       {known && <Glyph name={key} />}
       {t(`nodeTypes.${key}`, { defaultValue: typeName.replaceAll("_", " ") })}
     </span>

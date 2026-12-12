@@ -304,7 +304,7 @@ describe("PacketVirtualList responsive row", () => {
 
     // PacketRow has no button role; PacketTableRow's toggle is a real <button>
     expect(screen.queryByRole("button")).toBeNull();
-    const card = container.querySelector("[aria-pressed]");
+    const card = container.querySelector("button[aria-expanded]");
     expect(card).not.toBeNull();
 
     fireEvent.click(card!);

@@ -62,3 +62,29 @@ describe("MultiSelectDropdown search", () => {
     expect(screen.getByRole("button", { name: "None" })).toBeInTheDocument();
   });
 });
+
+it("clears the old search and returns focus on Escape", () => {
+  render(<MultiSelectDropdown label="Types" options={[{ value: "a", label: "Alpha" }]} selected={[]} onChange={() => {}} searchable />);
+  const trigger = screen.getByRole("button", { name: /Types/ });
+  fireEvent.click(trigger);
+  const input = screen.getByPlaceholderText("Filter...");
+  fireEvent.change(input, { target: { value: "missing" } });
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(trigger).toHaveFocus();
+  fireEvent.click(trigger);
+  expect(screen.getByPlaceholderText("Filter...")).toHaveValue("");
+  expect(screen.getByRole("option", { name: "Alpha" })).toBeInTheDocument();
+});
+
+it("navigates the options without altering the selected filter", () => {
+  const change = vi.fn();
+  render(<MultiSelectDropdown label="Types" options={[{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }]} selected={["a"]} onChange={change} />);
+  fireEvent.click(screen.getByRole("button", { name: /Types/ }));
+  const first = screen.getByRole("option", { name: "Alpha" });
+  const last = screen.getByRole("option", { name: "Beta" });
+  first.focus();
+  fireEvent.keyDown(first, { key: "End" });
+  expect(last).toHaveFocus();
+  expect(first).toHaveAttribute("aria-selected", "true");
+  expect(change).not.toHaveBeenCalled();
+});

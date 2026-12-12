@@ -126,7 +126,7 @@ describe("packet reception evidence", () => {
     const section = screen.getByRole("region", { name: "Observations" });
     expect(within(section).getByText("Path 12").closest("details")).toHaveAttribute("open");
     expect(within(section).queryByText("Path 4")).not.toBeInTheDocument();
-    fireEvent.click(within(section).getByRole("button", { name: "Load more (9 left)" }));
+    fireEvent.click(within(section).getByRole("button", { name: "Load more (8 left)" }));
     expect(within(section).getByText("Path 4")).toBeInTheDocument();
     expect(within(section).getByText("Path 6")).toBeInTheDocument();
     expect(within(section).queryByText("Path 7")).not.toBeInTheDocument();
@@ -167,10 +167,11 @@ describe("transport scope", () => {
     d.scope = "#yow";
     return d;
   };
-  it("boxes the summary scope chip like the type badge", () => {
+  it("presents summary scope as metadata without decorative borders", () => {
     render(<MemoryRouter><PacketAnalyzerDrawer detail={transport()} selectedObservationId={null} onClose={() => {}} /></MemoryRouter>);
     const chip = within(screen.getByText("Summary").parentElement!).getByText("#yow");
-    expect((chip.getAttribute("class") ?? "").split(/\s+/)).toEqual(expect.arrayContaining(["border", "px-2", "py-0.5"]));
+    expect(chip).toHaveClass("font-mono", "text-secondary");
+    expect(chip).not.toHaveClass("border");
   });
   it("breaks the transport codes out of the frame and shows the matched scope", () => {
     render(<MemoryRouter><PacketAnalyzerDrawer detail={transport()} selectedObservationId={null} onClose={() => {}} /></MemoryRouter>);
@@ -278,4 +279,15 @@ describe("PacketAnalyzerDrawer TRACE path data", () => {
     // the first trace hash renders as a resolved hop block, tinted green for high confidence
     expect(screen.getAllByText("AB").some((el) => el.className.includes("text-green"))).toBe(true);
   });
+});
+
+it("reports a failed packet request with a retry instead of a decorative empty state", () => {
+  const onRetry = vi.fn();
+  const { rerender } = render(<MemoryRouter><PacketAnalyzerDrawer detail={undefined} selectedObservationId={null} onClose={() => {}} error onRetry={onRetry} /></MemoryRouter>);
+  expect(screen.getByRole("alert")).toHaveTextContent("Failed to load");
+  const retry = screen.getByRole("button", { name: "Retry" });
+  fireEvent.click(retry);
+  expect(onRetry).toHaveBeenCalledOnce();
+  rerender(<MemoryRouter><PacketAnalyzerDrawer detail={undefined} selectedObservationId={null} onClose={() => {}} error retrying onRetry={onRetry} /></MemoryRouter>);
+  expect(screen.getByRole("button", { name: "Retry" })).toBeDisabled();
 });

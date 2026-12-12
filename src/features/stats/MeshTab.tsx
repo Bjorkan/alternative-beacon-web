@@ -159,8 +159,8 @@ export function MeshTab({ range, onSelectObserver }: MeshTabProps) {
         <ChartCard title={t("mesh.nodeTypes")} height={208} option={typesOption} isLoading={nodeTypes.isPending || nodeTypes.isPlaceholderData} isError={nodeTypes.isError} isEmpty={typeRows.length === 0} />
         <ChartCard title={t("mesh.radioPresets")} height={208} option={presetsOption} isLoading={radioPresets.isPending || radioPresets.isPlaceholderData} isError={radioPresets.isError} isEmpty={presetRows.length === 0} />
 
-        <details className="self-start rounded-lg border border-border bg-bg-surface p-3.5">
-          <summary className="cursor-pointer font-mono text-[11px] font-semibold uppercase tracking-wider text-text-normal">{t("stats.tabs.scopes")}</summary>
+        <details className="self-start border-t border-border py-3">
+          <summary className="cursor-pointer text-sm font-semibold text-text-normal">{t("stats.tabs.scopes")}</summary>
           <div className="mt-3 max-h-96 overflow-auto">
           {scopes.isError ? (
             <div className="py-4 text-center font-mono text-[11px] text-text-dim">{t("common.loadFailed")}</div>
@@ -172,10 +172,10 @@ export function MeshTab({ range, onSelectObserver }: MeshTabProps) {
             <table className="w-full font-mono text-[11px]">
               <thead>
                 <tr className="text-text-muted">
-                  <th className="pb-1.5 text-left font-semibold uppercase tracking-wider">{t("mesh.scope")}</th>
-                  <th className="pb-1.5 text-right font-semibold uppercase tracking-wider">{t("mesh.packets")}</th>
-                  <th className="pb-1.5 text-right font-semibold uppercase tracking-wider">{t("mesh.observers")}</th>
-                  <th className="pb-1.5 text-right font-semibold uppercase tracking-wider">{t("mesh.nodes")}</th>
+                  <th className="pb-1.5 text-left font-medium">{t("mesh.scope")}</th>
+                  <th className="pb-1.5 text-right font-medium">{t("mesh.packets")}</th>
+                  <th className="pb-1.5 text-right font-medium">{t("mesh.observers")}</th>
+                  <th className="pb-1.5 text-right font-medium">{t("mesh.nodes")}</th>
                 </tr>
               </thead>
               <tbody>

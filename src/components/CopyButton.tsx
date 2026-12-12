@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { VARIANT_CLASSES, COPY_STATE_VARIANT } from "./badge-utils";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 
-// Copy-to-clipboard pill, styled to match the analyzer's "Copy Link" button: flips to a green
+// Copy-to-clipboard control, styled like the analyzer's "Copy Link" button: flips to a green
 // "Copied" state for 1.5s after a click (or a red "Copy failed"). aria-label defaults to the visible label.
 export function CopyButton({
   value,
@@ -25,7 +25,7 @@ export function CopyButton({
   return (
     <button
       type="button"
-      className={`inline-flex items-center font-mono text-[11px] font-semibold px-2 py-0.5 rounded-sm border tracking-wider uppercase cursor-pointer transition-colors ${VARIANT_CLASSES[COPY_STATE_VARIANT[state]]} ${className ?? ""}`}
+      className={`inline-flex min-h-9 sm:min-h-7 items-center text-xs font-medium px-2 py-1 rounded-sm border border-border cursor-pointer hover:bg-bg-raised transition-colors ${VARIANT_CLASSES[COPY_STATE_VARIANT[state]]} ${className ?? ""}`}
       onClick={() => copy(value)}
       aria-label={ariaLabel ?? label}
     >

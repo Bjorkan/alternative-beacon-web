@@ -31,7 +31,7 @@ function ObserverNodeRow({ observerId, onViewNode }: { observerId: string; onVie
   const { data: node } = useObserverNode(observerId);
   if (!node) return null;
   return <div className="mx-auto w-full max-w-[1600px] px-4 pt-4">
-    <section aria-label={t("observerPage.nodeRecord")} className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-bg-surface px-3.5 py-2">
+    <section aria-label={t("observerPage.nodeRecord")} className="flex min-w-0 items-center gap-2 border-b border-border px-1 py-2">
       <span className={`min-w-0 truncate font-mono text-xs font-semibold tracking-wider ${node.name ? "text-primary" : "italic text-text-dim"}`}>
         <EmojiText text={node.name ?? formatHex(node.id)} />
       </span>
@@ -107,7 +107,7 @@ export function ObserverPage({ wsManager, onAnalyzePacket, onViewNode }: { wsMan
         </span>}
     />
     <div className="relative flex min-h-0 min-w-0 flex-1">
-      <div className="flex min-h-0 w-full shrink-0 flex-col md:w-[260px] md:p-4 md:pr-0">
+      <div className="flex min-h-0 w-full shrink-0 flex-col md:w-[280px]">
         <ObserverSidebar key={directory.resetKey} observers={observers} filtered={Boolean(search || status || type || broker || scope)} isPending={directory.isPending} isError={directory.isError}
           onRetry={() => void directory.retry()} onRefresh={() => void directory.refresh()} selectedId={id} onSelect={select}
           sort={sort} onSortChange={setSort} maxObservationCount={directory.maxObservationCount}
@@ -118,7 +118,7 @@ export function ObserverPage({ wsManager, onAnalyzePacket, onViewNode }: { wsMan
       {/* below md the dashboard overlays the list, like the node detail panel */}
       {id ? <div className={`${minimized ? "absolute inset-x-0 bottom-0" : "absolute inset-0"} z-30 flex min-h-0 min-w-0 flex-col bg-bg-base md:static md:z-auto md:flex-1`}>
         <div className="flex shrink-0 items-center justify-between border-b border-border-subtle bg-bg-surface px-3 py-2 md:hidden">
-          <span className="font-mono text-[13px] font-medium uppercase tracking-wider text-text-dim">{t("observerPage.detail")}</span>
+          <span className="text-sm font-semibold text-text-normal">{t("observerPage.detail")}</span>
           <div className="-mr-1 flex items-center gap-0.5">
             <MinimizeButton collapsed={minimized} onToggle={() => setMinimized(v => !v)} />
             <CloseButton onClose={() => inspected ? navigate(-1) : select(null)} label={t("observerPage.back")} />

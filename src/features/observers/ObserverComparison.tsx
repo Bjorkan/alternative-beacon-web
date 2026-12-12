@@ -80,7 +80,7 @@ export function ObserverComparison({ observerA, activityA, range, observerBId, u
     [t("observerPage.uptime"), observerA.uptimeSeconds == null ? "—" : formatUptime(observerA.uptimeSeconds), b.data.uptimeSeconds == null ? "—" : formatUptime(b.data.uptimeSeconds)],
     [t("observerPage.noise"), statusNoise(observerA), statusNoise(b.data)],
   ] : [];
-  return <section aria-label={t("observerCompare.title")} className="space-y-4 rounded-lg border border-primary-dim p-3">
+  return <section aria-label={t("observerCompare.title")} className="min-w-0 space-y-4 border-t border-border py-4">
     <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold text-text-bright">{t("observerCompare.title")}</h2>
       <button type="button" className={ACTION_BUTTON_CLASS} onClick={refresh}>{t("observerCompare.refresh")}</button></div>
     <p className="break-words text-sm text-text-normal">A: <EmojiText text={observerA.displayName ?? observerA.id} /> {b.data && <>· B: <EmojiText text={b.data.displayName ?? b.data.id} /></>}</p>

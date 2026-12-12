@@ -21,7 +21,7 @@ export function LoadingPill({ loading, error, count, noun, label, position = "bo
   return (
     <div
       role="status"
-      className={`absolute ${position} z-10 flex items-center gap-2 px-2.5 py-1 bg-bg-surface border border-border-subtle rounded-md font-mono text-[11px] ${tone} shadow-lg`}
+      className={`absolute ${position} z-10 flex items-center gap-2 px-2.5 py-1 bg-bg-surface border border-border rounded-sm text-xs ${tone}`}
     >
       <span className={`size-1.5 rounded-full ${dot}`} aria-hidden />
       {label ?? (loading

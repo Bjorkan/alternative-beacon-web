@@ -20,8 +20,8 @@
 
   --color-text-bright: var(--palette-text-bright, #FAFAFA);
   --color-text-normal: var(--palette-text-normal, #A1A1AA);
-  --color-text-muted: var(--palette-text-muted, #73737B);
-  --color-text-dim: var(--palette-text-dim, #5F5F65);
+  --color-text-muted: var(--palette-text-muted, #8D8D93);
+  --color-text-dim: var(--palette-text-dim, #838387);
 }
 
 /* base resets */
@@ -48,8 +48,8 @@
 
 /* animations and utilities */
 @keyframes packet-pulse {
-  0% { border-color: var(--color-secondary); box-shadow: 0 0 12px color-mix(in srgb, var(--color-secondary) 15%, transparent); }
-  100% { border-color: var(--color-border); box-shadow: none; }
+  0% { border-color: var(--color-secondary); }
+  100% { border-color: var(--color-border); }
 }
 
 .packet-fresh {
@@ -104,6 +104,13 @@
 
 .fade-in {
   animation: fade-in 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .packet-fresh,
+  .fade-in,
+  .animate-pulse,
+  .animate-spin { animation: none; }
 }
 
 /* MapLibre controls ship light chrome; re-skin to the app's dark tokens when the active basemap

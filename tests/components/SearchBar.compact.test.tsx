@@ -32,3 +32,12 @@ describe("clearing the search", () => {
     } finally { vi.useRealTimers(); }
   });
 });
+
+it("names the clear-search control separately from a filter reset and clears immediately", () => {
+  const change = vi.fn();
+  render(<SearchBar value="abcd" onChange={change} fields={[{ value: "hash", label: "Hash" }]} field="hash" onFieldChange={() => {}} hideField inputLabel="Search" />);
+  const input = screen.getByRole("textbox", { name: "Search" });
+  expect(input).toHaveClass("text-base", "min-h-11");
+  fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+  expect(change).toHaveBeenCalledExactlyOnceWith("");
+});

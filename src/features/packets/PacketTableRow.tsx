@@ -53,7 +53,7 @@ export function PacketTableRow({ packet, expanded, isFresh, onToggle }: PacketTa
           </Badge>
         </span>
         <span className="flex min-w-0 flex-col items-start gap-0.5" title={packet.scope ? `${routeName} · ${packet.scope}` : routeName}>
-          <span className="max-w-full truncate font-mono text-[10px] leading-3 text-text-muted uppercase tracking-wider">{routeName}</span>
+          <span className="max-w-full truncate text-[11px] leading-3 text-text-muted">{routeName}</span>
           {packet.scope && <ScopeTag className="max-w-full truncate leading-3">{packet.scope}</ScopeTag>}
         </span>
         <span className="font-mono text-text-muted">×{packet.observationCount}</span>
@@ -62,7 +62,7 @@ export function PacketTableRow({ packet, expanded, isFresh, onToggle }: PacketTa
         <span className="min-w-0 overflow-hidden">
           <PacketEndpoints packet={packet} />
         </span>
-        <span className="font-mono font-bold text-primary tracking-wider">
+        <span className="font-mono font-medium text-text-normal">
           {packet.latestObserver?.iata ?? <span className="font-normal">{na}</span>}
         </span>
         <span className="text-right text-text-muted">

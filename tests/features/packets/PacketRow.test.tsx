@@ -13,15 +13,21 @@ const pkt = (over: Partial<PacketSummary> = {}): PacketSummary => ({
 const tokens = (el: Element) => (el.getAttribute("class") ?? "").split(/\s+/);
 
 describe("PacketRow", () => {
-  // expanded card loses its bottom radius so the expansion below reads as the same card unfolding
-  it("squares its bottom corners while expanded", () => {
-    const { container } = render(<PacketRow packet={pkt()} expanded onToggle={() => {}} />);
-    expect(tokens(container.firstElementChild!)).toContain("rounded-b-none");
+  it("renders a native disclosure with a divider and its expanded state", () => {
+    const { rerender } = render(<PacketRow packet={pkt()} expanded onToggle={() => {}} />);
+    const row = screen.getByRole("button");
+    expect(row.tagName).toBe("BUTTON");
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(tokens(row)).toContain("border-b");
+    expect(tokens(row)).not.toContain("rounded-md");
+    rerender(<PacketRow packet={pkt()} expanded={false} onToggle={() => {}} />);
+    expect(row).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("keeps rounded corners while collapsed", () => {
-    const { container } = render(<PacketRow packet={pkt()} expanded={false} onToggle={() => {}} />);
-    expect(tokens(container.firstElementChild!)).not.toContain("rounded-b-none");
+  it("keeps long packet summaries available without truncating them", () => {
+    render(<PacketRow packet={pkt({ summary: "A long packet summary" })} expanded={false} onToggle={() => {}} />);
+    expect(screen.getByText("A long packet summary")).toHaveClass("break-words");
+    expect(screen.getByText("A long packet summary")).not.toHaveClass("truncate");
   });
 
   it("toggles on click", () => {

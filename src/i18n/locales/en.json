@@ -1121,7 +1121,8 @@
       }
     },
     "search": {
-      "placeholder": "Search by {{field}}..."
+      "placeholder": "Search by {{field}}...",
+      "clear": "Clear search"
     },
     "errorBoundary": {
       "message": "Something went wrong rendering this view.",

@@ -22,7 +22,7 @@ const SEAT_STYLE: Record<SeatKind, { className: string; style?: CSSProperties }>
   free: { className: "border-dashed border-border" },
   closed: { className: "border-border-subtle bg-bg-raised" },
 };
-const TAG = "shrink-0 rounded-sm px-1.5 py-px font-mono text-[10px] font-semibold tracking-wider uppercase";
+const TAG = "shrink-0 rounded-sm px-1 py-px text-[11px] font-medium";
 
 const STATE: Record<string, { dot: string; text: string }> = {
   ok: { dot: "bg-green", text: "text-green" },
@@ -123,7 +123,7 @@ export function PollerSlots({ claim, readings24h, foreignReadings24h = 0, tags }
 function Stat({ label, children, className = "text-text-normal" }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className="flex min-w-0 flex-col">
-      <span className="text-[10px] font-medium tracking-wider text-text-dim uppercase">{label}</span>
+      <span className="text-xs font-medium text-text-muted">{label}</span>
       <span className={`whitespace-nowrap font-medium ${className}`}>{children}</span>
     </div>
   );
@@ -185,14 +185,14 @@ function TargetCard({ target, onClick, foreign = false, local = false }: { targe
   const tagLabel = t(requested ? "nodeDetail.pollerView.tagRequested" : "nodeDetail.pollerView.tagOwn");
   const roleClass = target.role === "poller" ? "text-[#ffb454] border-[#ffb454]/55" : target.role === "standby" ? "text-text-normal border-border" : "text-text-dim border-border-subtle";
   return (
-    <div data-target className={`rounded border border-border bg-bg-base px-3 py-2 ${onClick ? "cursor-pointer hover:bg-text-normal/3" : ""}`} onClick={onClick}>
-      <div className="mb-1 flex items-center gap-2 text-[11px]">
+    <div data-target className={`border-b border-border-subtle px-1 py-2.5 ${onClick ? "cursor-pointer hover:bg-text-normal/3" : ""}`} onClick={onClick}>
+      <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
         {onClick ? (
           <button type="button" onClick={open} className={`${nameClass} text-left hover:underline`}>{name}</button>
         ) : (
           <span className={nameClass}>{name}</span>
         )}
-        <span className="ml-auto flex shrink-0 gap-1">
+        <span className="ml-auto flex max-w-full flex-wrap gap-1">
           {fromReading
             ? requested != null && <Tooltip wrap focusable label={t("nodeDetail.pollerView.tagFromReadingHint")}><span data-tag-from-reading className={tagClass}>{tagLabel}</span></Tooltip>
             : <span className={tagClass}>{tagLabel}</span>}

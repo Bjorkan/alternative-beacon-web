@@ -38,10 +38,10 @@ interface ViewTabsProps {
 }
 
 // The card's tabs as icons; only the open one spells its name, so four fit a phone in any language.
-// Sized and coloured as Segmented size="xs".
+// The same flat underline selection as analytics and map controls.
 export function ViewTabs({ views, value, onChange, label, ariaLabel, className = "" }: ViewTabsProps) {
   return (
-    <div role="group" aria-label={ariaLabel} className={`flex w-full items-center gap-0.5 rounded-md border border-border bg-bg-raised p-0.5 ${className}`}>
+    <div role="group" aria-label={ariaLabel} className={`flex w-full items-stretch border-b border-border ${className}`}>
       {views.map((view) => {
         const active = view === value;
         const name = label(view);
@@ -53,8 +53,8 @@ export function ViewTabs({ views, value, onChange, label, ariaLabel, className =
               aria-label={name}
               aria-pressed={active}
               onClick={() => onChange(view)}
-              className={`flex h-[22px] w-full min-w-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded px-2.5 font-mono text-[11px] leading-4 font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary ${
-                active ? "bg-primary/15 text-text-bright ring-1 ring-inset ring-primary/30" : "text-text-muted hover:text-text-normal"
+              className={`flex min-h-9 w-full min-w-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-xs leading-4 font-medium transition-colors ${
+                active ? "border-primary text-text-bright" : "border-transparent text-text-muted hover:text-text-normal hover:bg-bg-raised/50"
               }`}
             >
               {ICON[view]}

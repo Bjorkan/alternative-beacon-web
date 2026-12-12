@@ -72,7 +72,7 @@ describe("AppShell", () => {
   it("region picker shows an error state when the IATA list fails to load", async () => {
     vi.mocked(getIatas).mockRejectedValue(new Error("boom"));
     renderShell();
-    expect(screen.getByText("Region")).toHaveClass("uppercase");
+    expect(screen.getByText("Region")).not.toHaveClass("uppercase");
     fireEvent.click(screen.getByRole("button", { name: /Region/ }));
 
     await waitFor(() => expect(screen.getByText("Failed to load")).toBeInTheDocument());

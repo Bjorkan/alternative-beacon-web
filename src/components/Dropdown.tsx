@@ -16,6 +16,10 @@ export function Dropdown({ renderTrigger, align = "right", width = "w-48", fullW
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
+  const closeFromInside = useCallback(() => {
+    ref.current?.querySelector<HTMLElement>("button")?.focus();
+    close();
+  }, [close]);
   const toggle = useCallback(() => setOpen((v) => !v), []);
   useClickOutside(ref, open, close);
 
@@ -29,11 +33,12 @@ export function Dropdown({ renderTrigger, align = "right", width = "w-48", fullW
     function handleKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
       e.stopPropagation(); // innermost layer wins — don't let an enclosing sheet/modal close too
-      close();
+      e.preventDefault();
+      closeFromInside();
     }
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
-  }, [open, close]);
+  }, [open, closeFromInside]);
 
   return (
     <div ref={ref} className={`relative ${fullWidth ? "w-full" : ""}`}>
@@ -42,9 +47,9 @@ export function Dropdown({ renderTrigger, align = "right", width = "w-48", fullW
         <div className={
           fullWidth
             ? "w-full"
-            : `absolute ${up ? "bottom-full mb-1" : "top-full mt-1"} ${ALIGN_CLASS[align]} ${width} max-w-[calc(100vw-1.5rem)] bg-bg-raised border border-border rounded-md shadow-lg z-50 py-1 max-h-80 overflow-y-auto`
+            : `absolute ${up ? "bottom-full mb-1" : "top-full mt-1"} ${ALIGN_CLASS[align]} ${width} max-w-[calc(100vw-1.5rem)] bg-bg-raised border border-border rounded-sm shadow-md z-50 py-1 max-h-[min(20rem,60dvh)] overflow-y-auto`
         }>
-          {children(close)}
+          {children(closeFromInside)}
         </div>
       )}
     </div>

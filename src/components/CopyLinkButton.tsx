@@ -38,7 +38,7 @@ export function CopyLinkButton({
   return (
     <button
       type="button"
-      className={`inline-flex items-center font-mono text-[11px] font-semibold px-2 py-0.5 rounded-sm border tracking-wider uppercase cursor-pointer transition-colors ${VARIANT_CLASSES[COPY_STATE_VARIANT[state]]}`}
+      className={`inline-flex min-h-9 sm:min-h-7 items-center text-xs font-medium px-2 py-1 rounded-sm border border-border cursor-pointer hover:bg-bg-raised transition-colors ${VARIANT_CLASSES[COPY_STATE_VARIANT[state]]}`}
       onClick={handleCopy}
       aria-label={ariaLabel ?? idleLabel}
     >

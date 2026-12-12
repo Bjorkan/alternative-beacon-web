@@ -98,7 +98,7 @@ export function PacketVirtualList({
   return (
     <div
       ref={parentRef}
-      className="flex-1 overflow-y-auto px-4 pb-10"
+      className="flex-1 overflow-y-auto px-0 pb-4 md:px-4"
       onScroll={handleScroll}
     >
       <PacketTableHeader />
@@ -123,8 +123,7 @@ export function PacketVirtualList({
                 transform: `translateY(${virtualRow.start}px)`,
               }}
             >
-              {/* cards need breathing room; table rows butt up so the whole strip is a click target */}
-              <div className={isMobile ? "pt-1.5" : ""}>
+              <div>
                 {isMobile ? (
                   <PacketRow
                     packet={packet}

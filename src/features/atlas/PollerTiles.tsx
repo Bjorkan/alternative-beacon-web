@@ -78,7 +78,7 @@ export function PollerTiles({ poller }: { poller: NodePoller | undefined }) {
         label={t("atlas.poller.lastClaim")}
         value={claim ? <span data-claim className={claim.live ? "" : "text-warn"}><ClaimAge at={claim.receivedAt} /></span> : dash}
         visual={
-          <div className={`${VISUAL} font-mono text-[10px] leading-[10px] text-text-muted`}>
+          <div className={`${VISUAL} font-mono text-[11px] leading-tight text-text-muted`}>
             {claim && <span className="line-clamp-2">{t(!claim.live ? "atlas.poller.notPolling" : claim.acceptsRequests ? "atlas.poller.accepting" : "atlas.poller.notAccepting")}</span>}
           </div>
         }

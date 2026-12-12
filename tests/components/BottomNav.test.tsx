@@ -29,6 +29,8 @@ describe("BottomNav", () => {
   it("marks the active primary tab with aria-selected", () => {
     render(<BottomNav activeTab="Map" onTabChange={() => {}} />);
     expect(screen.getByRole("tab", { name: "Map" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Map" })).toHaveClass("border-primary");
+    expect(screen.getByRole("tab", { name: "Packets" })).toHaveClass("border-transparent");
     expect(screen.getByRole("tab", { name: "Packets" })).toHaveAttribute("aria-selected", "false");
   });
 

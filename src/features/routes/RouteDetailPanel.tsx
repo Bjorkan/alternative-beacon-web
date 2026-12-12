@@ -101,12 +101,12 @@ export function RouteDetailPanel({ route: listed, iata, pathKey, onClose, onAnal
             : first && !first.matchAvailable ? <p className="text-sm text-text-normal">{t("routeEvidence.unavailable")}</p>
             : first && reports.length === 0 ? <p className="text-sm text-text-normal">{t("routeEvidence.empty")}</p>
             : (
-              <ul className="space-y-3">
+              <ul className="divide-y divide-border-subtle">
                 {reports.map(report => {
                   const level = snrLevel(report.snr);
                   return (
-                    <li key={report.id} className="rounded border border-border bg-bg-base p-2 space-y-2">
-                      <div className="flex justify-between gap-2 text-xs"><code className="text-primary">{report.packetHash.slice(0, 8).toUpperCase()}</code><span className="text-text-muted">{report.payloadTypeName}</span></div>
+                    <li key={report.id} className="py-3 space-y-2">
+                      <div className="flex flex-wrap justify-between gap-2 text-xs"><code className="text-primary">{report.packetHash.slice(0, 8).toUpperCase()}</code><span className="text-text-muted">{report.payloadTypeName}</span></div>
                       <p className="break-words text-sm text-text-bright"><EmojiText text={report.observerName ?? report.observerId.slice(0, 8)} /></p>
                       <p className="text-xs text-text-normal"><Timestamp value={report.heardAt} ms /> · SNR <span className={level ? SIGNAL_LEVEL_CLASSES[level] : ""}>{formatSnr(report.snr)}</span>{report.snr != null && " dB"} · RSSI {report.rssi == null ? "—" : `${report.rssi} dBm`}</p>
                       <div className="flex flex-wrap gap-2">

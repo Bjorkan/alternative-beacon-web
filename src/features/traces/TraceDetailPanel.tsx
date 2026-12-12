@@ -48,12 +48,12 @@ function TracePacketRow({ pkt, onAnalyze, onViewNode }: {
     <div
       role="button"
       tabIndex={0}
-      className="rounded-md border border-border bg-bg-base px-3 py-2 cursor-pointer hover:border-text-dim/30 hover:bg-bg-raised/50 transition-colors"
+      className="border-b border-border-subtle px-1 py-2.5 cursor-pointer hover:bg-bg-raised/50 transition-colors"
       onClick={() => onAnalyze(pkt.packetHash)}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
-          onAnalyze(pkt.packetHash);
+          if (!e.repeat) onAnalyze(pkt.packetHash);
         }
       }}
     >
@@ -85,7 +85,7 @@ interface TraceDetailPanelProps {
 // any of which opens the packet analyzer.
 export function TraceDetailPanel({ tag, onClose, onAnalyze, onViewNode }: TraceDetailPanelProps) {
   const { t } = useTranslation();
-  const { data: detail, isLoading } = useQuery({
+  const { data: detail, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ["trace", tag],
     queryFn: () => getTraceDetail(tag),
     staleTime: 30_000,
@@ -97,8 +97,9 @@ export function TraceDetailPanel({ tag, onClose, onAnalyze, onViewNode }: TraceD
   return (
     <DetailPanel title={tag.toUpperCase()} onClose={onClose} isLoading={isLoading}>
       <Section title={t("traces.packets")} first>
+        {isError && <p role="alert" className="mb-2 text-sm text-danger">{t("common.loadFailed")} · <button type="button" className="text-primary underline disabled:opacity-50" disabled={isFetching} onClick={() => void refetch()}>{t("observerPage.retry")}</button></p>}
         {packets.length > 0 ? (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col">
             <span className="text-text-dim text-[11px] font-mono">
               {t("traces.packetCount", { count: packets.length })}
             </span>
@@ -106,9 +107,9 @@ export function TraceDetailPanel({ tag, onClose, onAnalyze, onViewNode }: TraceD
               <TracePacketRow key={pkt.packetHash} pkt={pkt} onAnalyze={onAnalyze} onViewNode={onViewNode} />
             ))}
           </div>
-        ) : (
-          <span className="text-text-dim text-[11px] font-mono">{t("traces.noPackets")}</span>
-        )}
+        ) : !isError && !isLoading ? (
+          <span className="text-text-muted text-xs">{t("traces.noPackets")}</span>
+        ) : null}
       </Section>
     </DetailPanel>
   );

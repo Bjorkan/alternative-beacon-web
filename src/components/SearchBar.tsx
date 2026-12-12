@@ -69,14 +69,15 @@ export function SearchBar({ value, onChange, fields, field, onFieldChange, hideF
       {!hideField && <Dropdown
         align="left"
         width="w-32"
-        renderTrigger={({ toggle }) => (
+        renderTrigger={({ open, toggle }) => (
           <button
             type="button"
-            className="flex items-center gap-1 text-[11px] font-mono px-2 py-1 rounded-l-sm border border-r-0 border-border bg-bg-surface text-text-muted hover:text-text-normal transition-colors cursor-pointer"
+            className="flex min-h-11 md:min-h-8 items-center gap-1 text-xs px-2 py-1 rounded-l-sm border border-r-0 border-border bg-bg-surface text-text-muted hover:text-text-normal transition-colors cursor-pointer"
+            aria-expanded={open}
             onClick={toggle}
           >
             {currentField?.label ?? ""}
-            <span className="text-text-dim text-[9px]">▾</span>
+            <span aria-hidden className="text-text-muted text-xs">▾</span>
           </button>
         )}
       >
@@ -106,7 +107,8 @@ export function SearchBar({ value, onChange, fields, field, onFieldChange, hideF
 
       <div className="relative flex-1 min-w-0">
         <svg
-          className="absolute left-2 top-1/2 -translate-y-1/2 text-text-dim"
+          aria-hidden="true"
+          className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-text-muted"
           width="11"
           height="11"
           viewBox="0 0 16 16"
@@ -118,15 +120,16 @@ export function SearchBar({ value, onChange, fields, field, onFieldChange, hideF
         <input
           type="text"
           value={localValue}
-          aria-label={inputLabel}
+          aria-label={inputLabel ?? t("search.placeholder", { field: (currentField?.label ?? "").toLowerCase() })}
           onChange={(e) => handleChange(e.target.value)}
           placeholder={inputLabel ?? t("search.placeholder", { field: (currentField?.label ?? "").toLowerCase() })}
-          className={`w-full font-mono bg-bg-surface border border-border pl-7 pr-7 py-1 text-text-bright placeholder:text-text-dim transition-colors ${hideField ? "rounded-sm text-[11px]" : "rounded-r-sm text-[11px]"}`}
+          className={`w-full min-h-11 md:min-h-8 text-base md:text-xs bg-bg-surface border border-border pl-7 pr-10 py-1 text-text-bright placeholder:text-text-muted transition-colors ${hideField ? "rounded-sm" : "rounded-r-sm"}`}
         />
         {localValue && (
           <button
             type="button"
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 text-text-dim hover:text-text-normal text-[11px] cursor-pointer"
+            aria-label={t("search.clear")}
+            className="absolute right-0 top-1/2 -translate-y-1/2 flex h-10 w-10 md:h-8 md:w-8 items-center justify-center text-text-muted hover:text-text-normal text-lg cursor-pointer"
             onClick={() => handleChange("")}
           >
             ×

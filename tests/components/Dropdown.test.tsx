@@ -23,6 +23,7 @@ describe("Dropdown", () => {
 
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(screen.queryByTestId("dropdown-panel")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "trigger" })).toHaveFocus();
   });
 
   it("Escape closes only the open dropdown, not the sheet underneath", () => {

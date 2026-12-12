@@ -1120,7 +1120,8 @@
       }
     },
     "search": {
-      "placeholder": "Rechercher par {{field}}…"
+      "placeholder": "Rechercher par {{field}}…",
+      "clear": "Effacer la recherche"
     },
     "errorBoundary": {
       "message": "Une erreur est survenue lors de l’affichage de cette vue.",

@@ -285,7 +285,8 @@ describe("AtlasCard", () => {
     expect(summary.parentElement).toHaveStyle({ height: "240px" });
     expect(summary.nextElementSibling).toHaveClass("overflow-y-auto");
     expect(screen.getAllByRole("button", { name: "Home listener" })).toHaveLength(1);
-    expect(screen.getAllByText("YKF")[0]).toHaveClass("bg-primary/6");
+    expect(screen.getAllByText("YKF")[0]).toHaveClass("font-mono", "text-text-normal");
+    expect(screen.getAllByText("YKF")[0]).not.toHaveClass("bg-primary/6");
     fireEvent.click(screen.getByRole("button", { name: "Home listener" }));
     expect(handlers.onViewObserver).toHaveBeenCalledWith("observer-a");
     fireEvent.click(screen.getByRole("button", { name: "Open packet" }));

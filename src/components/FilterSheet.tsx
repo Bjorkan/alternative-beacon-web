@@ -12,7 +12,7 @@ export function FiltersButton({ activeCount, onClick }: { activeCount: number; o
       type="button"
       onClick={onClick}
       aria-haspopup="dialog"
-      className={`flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-sm border font-mono cursor-pointer transition-all shrink-0 ${
+      className={`flex min-h-11 items-center gap-1.5 text-xs px-3 py-1 rounded-sm border cursor-pointer transition-colors shrink-0 ${
         active
           ? "border-primary-dim bg-primary/6 text-primary"
           : "border-border bg-bg-surface text-text-muted hover:border-text-dim hover:text-text-normal"
@@ -23,7 +23,7 @@ export function FiltersButton({ activeCount, onClick }: { activeCount: number; o
       </svg>
       {t("common.filters")}
       {active && (
-        <span className="text-[9px] px-1 rounded-sm bg-primary/15 min-w-[1ch] text-center">{activeCount}</span>
+        <span className="text-xs font-semibold tabular-nums min-w-[1ch] text-center">{activeCount}</span>
       )}
     </button>
   );
@@ -43,7 +43,7 @@ export function FilterSheet({ onClose, onClear, children, doneLabel, onDone, don
   return (
     <BottomSheet onClose={onClose} label={t("common.filters")}>
       <div className="flex items-center justify-between px-4 pb-3 shrink-0">
-        <span className="text-lg font-mono font-medium text-text-bright">{t("common.filters")}</span>
+        <span className="text-lg font-semibold text-text-bright">{t("common.filters")}</span>
         <CloseButton onClose={onClose} label={t("common.closeFilters")} className="-mr-2 w-11! h-11!" />
       </div>
 
@@ -54,7 +54,7 @@ export function FilterSheet({ onClose, onClear, children, doneLabel, onDone, don
           <button
             type="button"
             onClick={onClear}
-            className="min-h-11 px-2 text-[15px] font-mono text-primary cursor-pointer transition-colors hover:opacity-80"
+            className="min-h-11 px-2 text-[15px] text-primary cursor-pointer transition-colors hover:opacity-80"
           >
             {t("common.clearAll")}
           </button>
@@ -65,7 +65,7 @@ export function FilterSheet({ onClose, onClear, children, doneLabel, onDone, don
           type="button"
           onClick={onDone ?? onClose}
           disabled={doneDisabled}
-          className="min-h-11 min-w-28 rounded-md bg-primary px-6 text-[15px] font-mono font-semibold text-bg-base cursor-pointer transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="min-h-11 min-w-28 rounded-md bg-primary px-6 text-[15px] font-semibold text-bg-base cursor-pointer transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {doneLabel ?? t("common.done")}
         </button>

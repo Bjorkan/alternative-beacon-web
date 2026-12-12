@@ -45,15 +45,15 @@ export function CloseButton({ className = "absolute right-1 top-1" }: { classNam
   );
 }
 
-// One centred panel for every account view, in the upper third of the page.
+// One focused reading column, without a decorative card around the form.
 export function AccountLayout({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto">
       <div className="mx-auto w-full max-w-[400px] px-4 pb-10 pt-6 sm:pt-[10vh]">
-        <section className="relative flex flex-col gap-5 rounded-lg border border-border bg-bg-surface p-5 sm:p-6">
+        <section className="relative flex flex-col gap-6 py-5 sm:py-6">
           <CloseButton />
           <header className="flex flex-col gap-1.5 pr-8">
-            <h1 className="font-mono text-lg font-semibold text-text-bright">{title}</h1>
+            <h1 className="text-2xl font-semibold text-text-bright">{title}</h1>
             {description && <p className="text-sm text-text-normal">{description}</p>}
           </header>
           {children}

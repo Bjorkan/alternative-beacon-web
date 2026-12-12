@@ -9,7 +9,7 @@ const PRIMARY_TABS = ["Packets", "Channels", "Map", "Nodes"] as const;
 const OVERFLOW_TABS = ["Observers", "Routes", "Traces", "Atlas", "Analytics"] as const;
 // inline SVGs, 20px / 1.6 stroke to match the rest of the icons
 function Icon({ name }: { name: string }) {
-  const common = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const common = { "aria-hidden": true as const, width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   switch (name) {
     case "Atlas":
       return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8z" /></svg>;
@@ -73,8 +73,8 @@ function NavButton({ label, icon, active, onClick, role, ariaSelected, ariaHasPo
       aria-haspopup={ariaHasPopup}
       aria-expanded={ariaExpanded}
       {...tap}
-      className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-medium tracking-wide cursor-pointer transition-colors ${
-        active ? "text-primary" : "text-text-muted hover:text-text-normal"
+      className={`flex-1 min-w-0 min-h-11 flex flex-col items-center justify-center gap-0.5 border-t-2 py-1.5 text-[11px] leading-tight font-medium cursor-pointer transition-colors ${
+        active ? "border-primary text-primary" : "border-transparent text-text-muted hover:text-text-normal"
       }`}
     >
       {icon}
@@ -126,7 +126,7 @@ export function BottomNav({ activeTab, onTabChange }: { activeTab: string; onTab
 
   return (
     <>
-      <nav className="flex md:hidden shrink-0 bg-bg-surface border-t border-border" role="tablist" aria-label={t("navigation.primary")}>
+      <nav className="flex md:hidden shrink-0 bg-bg-surface border-t border-border pb-[env(safe-area-inset-bottom)]" role="tablist" aria-label={t("navigation.primary")}>
         {primary.map((tab) => (
           <NavButton
             key={tab}

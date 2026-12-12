@@ -231,3 +231,12 @@ it("stops waiting once the region list loads without the selected region", async
 
   await waitFor(() => expect(mockGetTraces).toHaveBeenCalled());
 });
+
+it("distinguishes a failed fetch from an empty trace list and supports retry", async () => {
+  mockGetTraces.mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce([tag("3f2a11c0")]);
+  renderTraces();
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  expect(screen.queryByText("No traces")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /retry/i }));
+  expect(await screen.findByText("3F2A11C0")).toBeInTheDocument();
+});

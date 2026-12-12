@@ -14,7 +14,9 @@ it("keeps the header on one line unless a caller asks for the right slot to wrap
 it("keeps a compact tile's value small and its chart at the foot so stretched tiles stay uniform", () => {
   const { container } = render(<StatCard label="Mean RSSI" value="-77.2 dBm" accent="red" spark={[1, 2]} compact />);
   const tile = container.firstElementChild!;
-  expect(tile).toHaveClass("flex", "flex-col");
+  expect(tile).toHaveClass("flex", "flex-col", "border-t");
+  expect(tile).not.toHaveClass("bg-bg-surface");
+  expect(tile).not.toHaveClass("rounded-lg");
   expect(screen.getByText("-77.2 dBm")).toHaveClass("text-xl");
   expect(screen.getByText("-77.2 dBm")).not.toHaveClass("sm:text-2xl");
   expect(container.querySelector("svg")!.parentElement).toHaveClass("mt-auto");
@@ -56,4 +58,17 @@ it("makes a sparkline with data a named button, and nothing else", () => {
   }
   render(<StatCard label="Noise" value="-110" accent="red" spark={[1, 2]} />);
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
+});
+
+it("keeps analytics sections flat and reserves boxes for independently arranged modules", () => {
+  const { rerender, container } = render(<Card title="Traffic">data</Card>);
+  expect(container.firstElementChild).toHaveClass("border-t");
+  expect(container.firstElementChild).not.toHaveClass("rounded-lg");
+  rerender(<Card boxed title="Traffic">data</Card>);
+  expect(container.firstElementChild).toHaveClass("rounded-lg", "border");
+});
+it("does not reserve chart space for a metric without a series", () => {
+  const { container } = render(<StatCard label="Count" value="8" accent="red" />);
+  expect(container.querySelector("svg")).toBeNull();
+  expect(container.firstElementChild?.lastElementChild).toBeEmptyDOMElement();
 });
