@@ -14,7 +14,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   </QueryClientProvider>
 );
 
-beforeEach(() => getPacketDetail.mockReset());
+beforeEach(() => { getPacketDetail.mockReset(); });
 
 describe("usePacketDetail", () => {
   it("does not fetch when hash is null", () => {
@@ -23,7 +23,9 @@ describe("usePacketDetail", () => {
   });
 
   it("aborts an in-flight detail when its final observer unmounts", async () => {
-    getPacketDetail.mockReturnValue(new Promise(() => {}));
+    getPacketDetail.mockImplementation((_hash: string, signal: AbortSignal) => new Promise((_resolve, reject) => {
+      signal.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+    }));
     const { unmount } = renderHook(() => usePacketDetail("AA11"), { wrapper });
     await waitFor(() => expect(getPacketDetail).toHaveBeenCalled());
     const signal = getPacketDetail.mock.calls[0]![1] as AbortSignal;

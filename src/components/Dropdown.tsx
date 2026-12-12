@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type ReactNode } from "react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useClickOutside } from "../hooks/useClickOutside";
 
 const ALIGN_CLASS = { left: "left-0", right: "right-0" } as const;
@@ -31,17 +32,7 @@ export function Dropdown({ renderTrigger, align = "right", width = "w-48", fullW
     if (open && fullWidth) ref.current?.scrollIntoView?.({ block: "nearest" });
   }, [open, fullWidth]);
 
-  useEffect(() => {
-    if (!open) return;
-    function handleKey(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
-      e.stopPropagation(); // innermost layer wins — don't let an enclosing sheet/modal close too
-      e.preventDefault();
-      closeFromInside();
-    }
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [open, closeFromInside]);
+  useHotkey("Escape", closeFromInside, { target: ref, enabled: open, ignoreInputs: false });
 
   return (
     <div ref={ref} className={`relative ${fullWidth ? "w-full" : ""}`}>
