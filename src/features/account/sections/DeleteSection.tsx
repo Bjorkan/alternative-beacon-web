@@ -23,9 +23,8 @@ export function DeleteSection({ user }: { user: User }) {
   const portal = user.provider === "portal";
   const [confirming, setConfirming] = useState(false);
   const form = useForm({ defaultValues: { password: "", typed: "" }, onSubmit: ({ value }): void => {
-    if (!portal && !value.password) return;
-    if (!confirming) setConfirming(true);
-    else if (value.typed === user.username) remove.mutate(value);
+    if (!confirming || (!portal && !value.password) || value.typed !== user.username) return;
+    remove.mutate(value);
   } });
   const { password, typed } = useStore(form.store, (s) => s.values);
   const setPassword = (password: string) => form.setFieldValue("password", password);
@@ -52,6 +51,11 @@ export function DeleteSection({ user }: { user: User }) {
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
+          // Opening a confirmation step is UI state, not an asynchronous form submission.
+          if (!confirming) {
+            if (portal || password) setConfirming(true);
+            return;
+          }
           void form.handleSubmit();
         }}
       >

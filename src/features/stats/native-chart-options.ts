@@ -1,7 +1,7 @@
 import type { EChartsOption } from "./echarts-setup";
 
 // Read the existing statistics builders as data only. No ECharts instance is created here.
-export type Axis = { type?: string; data?: (string | number)[]; inverse?: boolean; min?: number; max?: number; scale?: boolean; axisLabel?: { show?: boolean; formatter?: string } };
+export type Axis = { type?: string; data?: (string | number)[]; inverse?: boolean; min?: number; max?: number; scale?: boolean; axisLabel?: { show?: boolean; formatter?: string | ((value: number) => string) } };
 export type Series = { type?: string; name?: string; data?: unknown[]; stack?: string; connectNulls?: boolean; symbol?: string; showSymbol?: boolean; areaStyle?: { color?: unknown; opacity?: number }; lineStyle?: { color?: string; width?: number; type?: string }; itemStyle?: { color?: string }; radius?: string | number | (string | number)[]; label?: { show?: boolean }; markLine?: unknown; markArea?: unknown; yAxisIndex?: number; xAxisIndex?: number };
 type Options = { xAxis?: Axis | Axis[]; yAxis?: Axis | Axis[]; series?: Series | Series[]; legend?: unknown; dataZoom?: unknown; visualMap?: unknown; aria?: { label?: { description?: string } } };
 export type Datum = { id: string; category: string; x: number; value: number | null; name: string; color: string; dataIndex: number; raw: unknown };

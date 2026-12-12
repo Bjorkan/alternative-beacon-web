@@ -14,10 +14,14 @@ The high-frequency RAF-batched WebSocket packet buffer deliberately stays outsid
 
 ## Library ownership
 
-- Table 8.21.3 owns row models, sorting, selection and visible cells in the shared DataTable. Virtual owns the viewport; server-sorted results stay in API order.
-- Form 1.33.6 owns search and authentication/profile/telemetry field values and submission. Network mutations and secret handling remain separate; passwords are not stored in Query.
+- Table 8.21.3 owns row models, sorting, selection and visible cells in the shared DataTable, packet observations and traffic area tables. Virtual owns the viewport; server-sorted results stay in API order.
+- Form 1.33.6 owns search, observer lookup, alert editing and authentication/profile/telemetry field values and submission. Confirmation steps stay explicit UI state. Network mutations and secret handling remain separate; passwords are not stored in Query.
 - Charts 1.5.0 owns traffic visualizations and supported statistical chart rendering. Existing option builders are transitional data inputs; imperative network/zoom graphs and unsupported chart configurations still use an isolated ECharts fallback. No claim of full chart parity yet.
-- Pacer 0.23.1 owns debounce timers and shared rolling request admission; the deployment-specific burst and spacing policy is retained.
-- Hotkeys 0.37.0 owns Escape bindings in the shared overlays, sheets, dropdowns and search input. Native focus trapping and ordinary control keyboard semantics remain separate.
+- Pacer 0.23.1 owns debounce timers, observer search, flash/clipboard notifications, hop popover delays and shared rolling request admission; the deployment-specific burst and spacing policy is retained.
+- Hotkeys 0.37.0 owns Escape bindings in the shared overlays, sheets, dropdowns, hop popovers and search inputs. Native focus trapping and ordinary control keyboard semantics remain separate.
+
+## Packet links
+
+New packet analyzer links use `/packets/<hash>/analyze`, optionally followed by query parameters such as `observation` or `iata`. Existing query links still open, but are not the required public format. The existing React Router navigation is retained; links to other tabs and docked analyzers still use the previous tab-state serialization. Direct-path deployment requires the SPA history fallback.
 
 Validation: run npm run build, npm run lint and npm test. The Edge workflow checks the PR but publishes only from dev.

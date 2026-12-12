@@ -70,7 +70,7 @@ export function NativeStatChart({ option, className, style, onClick }: Props) {
       marks,
       scales: {
         x: { scale: typeof xAxis?.min === "number" && typeof xAxis.max === "number" ? scaleLinear().domain([xAxis.min, xAxis.max]) : scaleLinear, axis: { ticks: { count: 6, format: (v) => time ? new Date(v).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", timeZone: "UTC" }) : String(v) } } },
-        y: { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: (v) => yAxis?.axisLabel?.formatter?.replace("{value}", String(v)) ?? String(v) } } },
+        y: { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: (v) => { const formatter = yAxis?.axisLabel?.formatter; return typeof formatter === "function" ? formatter(v) : formatter?.replace("{value}", String(v)) ?? String(v); } } } },
       },
       color: palette, theme, tooltip,
     }) };
