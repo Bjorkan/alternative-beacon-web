@@ -298,6 +298,7 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
     hasNextPage: hasNextPage ?? false,
     isFetching,
     isFetchingNextPage,
+    isFetchNextPageError,
     isLoading: isLoading || pending,
     isError,
     refetch,
