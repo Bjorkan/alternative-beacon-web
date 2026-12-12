@@ -28,6 +28,7 @@ function dedup(packets: PacketSummary[]): PacketSummary[] {
 interface LiveSnapshot {
   buffer: readonly PacketSummary[];
   acknowledgedCount: number;
+  arrivalCount: number;
   observersByHash: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
@@ -38,7 +39,8 @@ class LivePacketStore {
   private hashIndex = new Map<string, number>();
   private observersByHash = new Map<string, Set<string>>();
   private acknowledgedCount = 0;
-  private snapshot: LiveSnapshot = { buffer: [], acknowledgedCount: 0, observersByHash: new Map() };
+  private arrivalCount = 0;
+  private snapshot: LiveSnapshot = { buffer: [], acknowledgedCount: 0, arrivalCount: 0, observersByHash: new Map() };
   private listeners = new Set<() => void>();
   private rafId: number | null = null;
   // bumped by reset(), so work started for one region can tell it has been overtaken
@@ -57,7 +59,7 @@ class LivePacketStore {
     if (this.rafId !== null) return;
     this.rafId = requestAnimationFrame(() => {
       this.rafId = null;
-      this.snapshot = { buffer: this.buffer, acknowledgedCount: this.acknowledgedCount, observersByHash: this.observersByHash };
+      this.snapshot = { buffer: this.buffer, acknowledgedCount: this.acknowledgedCount, arrivalCount: this.arrivalCount, observersByHash: this.observersByHash };
       for (const l of this.listeners) l();
     });
   }
@@ -84,6 +86,7 @@ class LivePacketStore {
         lastHeardAt: Math.max(prev.lastHeardAt, summary.lastHeardAt),
       };
     } else {
+      this.arrivalCount++;
       this.buffer = [summary, ...this.buffer];
       this.rebuildIndex();
       if (this.buffer.length > LIVE_BUFFER_CAP) {
@@ -110,8 +113,8 @@ class LivePacketStore {
   }
 
   acknowledge(): void {
-    this.acknowledgedCount = this.buffer.length;
-    this.snapshot = { buffer: this.buffer, acknowledgedCount: this.acknowledgedCount, observersByHash: this.observersByHash };
+    this.acknowledgedCount = this.arrivalCount;
+    this.snapshot = { buffer: this.buffer, acknowledgedCount: this.acknowledgedCount, arrivalCount: this.arrivalCount, observersByHash: this.observersByHash };
     for (const l of this.listeners) l();
   }
 
@@ -125,7 +128,8 @@ class LivePacketStore {
     this.hashIndex.clear();
     this.observersByHash.clear();
     this.acknowledgedCount = 0;
-    this.snapshot = { buffer: [], acknowledgedCount: 0, observersByHash: new Map() };
+    this.arrivalCount = 0;
+    this.snapshot = { buffer: [], acknowledgedCount: 0, arrivalCount: 0, observersByHash: new Map() };
   }
 }
 
@@ -146,7 +150,7 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
     setLaggedCount(0);
   }
 
-  const { buffer: liveBuffer, acknowledgedCount, observersByHash } = useSyncExternalStore(
+  const { buffer: liveBuffer, acknowledgedCount, arrivalCount, observersByHash } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
   );
@@ -244,6 +248,7 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
     hasNextPage,
     isFetching,
     isFetchingNextPage,
+    isFetchNextPageError,
     isLoading,
     isError,
     refetch,
@@ -277,7 +282,8 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [allPackets]);
 
-  const newPacketCount = liveBuffer.length - acknowledgedCount;
+  // A bounded buffer stops growing at its cap; arrivals must still count while it rotates.
+  const newPacketCount = arrivalCount - acknowledgedCount;
 
   const acknowledgeNewPackets = useCallback(() => {
     store.acknowledge();

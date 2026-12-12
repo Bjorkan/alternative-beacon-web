@@ -38,16 +38,16 @@ export function PacketTableRow({ packet, expanded, isFresh, onToggle }: PacketTa
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
-        className="grid h-9 w-full items-center gap-x-3 px-3 py-1 text-left text-[11px] cursor-pointer"
+        className="grid min-h-10 w-full items-center gap-x-2 px-3 py-1 text-left text-xs cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         style={{ gridTemplateColumns: GRID_TEMPLATE }}
       >
         <span className={`text-text-dim transition-transform ${expanded ? "rotate-90" : ""}`} aria-hidden>
           ›
         </span>
-        <span className="font-mono text-xs font-semibold text-primary tracking-wider">
+        <span className="font-mono text-xs font-medium text-text-bright">
           {formatHex(packet.packetHash)}
         </span>
-        <span>
+        <span className="min-w-0 overflow-hidden" title={PAYLOAD_TYPE_NAMES[packet.payloadType as PayloadTypeValue] ?? packet.payloadTypeName}>
           <Badge variant={payloadTypeVariant(packet.payloadType)}>
             {PAYLOAD_TYPE_NAMES[packet.payloadType as PayloadTypeValue] ?? packet.payloadTypeName}
           </Badge>
@@ -56,9 +56,9 @@ export function PacketTableRow({ packet, expanded, isFresh, onToggle }: PacketTa
           <span className="max-w-full truncate text-[11px] leading-3 text-text-muted">{routeName}</span>
           {packet.scope && <ScopeTag className="max-w-full truncate leading-3">{packet.scope}</ScopeTag>}
         </span>
-        <span className="font-mono text-text-muted">×{packet.observationCount}</span>
-        <span className="font-mono text-text-muted">{pathLength?.hopCount ?? na}</span>
-        <span className="font-mono text-text-muted">{pathLength?.hashSize ?? na}</span>
+        <span className="font-mono tabular-nums text-right text-text-normal" aria-label={t("packetRow.heardBy", { count: packet.observationCount })}>{packet.observationCount}</span>
+        <span className="font-mono tabular-nums text-right text-text-normal" aria-label={`${t("packetTable.hops")}: ${pathLength?.hopCount ?? t("packetEndpoints.na")}`}>{pathLength?.hopCount ?? na}</span>
+        <span className="font-mono tabular-nums text-right text-text-normal" aria-label={`${t("packetTable.hashBytes")}: ${pathLength?.hashSize ?? t("packetEndpoints.na")}`}>{pathLength?.hashSize ?? na}</span>
         <span className="min-w-0 overflow-hidden">
           <PacketEndpoints packet={packet} />
         </span>
@@ -66,7 +66,7 @@ export function PacketTableRow({ packet, expanded, isFresh, onToggle }: PacketTa
           {packet.latestObserver?.iata ?? <span className="font-normal">{na}</span>}
         </span>
         <span className="text-right text-text-muted">
-          <Timestamp value={packet.lastHeardAt} />
+          <Timestamp value={packet.lastHeardAt} interactive={false} />
         </span>
       </button>
     </div>

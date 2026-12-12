@@ -98,6 +98,18 @@ afterEach(async () => {
 });
 
 describe("PacketVirtualList expansion", () => {
+  it("switches to compact rows when a desktop pane becomes too narrow for the table", () => {
+    const { container } = render(<PacketVirtualList packets={[pkt("AA11")]} expandedHash={null} {...makeHandlers()} />);
+    const el = scroller(container);
+    Object.defineProperty(el, "clientWidth", { configurable: true, value: 620 });
+    flushResize();
+    expect(screen.getByRole("button")).toHaveClass("block", "w-full");
+    expect(screen.queryByText("Summary / Src → Dst")).not.toBeInTheDocument();
+    Object.defineProperty(el, "clientWidth", { configurable: true, value: 1000 });
+    flushResize();
+    expect(screen.getByText("Summary / Src → Dst")).toBeInTheDocument();
+  });
+
   it("mounts the expansion inside the measured wrapper", () => {
     render(<PacketVirtualList packets={[pkt("AA11")]} expandedHash="AA11" {...makeHandlers()} />);
 

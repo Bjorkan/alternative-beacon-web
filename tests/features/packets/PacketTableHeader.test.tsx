@@ -7,7 +7,7 @@ import { GRID_TEMPLATE } from "../../../src/features/packets/packet-grid";
 describe("PacketTableHeader", () => {
   it("declares every column heading", () => {
     render(<PacketTableHeader />);
-    for (const h of ["Hash", "Type", "Route", "Obs", "Hops", "Hash Size", "Summary / Src → Dst", "Area", "Age"]) {
+    for (const h of ["Hash", "Type", "Route", "Obs", "Hops", "Hash B", "Summary / Src → Dst", "Area", "Age"]) {
       expect(screen.getByText(h)).toBeInTheDocument();
     }
   });
@@ -54,7 +54,7 @@ describe("PacketTableHeader in French", () => {
   it("translates the column headings", async () => {
     await i18n.changeLanguage("fr");
     render(<PacketTableHeader />);
-    for (const h of ["Routage", "Sauts", "Taille du hash", "Zone", "Âge"]) {
+    for (const h of ["Routage", "Sauts", "Hash o", "Zone", "Âge"]) {
       expect(screen.getByText(h)).toBeInTheDocument();
     }
     expect(screen.getByTitle("Résumé et source / destination")).toHaveTextContent("Résumé / Src → Dst");

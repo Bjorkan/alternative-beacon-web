@@ -159,7 +159,9 @@ export function matchesFilters(
   }
   if (filters.search && filters.searchField === "hash") {
     const q = filters.search.trim().toLowerCase();
-    if (!packet.packetHash.toLowerCase().includes(q)) {
+    const hash = packet.packetHash.toLowerCase();
+    // Match the history endpoint whenever this query is sent as a hashPrefix.
+    if (!(HASH_PREFIX_RE.test(q) ? hash.startsWith(q) : hash.includes(q))) {
       return false;
     }
   }

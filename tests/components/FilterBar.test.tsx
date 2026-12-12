@@ -41,7 +41,7 @@ describe("FilterBar in French", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^Hash/ }));
     expect(screen.getByRole("button", { name: "Dernier trajet" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Charge utile" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Charge utile" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Portée/ })).toBeInTheDocument();
   });
 

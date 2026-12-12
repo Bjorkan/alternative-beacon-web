@@ -138,11 +138,14 @@ describe("PacketExpansion", () => {
   });
 
   // Clicking an observation opens the analyzer, so a dedicated button would be a second way to do
-  // the same thing. Copy Link lives in the analyzer popup only.
-  it("offers neither an Open analyzer nor a Copy link button", () => {
+  // Copy Link lives in the analyzer popup only.
+  it("offers a direct analyzer action without adding a duplicate copy-link control", () => {
     usePacketDetail.mockReturnValue({ data: detailWithPath() });
-    render(<PacketExpansion {...props} />);
-    expect(screen.queryByRole("button", { name: "Open analyzer" })).not.toBeInTheDocument();
+    const onOpenAnalyzer = vi.fn();
+    render(<PacketExpansion {...props} onOpenAnalyzer={onOpenAnalyzer} />);
+    expect(screen.getByRole("button", { name: "Open analyzer" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Open analyzer" }));
+    expect(onOpenAnalyzer).toHaveBeenCalledWith();
     expect(screen.queryByRole("button", { name: "Copy row link" })).not.toBeInTheDocument();
   });
 

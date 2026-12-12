@@ -193,12 +193,24 @@ describe("PacketList loading feedback", () => {
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps loaded packets and surfaces a later history failure through the pill", () => {
-    usePackets.mockImplementation(() => ({ ...basePackets(), allPackets: [packet("h1")], isError: true }));
+  it("keeps loaded packets and offers an inline retry for a later history failure", () => {
+    const refetch = vi.fn();
+    usePackets.mockImplementation(() => ({ ...basePackets(), allPackets: [packet("h1")], isError: true, refetch }));
     renderList();
 
     expect(screen.getByTestId("expanded")).toBeTruthy();
     expect(screen.getByRole("status").textContent).toContain("Some packets failed to load (1 shown)");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  it("lets users pause and resume updates without scrolling", () => {
+    renderList();
+    fireEvent.click(screen.getByRole("button", { name: "Pause updates" }));
+    expect(usePackets).toHaveBeenLastCalledWith(true, null);
+    expect(screen.getByText("Updates paused")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Resume updates" }));
+    expect(usePackets).toHaveBeenLastCalledWith(false, null);
   });
 
   it("renders neither pill nor skeletons when idle", () => {
@@ -438,7 +450,7 @@ describe("PacketList in French", () => {
     usePacketDetail.mockReturnValue({ ...baseDetail(), data: { packetHash: "aa11" } as PacketDetail });
     renderList("/?hash=aa11");
     expect(screen.getByText("2 paquets perdus — les données peuvent être incomplètes")).toBeInTheDocument();
-    expect(screen.getByText("Paquets en direct")).toBeInTheDocument();
+    expect(screen.getByText(/\d+ paquet[s]? affiché[s]?/)).toBeInTheDocument();
     const card = screen.getByRole("region", { name: "Paquet sélectionné" });
     expect(card).toHaveTextContent("Le paquet sélectionné est hors des résultats chargés.");
     expect(within(card).getByRole("button", { name: "Ouvrir l’analyseur" })).toBeInTheDocument();

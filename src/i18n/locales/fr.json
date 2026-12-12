@@ -467,6 +467,7 @@
       "possiblyForeignHint": "La position de ce nœud est hors de la zone locale de ce serveur."
     },
     "packetRow": {
+      "resolvedNodes": "Nœuds résolus",
       "noResolution": "Aucune résolution de chemin disponible",
       "observer": "observateur",
       "first": "premier",
@@ -812,6 +813,8 @@
       "all": "Tous"
     },
     "packetAnalyzer": {
+      "copyHex": "Copier les données hexadécimales",
+      "partialPacket": "Données du paquet sans trajet observé",
       "title": "Analyseur de paquets",
       "close": "Fermer l’analyseur",
       "empty": "Sélectionnez un paquet à analyser",
@@ -1074,6 +1077,18 @@
       "busy": "Occupation"
     },
     "packetList": {
+      "observerCoverage": "Le filtre d’observateur utilise les paquets chargés, pas toutes les réceptions historiques.",
+      "hashPrefixHint": "Recherche les préfixes de hash dans les paquets en direct et l’historique.",
+      "hashLocalHint": "Recherche dans les hashs des paquets chargés uniquement.",
+      "shown_one": "{{count}} paquet affiché",
+      "shown_many": "{{count}} paquets affichés",
+      "shown_other": "{{count}} paquets affichés",
+      "paused": "Mises à jour en pause",
+      "pause": "Suspendre les mises à jour",
+      "resume": "Reprendre les mises à jour",
+      "arrivals_one": "{{count}} nouvelle arrivée dans la région",
+      "arrivals_many": "{{count}} nouvelles arrivées dans la région",
+      "arrivals_other": "{{count}} nouvelles arrivées dans la région",
       "pathSearchInvalid": "Saisissez des hashs de saut complets de même longueur, séparés par des espaces, des virgules ou → (p. ex. 7f a4).",
       "pathSearchHint": "Recherche dans le dernier trajet de relais des paquets chargés. Utilisez des hashs de saut complets, p. ex. 7f a4 (espaces, virgules ou →). Les paquets trace sont exclus.",
       "selectedPacket": "Paquet sélectionné",
@@ -1100,6 +1115,7 @@
       "loadOlder": "Charger des paquets plus anciens"
     },
     "packetTable": {
+      "hashBytes": "Hash o",
       "hash": "Hash",
       "obs": "Obs.",
       "hops": "Sauts",

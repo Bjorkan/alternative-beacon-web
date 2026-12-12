@@ -8,6 +8,7 @@ import { EMPTY_FILTERS } from "../../../src/features/packets/types";
 import type { PacketServerFilter } from "../../../src/features/packets/types";
 import type { PacketSummary } from "../../../src/types/api";
 import type { WsPacketObservation } from "../../../src/types/ws";
+import { LIVE_BUFFER_CAP } from "../../../src/lib/constants";
 import { noteRateLimited, noteRequestOk } from "../../../src/api/rate-limit";
 
 const region: { iatas: string[] | undefined; regionKey: string; isResolved: boolean } = { iatas: ["YOW"], regionKey: "YOW", isResolved: true };
@@ -527,6 +528,22 @@ describe("usePackets freeze while scrolled away", () => {
 
     rerender({ frozen: false });
     expect(result.current.allPackets.map((p) => p.packetHash)).toEqual(["p2", "p1"]);
+  });
+
+  it("counts arrivals even after the bounded live buffer fills up", async () => {
+    const { result, rerender } = await mount();
+    act(() => {
+      for (let i = 0; i < LIVE_BUFFER_CAP; i++) result.current.handlePacketObservation(observation(`p${i}`));
+      flushRaf();
+    });
+    act(() => result.current.acknowledgeNewPackets());
+    rerender({ frozen: true });
+    act(() => {
+      result.current.handlePacketObservation(observation("after-cap"));
+      flushRaf();
+    });
+    expect(result.current.allPackets).toHaveLength(LIVE_BUFFER_CAP);
+    expect(result.current.newPacketCount).toBe(1);
   });
 
   it("clears the new-packet count on acknowledge", async () => {

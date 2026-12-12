@@ -103,7 +103,7 @@ describe("PacketEndpoints", () => {
 
   it("falls back to the summary name for an advert with no resolved source", () => {
     render(<PacketEndpoints packet={{ ...pkt(obs()), payloadType: 4, summary: "Fuzz HQ" }} />);
-    expect(screen.getByText("Fuzz HQ").className).toContain("text-green");
+    expect(screen.getByText("Fuzz HQ").className).toContain("text-text-normal");
     expect(screen.queryByText("n/a")).not.toBeInTheDocument();
   });
 

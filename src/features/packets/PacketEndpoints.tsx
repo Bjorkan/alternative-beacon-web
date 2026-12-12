@@ -6,9 +6,9 @@ import { EmojiText } from "../../components/EmojiText";
 
 // Same three-state vocabulary PathData uses in the analyzer.
 const CONFIDENCE_CLASSES: Record<PathConfidence, string> = {
-  high: "bg-green/8 text-green",
-  ambiguous: "bg-warn/8 text-warn",
-  none: "bg-text-muted/8 text-text-dim",
+  high: "text-green",
+  ambiguous: "text-warn",
+  none: "text-text-dim",
 };
 
 const nodeLabel = (node: ResolvedNode) => node.name ?? node.publicKey.slice(0, 8);
@@ -21,7 +21,7 @@ function Chip({ hop }: { hop: ResolvedHop }) {
     <HopPopover hop={hop} showSnr={false}>
       <span
         title={hop.nodes.map(nodeLabel).join(", ") || t("packetRow.noResolution")}
-        className={`font-mono text-[10px] px-1.5 py-px rounded-sm truncate ${CONFIDENCE_CLASSES[hop.confidence]}`}
+        className={`text-xs truncate ${CONFIDENCE_CLASSES[hop.confidence]}`}
       >
         <EmojiText text={label} />{hop.nodes.length > 1 ? ` +${hop.nodes.length - 1}` : ""}
       </span>
@@ -43,13 +43,13 @@ export function PacketEndpoints({ packet }: { packet: PacketSummary }) {
   if (packet.payloadType === PayloadType.ADVERT) {
     if (source) return <Chip hop={source} />;
     return packet.summary
-      ? <span className={`font-mono text-[10px] px-1.5 py-px rounded-sm truncate ${CONFIDENCE_CLASSES.high}`} title={packet.summary}>{packet.summary}</span>
+      ? <span className="block truncate text-xs text-text-normal" title={packet.summary}>{packet.summary}</span>
       : <Na />;
   }
 
   if (!source && !destination) {
     return packet.summary
-      ? <span className="block truncate font-mono text-[10px] text-text-muted tracking-wider" title={packet.summary}>{packet.summary}</span>
+      ? <span className="block truncate text-xs text-text-muted" title={packet.summary}>{packet.summary}</span>
       : <Na />;
   }
 

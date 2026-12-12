@@ -1,4 +1,4 @@
-import { useRef, useCallback, useLayoutEffect } from "react";
+import { useRef, useCallback, useLayoutEffect, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
 import type { PacketSummary } from "../../types/api";
@@ -18,8 +18,9 @@ interface PacketVirtualListProps {
   packets: PacketSummary[];
   hasNextPage: boolean;
   isFetching: boolean;
+  autoPage?: boolean;
   fetchNextPage: () => void;
-  onScrollAwayFromTop: (isAway: boolean) => void;
+  onScrollAwayFromTop?: (isAway: boolean) => void;
   onAtTopChange: (isAtTop: boolean) => void;
   expandedHash: string | null;
   onToggleExpand: (hash: string) => void;
@@ -36,6 +37,7 @@ export function PacketVirtualList({
   packets,
   hasNextPage,
   isFetching,
+  autoPage = true,
   fetchNextPage,
   onScrollAwayFromTop,
   onAtTopChange,
@@ -50,6 +52,19 @@ export function PacketVirtualList({
   const parentRef = useRef<HTMLDivElement>(null);
   const freshHashes = useFreshHashes(packets);
   const isMobile = useIsMobile();
+  const [narrowPane, setNarrowPane] = useState(false);
+  const compact = isMobile || narrowPane;
+
+  // The analyzer takes space from this pane on desktop. Use the actual pane width.
+  useLayoutEffect(() => {
+    const el = parentRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth > 0) setNarrowPane(el.clientWidth < 760);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const atTopRef = useRef(true);
   const prevFirstKeyRef = useRef<string | undefined>(packets[0]?.packetHash);
 
@@ -57,7 +72,7 @@ export function PacketVirtualList({
     count: packets.length,
     getScrollElement: () => parentRef.current,
     // a collapsed row: one grid line on desktop, a taller card below md. Expanded rows are remeasured.
-    estimateSize: () => (isMobile ? 64 : 37),
+    estimateSize: () => (compact ? 78 : 41),
     overscan: 10,
     getItemKey: (index) => packets[index]?.packetHash ?? index,
   });
@@ -70,16 +85,16 @@ export function PacketVirtualList({
     if (!el) return;
 
     atTopRef.current = el.scrollTop <= SCROLL_REVEAL_EPSILON_PX;
-    onScrollAwayFromTop(el.scrollTop > SCROLL_TOP_THRESHOLD_PX);
+    onScrollAwayFromTop?.(el.scrollTop > SCROLL_TOP_THRESHOLD_PX);
     onAtTopChange(atTopRef.current);
 
-    if (hasNextPage && !isFetching) {
+    if (autoPage && hasNextPage && !isFetching) {
       const distFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
       if (distFromBottom < SCROLL_BOTTOM_THRESHOLD_PX) {
         fetchNextPage();
       }
     }
-  }, [hasNextPage, isFetching, fetchNextPage, onScrollAwayFromTop, onAtTopChange]);
+  }, [autoPage, hasNextPage, isFetching, fetchNextPage, onScrollAwayFromTop, onAtTopChange]);
 
   // When rows are prepended at the top (a reveal on return-to-top, or a live packet while already
   // at the top), TanStack keeps the previously-top row anchored — which drifts the view off the
@@ -98,10 +113,10 @@ export function PacketVirtualList({
   return (
     <div
       ref={parentRef}
-      className="flex-1 overflow-y-auto px-0 pb-4 md:px-4"
+      className="flex-1 min-w-0 overflow-y-auto pb-2"
       onScroll={handleScroll}
     >
-      <PacketTableHeader />
+      {!compact && <PacketTableHeader />}
       <div
         style={{ height: virtualizer.getTotalSize(), position: "relative" }}
       >
@@ -124,7 +139,7 @@ export function PacketVirtualList({
               }}
             >
               <div>
-                {isMobile ? (
+                {compact ? (
                   <PacketRow
                     packet={packet}
                     expanded={expanded}
@@ -142,6 +157,7 @@ export function PacketVirtualList({
                 {expanded && (
                   <PacketExpansion
                     packet={packet}
+                    compact={compact}
                     onOpenAnalyzer={onOpenAnalyzer}
                     onViewPath={onViewPath}
                     selectedObservationId={selectedObservationId}
@@ -154,7 +170,7 @@ export function PacketVirtualList({
         })}
       </div>
       {packets.length === 0 && (
-        <p className="py-4 text-center text-xs font-mono text-text-muted">{t("packetList.noMatching")}</p>
+        <p className="py-6 px-3 text-center text-sm text-text-muted">{t("packetList.noMatching")}</p>
       )}
       {hasNextPage && (
         <div className="flex justify-center py-4">
@@ -162,7 +178,7 @@ export function PacketVirtualList({
             type="button"
             disabled={isFetching}
             onClick={() => fetchNextPage()}
-            className="rounded border border-border px-3 py-1.5 text-xs font-mono text-text-normal hover:bg-text-normal/3 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="min-h-10 md:min-h-8 rounded-sm border border-border px-3 py-1.5 text-xs text-text-normal hover:bg-text-normal/3 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             {isFetching ? t("packetList.loadingPackets") : t("packetList.loadOlder")}
           </button>

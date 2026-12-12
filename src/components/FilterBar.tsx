@@ -14,7 +14,6 @@ interface FilterOption {
 const PACKET_SEARCH_FIELDS = [
   { value: "hash", labelKey: "filters.field.hash" },
   { value: "path", labelKey: "filters.field.path" },
-  { value: "payload", labelKey: "filters.field.payload", disabled: true },
 ] as const;
 
 interface FilterBarProps {
@@ -115,14 +114,12 @@ export function FilterBar({
         onFieldChange={(f) => onSearchFieldChange(f as SearchField)}
       />
 
-      <span className="text-border text-sm mx-0.5" aria-hidden>│</span>
-
       {controls(false)}
 
       {hasFilters && (
         <button
           type="button"
-          className="text-[11px] font-mono text-text-dim hover:text-danger px-1.5 py-0.5 cursor-pointer transition-colors"
+          className="min-h-8 text-xs text-text-normal hover:underline px-2 cursor-pointer"
           onClick={onClear}
         >
           {t("common.clear")}

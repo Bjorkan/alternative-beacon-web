@@ -457,6 +457,7 @@
       "possiblyForeignHint": "Nodens position ligger utanför serverns lokala område."
     },
     "packetRow": {
+      "resolvedNodes": "Upplösta noder",
       "noResolution": "Ingen vägupplösning tillgänglig",
       "observer": "observatör",
       "first": "första",
@@ -794,6 +795,8 @@
       "all": "Alla"
     },
     "packetAnalyzer": {
+      "copyHex": "Kopiera hexdata",
+      "partialPacket": "Paketdata utan observationsväg",
       "title": "Paketanalyserare",
       "close": "Stäng analyseraren",
       "empty": "Välj ett paket att analysera",
@@ -1037,6 +1040,16 @@
       "busy": "Beläggning"
     },
     "packetList": {
+      "observerCoverage": "Observatörsfiltret använder inlästa paketdata, inte alla historiska mottagningar.",
+      "hashPrefixHint": "Söker efter matchande hashprefix i livepaket och historik.",
+      "hashLocalHint": "Söker i hashvärden för inlästa paket.",
+      "shown_one": "{{count}} paket visas",
+      "shown_other": "{{count}} paket visas",
+      "paused": "Uppdateringar pausade",
+      "pause": "Pausa uppdateringar",
+      "resume": "Återuppta uppdateringar",
+      "arrivals_one": "{{count}} nytt paket i regionen",
+      "arrivals_other": "{{count}} nya paket i regionen",
       "pathSearchInvalid": "Ange fullständiga hopphashar med samma längd, separerade med blanksteg, kommatecken eller → (t.ex. 7f a4).",
       "pathSearchHint": "Söker i den senaste relävägen i inlästa paket. Använd fullständiga hopphashar, t.ex. 7f a4 (blanksteg, kommatecken eller →). Trace-paket exkluderas.",
       "selectedPacket": "Valt paket",
@@ -1061,6 +1074,7 @@
       "loadOlder": "Läs in äldre paket"
     },
     "packetTable": {
+      "hashBytes": "Hash B",
       "hash": "Hash",
       "obs": "Obs",
       "hops": "Hopp",
