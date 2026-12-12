@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { NativeStatChart, canRenderNative } from "./NativeStatChart";
+import { NativeStatChart } from "./NativeStatChart";
+import { canRenderNative } from "./native-chart-options";
 import { useTranslation } from "react-i18next";
 import { echarts, type EChartsInstance, type EChartsOption } from "./echarts-setup";
 

@@ -33,8 +33,8 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
   const tipRef = useRef<HTMLSpanElement>(null);
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
-  const [closer] = useState(() => new Debouncer(() => {
-    if (!tipRef.current?.contains(document.activeElement)) setAnchor(null);
+  const [closer] = useState(() => new Debouncer((canClose: () => boolean) => {
+    if (canClose()) setAnchor(null);
   }, { wait: 120 }));
   const focusOnOpen = useRef(false);
 
@@ -46,7 +46,7 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
     const rect = ref.current?.getBoundingClientRect();
     if (rect) setAnchor(rect);
   }
-  function scheduleClose() { closer.maybeExecute(); }
+  function scheduleClose() { closer.maybeExecute(() => !tipRef.current?.contains(document.activeElement)); }
   // touch: tap toggles; stopPropagation so a hop tap doesn't also select the Route row/card it's in
   function toggle(e: ReactMouseEvent) {
     e.stopPropagation();
