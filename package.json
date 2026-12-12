@@ -18,7 +18,12 @@
   },
   "dependencies": {
     "@nazka/map-gl-js-spiderfy": "^2.0.0",
+    "@tanstack/charts": "latest",
+    "@tanstack/pacer": "latest",
+    "@tanstack/react-form": "^1.0.0",
+    "@tanstack/react-hotkeys": "latest",
     "@tanstack/react-query": "^5.100.11",
+    "@tanstack/react-table": "^8.21.3",
     "@tanstack/react-virtual": "^3.13.25",
     "echarts": "6.1.0",
     "i18next": "26.4.2",
