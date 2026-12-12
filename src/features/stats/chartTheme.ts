@@ -183,8 +183,8 @@ export function blend(a: string, b: string, t = 0.5): string {
 
 export function readChartColors(): ChartColors {
   const c = {
-    primary: readVar("--color-primary") || "#3B82F6",
-    primaryDim: readVar("--color-primary-dim") || "#1D4ED8",
+    primary: readVar("--color-primary") || "#4B9D73",
+    primaryDim: readVar("--color-primary-dim") || "#166534",
     secondary: readVar("--color-secondary") || "#A78BFA",
     green: readVar("--color-green") || "#22C55E",
     warn: readVar("--color-warn") || "#EAB308",

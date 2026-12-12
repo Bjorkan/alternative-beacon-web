@@ -18,8 +18,8 @@ export const FALLBACK_THEMES: Theme[] = [
       "--palette-bg-raised": "#1A1A1F",
       "--palette-border": "#27272A",
       "--palette-border-subtle": "#1E1E22",
-      "--palette-primary": "#3B82F6",
-      "--palette-primary-dim": "#1D4ED8",
+      "--palette-primary": "#4B9D73",
+      "--palette-primary-dim": "#166534",
       "--palette-secondary": "#A78BFA",
       "--palette-green": "#22C55E",
       "--palette-danger": "#EF4444",
@@ -39,8 +39,8 @@ export const FALLBACK_THEMES: Theme[] = [
       "--palette-bg-raised": "#EFF1F5",
       "--palette-border": "#D7DCE3",
       "--palette-border-subtle": "#E5E8ED",
-      "--palette-primary": "#1D4ED8",
-      "--palette-primary-dim": "#1E40AF",
+      "--palette-primary": "#14532D",
+      "--palette-primary-dim": "#0F3D28",
       "--palette-secondary": "#6D28D9",
       "--palette-green": "#166534",
       "--palette-danger": "#B91C1C",
@@ -103,5 +103,5 @@ export function applyTheme(theme: Theme) {
   for (const [prop, value] of Object.entries(theme.vars)) {
     root.style.setProperty(prop, value);
   }
-  updateFavicon(theme.vars["--palette-primary"] ?? "#3B82F6");
+  updateFavicon(theme.vars["--palette-primary"] ?? "#4B9D73");
 }

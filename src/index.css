@@ -11,8 +11,8 @@
   --color-border: var(--palette-border, #27272A);
   --color-border-subtle: var(--palette-border-subtle, #1E1E22);
 
-  --color-primary: var(--palette-primary, #3B82F6);
-  --color-primary-dim: var(--palette-primary-dim, #1D4ED8);
+  --color-primary: var(--palette-primary, #4B9D73);
+  --color-primary-dim: var(--palette-primary-dim, #166534);
   --color-secondary: var(--palette-secondary, #A78BFA);
   --color-green: var(--palette-green, #22C55E);
   --color-danger: var(--palette-danger, #EF4444);

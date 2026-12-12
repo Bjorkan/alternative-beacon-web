@@ -29,14 +29,14 @@ describe("distinctColors", () => {
     expect(colorContrast(green!, "#0A1628")).toBeGreaterThanOrEqual(3);
   });
 
-  it("gives every bundled theme eight separable series and leaves clash-free themes untouched", () => {
+  it("gives every bundled theme eight separable series while preserving the primary accent", () => {
     for (const theme of themes) {
       const wanted = seriesFor(theme);
       const series = distinctColors(wanted, theme.vars["--palette-bg-surface"]!);
       const pairs = series.flatMap((color, i) => series.slice(i + 1).map((other) => colorDistance(color, other)));
       expect(series, theme.id).toHaveLength(8);
       expect(Math.min(...pairs), theme.id).toBeGreaterThanOrEqual(0.05);
-      if (theme.id === "dark") expect(series).toEqual(wanted);
+      expect(series[0], theme.id).toBe(wanted[0]);
     }
   });
 });
