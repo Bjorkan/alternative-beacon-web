@@ -1,45 +1,75 @@
-// theme loading and CSS var injection
+// The fork has exactly two curated themes.
 
 export interface Theme {
   id: string;
   name: string;
   vars: Record<string, string>;
-  // hidden themes are omitted from the picker unless enabled via VITE_ENABLED_THEMES
-  hidden?: boolean;
 }
 
-export const DEFAULT_THEME_ID = "neutral-blue";
+export const DEFAULT_THEME_ID = "dark";
 
-const FALLBACK: Theme = {
-  id: "neutral-blue",
-  name: "Neutral Blue",
-  vars: {
-    "--palette-bg-base": "#09090B",
-    "--palette-bg-surface": "#111114",
-    "--palette-bg-raised": "#1A1A1F",
-    "--palette-border": "#27272A",
-    "--palette-border-subtle": "#1E1E22",
-    "--palette-primary": "#3B82F6",
-    "--palette-primary-dim": "#1D4ED8",
-    "--palette-secondary": "#A78BFA",
-    "--palette-green": "#22C55E",
-    "--palette-danger": "#EF4444",
-    "--palette-warn": "#EAB308",
-    "--palette-text-bright": "#FAFAFA",
-    "--palette-text-normal": "#A1A1AA",
-    "--palette-text-muted": "#8D8D93",
-    "--palette-text-dim": "#838387",
+export const FALLBACK_THEMES: Theme[] = [
+  {
+    "id": "dark",
+    "name": "Dark",
+    "vars": {
+      "--palette-bg-base": "#09090B",
+      "--palette-bg-surface": "#111114",
+      "--palette-bg-raised": "#1A1A1F",
+      "--palette-border": "#27272A",
+      "--palette-border-subtle": "#1E1E22",
+      "--palette-primary": "#3B82F6",
+      "--palette-primary-dim": "#1D4ED8",
+      "--palette-secondary": "#A78BFA",
+      "--palette-green": "#22C55E",
+      "--palette-danger": "#EF4444",
+      "--palette-warn": "#EAB308",
+      "--palette-text-bright": "#FAFAFA",
+      "--palette-text-normal": "#A1A1AA",
+      "--palette-text-muted": "#8D8D93",
+      "--palette-text-dim": "#838387"
+    }
   },
-};
+  {
+    "id": "light",
+    "name": "Light",
+    "vars": {
+      "--palette-bg-base": "#F5F6F8",
+      "--palette-bg-surface": "#FFFFFF",
+      "--palette-bg-raised": "#EFF1F5",
+      "--palette-border": "#D7DCE3",
+      "--palette-border-subtle": "#E5E8ED",
+      "--palette-primary": "#1D4ED8",
+      "--palette-primary-dim": "#1E40AF",
+      "--palette-secondary": "#6D28D9",
+      "--palette-green": "#166534",
+      "--palette-danger": "#B91C1C",
+      "--palette-warn": "#854D0E",
+      "--palette-text-bright": "#18181B",
+      "--palette-text-normal": "#3F3F46",
+      "--palette-text-muted": "#575D67",
+      "--palette-text-dim": "#626974"
+    }
+  }
+];
+
+export function resolveThemeId(saved: string | null): string {
+  // Preserve the old light preference; every removed dark palette becomes Dark.
+  return saved === "light" || saved === "meshmapper_light" ? "light" : DEFAULT_THEME_ID;
+}
 
 export async function loadThemes(): Promise<Theme[]> {
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}themes.json`);
-    if (!res.ok) return [FALLBACK];
+    if (!res.ok) return FALLBACK_THEMES;
     const data: Theme[] = await res.json();
-    return data.length > 0 ? data : [FALLBACK];
+    return FALLBACK_THEMES.map((fallback) => {
+      const match = data.find((theme) => theme.id === fallback.id);
+      if (!match || !match.vars || !Object.keys(fallback.vars).every((key) => typeof match.vars[key] === "string")) return fallback;
+      return { ...fallback, vars: match.vars };
+    });
   } catch {
-    return [FALLBACK];
+    return FALLBACK_THEMES;
   }
 }
 
@@ -69,6 +99,7 @@ function updateFavicon(primary: string) {
 
 export function applyTheme(theme: Theme) {
   const root = document.documentElement;
+  root.style.colorScheme = theme.id === "light" ? "light" : "dark";
   for (const [prop, value] of Object.entries(theme.vars)) {
     root.style.setProperty(prop, value);
   }

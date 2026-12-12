@@ -40,7 +40,9 @@
       "noMatches": "Inga träffar"
     },
     "theme": {
-      "label": "Tema"
+      "label": "Tema",
+      "dark": "Mörkt",
+      "light": "Ljust"
     },
     "common": {
       "loading": "Läser in…",

@@ -56,26 +56,9 @@ export function parseEnvBool(raw: string | undefined): boolean {
   return ["1", "true", "yes", "on"].includes((raw ?? "").trim().toLowerCase());
 }
 
-// The themes offered in the picker. When VITE_ENABLED_THEMES lists ids it's an EXCLUSIVE allowlist —
-// only those show (e.g. a branded deployment that wants just its own themes). Otherwise every
-// non-hidden theme shows and `hidden` ones (like the MeshMapper pair) stay out.
-export function selectableThemes<T extends { id: string; hidden?: boolean }>(
-  themes: readonly T[],
-  enabledIds: Set<string>,
-): T[] {
-  if (enabledIds.size > 0) {
-    return themes.filter((t) => enabledIds.has(t.id.toLowerCase()));
-  }
-  return themes.filter((t) => !t.hidden);
-}
-
 const enabledTabs = filterEnabledTabs(TABS, runtimeEnv("VITE_DISABLED_TABS", import.meta.env.VITE_DISABLED_TABS));
 // Floor: an all-disabled misconfig would otherwise leave a blank app.
 export const ENABLED_TABS = enabledTabs.length > 0 ? enabledTabs : [...TABS];
-
-export const ENABLED_THEME_IDS = new Set(
-  parseEnvList(runtimeEnv("VITE_ENABLED_THEMES", import.meta.env.VITE_ENABLED_THEMES)).map((s) => s.toLowerCase()),
-);
 
 export const APP_NAME = runtimeEnv("VITE_APP_NAME", import.meta.env.VITE_APP_NAME) || "BEACON";
 export const GITHUB_URL = "https://github.com/MeshCore-Beacon";

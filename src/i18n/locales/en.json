@@ -41,7 +41,9 @@
       "noMatches": "No matches"
     },
     "theme": {
-      "label": "Theme"
+      "label": "Theme",
+      "dark": "Dark",
+      "light": "Light"
     },
     "common": {
       "loading": "Loading…",

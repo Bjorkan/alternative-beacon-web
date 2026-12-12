@@ -17,7 +17,7 @@ import { LanguageOptions } from "./LanguagePicker";
 import { useIsMobile } from "../hooks/useMediaQuery";
 import { BeaconWordmark } from "./BeaconWordmark";
 import { getIatas } from "../api/client";
-import { ENABLED_TABS, ENABLED_THEME_IDS, selectableThemes, APP_NAME, GITHUB_URL, KOFI_URL, BANNER } from "../lib/constants";
+import { ENABLED_TABS, APP_NAME, GITHUB_URL, KOFI_URL, BANNER } from "../lib/constants";
 import { InstanceBanner } from "./InstanceBanner";
 import { AccountMenuItems } from "../features/account/AccountMenu";
 import type { WsManager } from "../api/ws-manager";
@@ -355,10 +355,11 @@ function RegionSelectorPanel({ sheet = false }: { sheet?: boolean }) {
 }
 
 function ThemeOptions({ onPick }: { onPick?: () => void }) {
+  const { t } = useTranslation();
   const { themeId, themes, setThemeId } = useTheme();
   return (
     <>
-      {selectableThemes(themes, ENABLED_THEME_IDS).map((theme) => (
+      {themes.map((theme) => (
         <button
           key={theme.id}
           type="button"
@@ -371,8 +372,8 @@ function ThemeOptions({ onPick }: { onPick?: () => void }) {
             onPick?.();
           }}
         >
-          <span className="w-3 h-3 rounded-full shrink-0 border border-text-normal/20" style={{ background: theme.vars["--palette-primary"] }} />
-          {theme.name}
+          <span className="w-3 h-3 rounded-full shrink-0 border border-text-normal/20" style={{ background: theme.vars["--palette-bg-surface"], borderColor: theme.vars["--palette-text-muted"] }} />
+          {t(theme.id === "light" ? "theme.light" : "theme.dark")}
         </button>
       ))}
     </>

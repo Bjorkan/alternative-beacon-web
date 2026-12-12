@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
-import { type Theme, DEFAULT_THEME_ID, loadThemes, applyTheme } from "../lib/themes";
-import { ENABLED_THEME_IDS, selectableThemes } from "../lib/constants";
+import { type Theme, DEFAULT_THEME_ID, FALLBACK_THEMES, resolveThemeId, loadThemes, applyTheme } from "../lib/themes";
 
 // loads themes from JSON, persists selection, applies CSS vars
 
@@ -24,21 +23,19 @@ const ThemeContext = createContext<ThemeCtx>({
 });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [themes, setThemes] = useState<Theme[]>([]);
+  const [themes, setThemes] = useState<Theme[]>(FALLBACK_THEMES);
   const [paletteRev, setPaletteRev] = useState(0);
   const [themeId, setThemeIdState] = useState(
-    () => localStorage.getItem(STORAGE_KEY) ?? DEFAULT_THEME_ID,
+    () => resolveThemeId(localStorage.getItem(STORAGE_KEY)),
   );
 
   useEffect(() => {
     loadThemes().then((loaded) => {
       setThemes(loaded);
-      const saved = localStorage.getItem(STORAGE_KEY);
-      // Restrict the startup theme to the selectable set, so an allowlist can't leave the app on a
-      // theme the picker won't offer (e.g. a persisted default when only MeshMapper themes are enabled).
-      const selectable = selectableThemes(loaded, ENABLED_THEME_IDS);
-      const match = selectable.find((t) => t.id === saved) ?? selectable[0] ?? loaded[0];
+      const saved = resolveThemeId(localStorage.getItem(STORAGE_KEY));
+      const match = loaded.find((t) => t.id === saved) ?? loaded[0];
       if (!match) return;
+      localStorage.setItem(STORAGE_KEY, match.id);
       applyTheme(match);
       setPaletteRev((r) => r + 1);
       setThemeIdState(match.id);

@@ -43,7 +43,9 @@
       "noMatches": "Aucun résultat"
     },
     "theme": {
-      "label": "Thème"
+      "label": "Thème",
+      "dark": "Sombre",
+      "light": "Clair"
     },
     "common": {
       "loading": "Chargement…",

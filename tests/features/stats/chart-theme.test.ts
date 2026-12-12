@@ -36,7 +36,7 @@ describe("distinctColors", () => {
       const pairs = series.flatMap((color, i) => series.slice(i + 1).map((other) => colorDistance(color, other)));
       expect(series, theme.id).toHaveLength(8);
       expect(Math.min(...pairs), theme.id).toBeGreaterThanOrEqual(0.05);
-      if (theme.id === "neutral-blue") expect(series).toEqual(wanted);
+      if (theme.id === "dark") expect(series).toEqual(wanted);
     }
   });
 });
