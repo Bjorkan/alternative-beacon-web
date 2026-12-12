@@ -29,15 +29,28 @@ describe("PayloadBreakdown — trace resolvedRoute overlay", () => {
     expect(screen.queryByRole("button", { name: "AB" })).not.toBeInTheDocument();
   });
 
-  it("makes a single-resolution hop's badge directly clickable (like other packets)", () => {
+  it("opens a single match directly and exposes an accessible chooser for ambiguous hops", () => {
     const onViewNode = vi.fn();
     render(<PayloadBreakdown payload={tracePayload} resolvedRoute={resolvedRoute} onViewNode={onViewNode} />);
     // hop 0 is high-confidence with one node → the hash badge itself opens that node
     fireEvent.click(screen.getByRole("button", { name: "AB" }));
     expect(onViewNode).toHaveBeenCalledWith("n1");
-    // Ambiguous hops open the candidate chooser rather than navigating directly.
-    fireEvent.click(screen.getByRole("button", { name: "CD" }));
-    expect(onViewNode).toHaveBeenCalledTimes(1);
+    // Ambiguous hops expose a keyboard-accessible chooser, never a direct node jump.
+    onViewNode.mockClear();
+    const ambiguous = screen.getByRole("button", { name: "CD" });
+    expect(ambiguous).toHaveAttribute("aria-haspopup", "dialog");
+    fireEvent.click(ambiguous);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(onViewNode).not.toHaveBeenCalled();
+    const candidate = screen.getByRole("button", { name: "11" });
+    expect(candidate).toHaveFocus();
+    fireEvent.keyDown(candidate, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(ambiguous).toHaveFocus();
+    fireEvent.click(ambiguous);
+    fireEvent.click(screen.getByRole("button", { name: "22" }));
+    expect(onViewNode).toHaveBeenCalledExactlyOnceWith("n3");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("renders a '-' placeholder under a hop that has no SNR, so badges stay aligned", () => {

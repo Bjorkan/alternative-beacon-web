@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CloseButton } from "../../components/CloseButton";
 import { CopyLinkButton } from "../../components/CopyLinkButton";
+import { CopyButton } from "../../components/CopyButton";
 import type { PacketDetail } from "../../types/api";
 import { PayloadType, PAYLOAD_TYPE_NAMES, ROUTE_TYPE_NAMES, type PayloadTypeValue, type RouteTypeValue } from "../../types/enums";
 import { Badge } from "../../components/Badge";
@@ -83,9 +84,9 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
   const headerHex = rawHex.slice(0, 2);
 
   return (
-    <div data-testid="packet-analyzer-drawer" className="absolute inset-0 z-30 w-full md:static md:inset-auto md:z-auto md:shrink-0 md:w-[400px] md:border-l border-border bg-bg-surface flex flex-col min-h-0 overflow-hidden">
+    <div data-testid="packet-analyzer-drawer" className="absolute inset-0 z-30 w-full md:static md:inset-auto md:z-auto md:shrink-0 md:w-[min(400px,45vw)] md:border-l border-border bg-bg-surface flex flex-col min-h-0 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 border-b border-border-subtle shrink-0">
-        <span className="text-sm font-semibold text-text-bright">{t("packetAnalyzer.title")}</span>
+        <h2 className="text-sm font-semibold text-text-bright">{t("packetAnalyzer.title")}</h2>
         <div className="flex items-center gap-1.5">
           {detail && <CopyLinkButton params={() => ({ tab: "Packets", route: null, routeIata: null, hash: detail.packetHash, analyze: "1", path: null, node: null, observer: null, observerId: null, statsTab: null, compareWith: null, compareUntil: null, observation: selectedObs ? String(selectedObs.id) : null })} label={t("investigation.copy")} copiedLabel={t("observerPage.copied")} ariaLabel={t("investigation.copyPacket")} />}
           <CloseButton onClose={handleClose} label={t("packetAnalyzer.close")} className="-mr-1" />
@@ -105,7 +106,7 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
           <>
             <DrawerSection title={t("packetAnalyzer.summary")} first>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="font-mono text-xs font-semibold text-primary tracking-wider">
+                <span className="font-mono text-sm font-medium text-text-bright">
                   {formatHex(detail.packetHash)}
                 </span>
                 <Badge variant={payloadTypeVariant(detail.header.payloadType)}>
@@ -125,9 +126,9 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
                 </Tooltip>
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-mono">
-                <span><span className="text-text-dim">{t("investigation.first")} </span><Timestamp value={detail.firstHeardAt} className="text-text-normal" /></span>
+                <span><span className="text-text-dim">{t("investigation.first")} </span><Timestamp value={detail.firstHeardAt} mode="absolute" ms className="text-text-normal" /></span>
                 <span className="text-xs text-text-muted" aria-hidden>·</span>
-                <span><span className="text-text-dim">{t("investigation.last")} </span><Timestamp value={detail.lastHeardAt} className="text-text-normal" /></span>
+                <span><span className="text-text-dim">{t("investigation.last")} </span><Timestamp value={detail.lastHeardAt} mode="absolute" ms className="text-text-normal" /></span>
                 <span className="text-xs text-text-muted" aria-hidden>·</span>
                 <span><span className="text-text-dim">{t("investigation.span")} </span><span className="text-text-normal">{formatPropagation(detail.firstToLastMs)}</span></span>
               </div>
@@ -141,7 +142,7 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
                 onClick={() => onViewPath?.()}
                 disabled={!hasPath || !onViewPath}
                 title={hasPath ? undefined : t("investigation.unmappable")}
-                className="w-full flex min-h-11 md:min-h-9 items-center justify-center gap-1.5 rounded-sm border border-border bg-bg-base px-3 py-1.5 text-sm text-text-normal hover:bg-text-normal/3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex min-h-11 md:min-h-9 items-center gap-1.5 rounded-sm border border-border px-3 py-1.5 text-sm text-text-normal hover:bg-text-normal/3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path d="M9 5l-6 2v12l6-2 6 2 6-2V5l-6 2-6-2z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
@@ -149,14 +150,19 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
                 </svg>
                 {t("investigation.viewAll")}
               </button>
+              {!hasPath && <p className="mt-1 text-xs text-text-muted">{t("investigation.unmappable")}</p>}
             </div>
 
             <PacketInvestigation key={detail.packetHash} detail={detail} selectedId={selectedObs?.id ?? null} onSelect={selectReport} onViewObserver={onViewObserver} onViewPath={onViewPath} onViewNode={onViewNode} mappedKeys={pathKeys} observerCount={observerCount}
               defaultOpen={selectedObservationId != null || selectionParams.has("observation")} />
 
             {rawHex && (
-              <DrawerSection title={t("packetAnalyzer.rawPacket")}>
-                <div className="bg-bg-base border-y border-border py-2 md:max-h-40 md:overflow-y-auto">
+              <DrawerSection title={t(selectedObs ? "packetAnalyzer.rawPacket" : "packetAnalyzer.partialPacket")}>
+                <div className="flex items-center justify-between gap-2 mb-1 text-xs text-text-muted">
+                  <span>{t("packetAnalyzer.bytes", { count: totalBytes })}</span>
+                  <CopyButton value={rawHex.toUpperCase()} ariaLabel={t("packetAnalyzer.copyHex")} />
+                </div>
+                <div className="bg-bg-base px-2 py-2">
                   <ColoredHexDump data={rawHex} ranges={fieldRanges} />
                 </div>
               </DrawerSection>
@@ -221,7 +227,7 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
 
                 {detail.originPubkey && detail.header.payloadType !== PayloadType.ADVERT && (
                   <ColorAccentField field="payload">
-                    <span className="text-text-dim text-xs font-medium uppercase tracking-wider">{t("packetAnalyzer.originPubkey")}</span>
+                    <span className="text-text-muted text-xs font-medium">{t("packetAnalyzer.originPubkey")}</span>
                     <div className="text-text-normal break-all text-[13px]">{detail.originPubkey}</div>
                   </ColorAccentField>
                 )}
@@ -241,7 +247,7 @@ export function PacketAnalyzerDrawer({ detail, selectedObservationId, onClose, o
               if (!hex) return null;
               return (
                 <DrawerSection title={t("packetAnalyzer.payloadData")}>
-                  <div className="bg-bg-base border-y border-border py-2 md:max-h-40 md:overflow-y-auto">
+                  <div className="bg-bg-base px-2 py-2">
                     <pre className="text-[13px] font-mono text-text-muted leading-relaxed whitespace-pre-wrap">
                       {(hex.match(/.{1,2}/g) ?? []).reduce((acc, b, i) => {
                         const sep = i > 0 ? " " : "";

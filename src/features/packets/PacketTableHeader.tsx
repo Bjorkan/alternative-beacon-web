@@ -6,16 +6,16 @@ export function PacketTableHeader() {
   const { t } = useTranslation();
   return (
     <div
-      className="hidden md:grid sticky top-0 z-10 gap-x-3 px-3 py-1.5 bg-bg-surface border-b border-border text-[11px] font-medium text-text-normal"
+      className="hidden md:grid sticky top-0 z-10 gap-x-2 px-3 py-2 bg-bg-surface border-b border-border text-xs font-medium text-text-muted"
       style={{ gridTemplateColumns: GRID_TEMPLATE }}
     >
       <span aria-hidden />
       <span>{t("packetTable.hash")}</span>
       <span>{t("packetAnalyzer.type")}</span>
       <span>{t("packetAnalyzer.route")}</span>
-      <span>{t("packetTable.obs")}</span>
-      <span>{t("packetTable.hops")}</span>
-      <span>{t("packetAnalyzer.hashSize")}</span>
+      <span className="text-right">{t("packetTable.obs")}</span>
+      <span className="text-right">{t("packetTable.hops")}</span>
+      <span className="text-right truncate" title={t("packetAnalyzer.hashSize")}>{t("packetTable.hashBytes")}</span>
       <span className="truncate" title={t("packetTable.summaryTitle")}>{t("packetTable.summary")}</span>
       <span>{t("packetTable.area")}</span>
       <span className="text-right">{t("packetTable.age")}</span>

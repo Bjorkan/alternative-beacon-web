@@ -221,7 +221,7 @@ export function DrawerSection({ title, children, first, collapsible, defaultOpen
   if (!collapsible) {
     return (
       <div className={`px-3 py-2.5 ${first ? "" : "border-t border-border-subtle"}`}>
-        <div className={`${titleClass} mb-1.5`}>{title}</div>
+        <h3 className={`${titleClass} mb-1.5`}>{title}</h3>
         {children}
       </div>
     );
@@ -289,7 +289,7 @@ export function HeaderBitBreakdown({ headerHex }: { headerHex: string }) {
   const route = bits.slice(6, 8);
 
   return (
-    <div className="mt-1.5 font-mono text-xs border-y border-border-subtle py-2">
+    <div className="mt-1.5 font-mono text-xs py-1">
       <div className="flex flex-wrap items-start gap-1">
         <span className="text-text-dim leading-none pt-px">0x{headerHex.toUpperCase()} = [</span>
         <span className="flex flex-col items-center leading-none">
@@ -323,7 +323,7 @@ export function PathLengthBitBreakdown({ pathLengthByte }: { pathLengthByte: num
   const hopCount = pathLengthByte & 0x3f;
 
   return (
-    <div className="mt-1.5 font-mono text-xs border-y border-border-subtle py-2">
+    <div className="mt-1.5 font-mono text-xs py-1">
       <div className="flex flex-wrap items-start gap-1">
         <span className="text-text-dim leading-none pt-px">0x{pathLengthByte.toString(16).toUpperCase().padStart(2, "0")} = [</span>
         <span className="flex flex-col items-center leading-none">
@@ -354,7 +354,7 @@ export function AdvertFlagsBitBreakdown({ flagsByte }: { flagsByte: number }) {
   const roleName = DEVICE_ROLE_NAMES[role] ?? `0x${role.toString(16)}`;
 
   return (
-    <div className="mt-1.5 font-mono text-xs border-y border-border-subtle py-2">
+    <div className="mt-1.5 font-mono text-xs py-1">
       <div className="flex flex-wrap items-start gap-1">
         <span className="text-text-dim leading-none pt-px">0x{flagsByte.toString(16).toUpperCase().padStart(2, "0")} = [</span>
         <span className="flex flex-col items-center leading-none">
@@ -397,7 +397,7 @@ export function ColorAccentField({
   className?: string;
 }) {
   return (
-    <div className={`pl-2 -mx-1 py-0.5 -my-0.5 border-l-2 ${FIELD_COLORS[field].accent} ${className ?? ""}`}>
+    <div className={`pl-2 border-l-2 ${FIELD_COLORS[field].accent} ${className ?? ""}`}>
       {children}
     </div>
   );

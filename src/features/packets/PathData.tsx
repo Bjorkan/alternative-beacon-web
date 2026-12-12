@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useLayoutEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useRef, useState, useEffect, useLayoutEffect, type MouseEvent as ReactMouseEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useHasHover } from "../../hooks/useMediaQuery";
@@ -32,6 +32,7 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
   const closeTimer = useRef<number | null>(null);
+  const focusOnOpen = useRef(false);
 
   const nodes = hop?.nodes ?? [];
   const clickable = nodes.length > 0 && !!onViewNode;
@@ -45,12 +46,33 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
     if (rect) setAnchor(rect);
   }
   function scheduleClose() {
-    closeTimer.current = window.setTimeout(() => setAnchor(null), 120);
+    if (closeTimer.current != null) clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => {
+      if (!tipRef.current?.contains(document.activeElement)) setAnchor(null);
+      closeTimer.current = null;
+    }, 120);
   }
   // touch: tap toggles; stopPropagation so a hop tap doesn't also select the Route row/card it's in
   function toggle(e: ReactMouseEvent) {
     e.stopPropagation();
     setAnchor((a) => (a ? null : ref.current?.getBoundingClientRect() ?? null));
+  }
+
+  function activate(e: ReactMouseEvent) {
+    if (!clickable) { if (!hasHover) toggle(e); return; }
+    e.stopPropagation();
+    if (e.detail === 0) {
+      focusOnOpen.current = true;
+      open();
+    } else if (hasHover) open();
+    else toggle(e);
+  }
+  function onKeyDown(e: ReactKeyboardEvent) {
+    if (e.key !== "Escape" || !anchor) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setAnchor(null);
+    ref.current?.querySelector("button")?.focus();
   }
 
   // A fixed-position popover would drift away from its hash block on scroll/resize, so close it.
@@ -72,23 +94,27 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
 
   // touch: a tap outside the block and its popover dismisses it
   useEffect(() => {
-    if (!anchor || hasHover) return;
+    if (!anchor) return;
     function onDown(e: PointerEvent) {
       const t = e.target as Node;
       if (!ref.current?.contains(t) && !tipRef.current?.contains(t)) setAnchor(null);
     }
     document.addEventListener("pointerdown", onDown, true);
     return () => document.removeEventListener("pointerdown", onDown, true);
-  }, [anchor, hasHover]);
+  }, [anchor]);
 
   // Center above the block, then clamp on-screen and flip below if it would clip the top edge.
   useLayoutEffect(() => {
     if (!anchor || !tipRef.current) return;
     const { offsetWidth: w, offsetHeight: h } = tipRef.current;
     const m = 6;
-    const left = Math.min(Math.max(anchor.left + anchor.width / 2 - w / 2, m), window.innerWidth - w - m);
+    const left = Math.max(m, Math.min(anchor.left + anchor.width / 2 - w / 2, window.innerWidth - w - m));
     const above = anchor.top - m - h;
-    setPos({ left, top: above >= m ? above : anchor.bottom + m });
+    setPos({ left, top: above >= m ? above : Math.max(m, Math.min(anchor.bottom + m, window.innerHeight - h - m)) });
+    if (focusOnOpen.current) {
+      focusOnOpen.current = false;
+      tipRef.current.querySelector("button")?.focus();
+    }
   }, [anchor]);
 
   return (
@@ -96,7 +122,8 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
       ref={ref}
       onMouseEnter={hasHover ? open : undefined}
       onMouseLeave={hasHover ? scheduleClose : undefined}
-      onClick={hasHover ? undefined : toggle}
+      onClick={activate}
+      onKeyDown={onKeyDown}
       className="inline-flex min-w-0 max-w-full"
     >
       {children}
@@ -104,11 +131,12 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
         createPortal(
           <span
             ref={tipRef}
-            role="tooltip"
+            role={clickable ? "dialog" : "tooltip"}
+            aria-label={clickable ? t("packetRow.resolvedNodes") : undefined}
             style={{ left: pos.left, top: pos.top }}
             onMouseEnter={hasHover && clickable ? open : undefined}
             onMouseLeave={hasHover && clickable ? scheduleClose : undefined}
-            className={`fixed z-50 flex flex-col gap-0.5 whitespace-nowrap rounded border border-border bg-bg-raised px-2 py-1 font-mono text-[11px] text-text-normal shadow-lg ${clickable ? "" : "pointer-events-none"}`}
+            className={`fixed z-50 flex flex-col gap-0.5 max-w-[calc(100vw-12px)] max-h-[50vh] overflow-y-auto whitespace-normal break-words rounded border border-border bg-bg-raised px-2 py-1 font-mono text-[11px] text-text-normal shadow-lg ${clickable ? "" : "pointer-events-none"}`}
           >
             {nodes.length === 0 ? (
               t("packetRow.noResolution")
@@ -167,6 +195,8 @@ export function ResolvedHopBlock({ hop, label, onViewNode, showSnr = true }: {
         >
           {label}
         </button>
+      ) : onViewNode && hop && hop.nodes.length > 0 ? (
+        <button type="button" aria-haspopup="dialog" className={`${blockClass} cursor-pointer focus-visible:outline-2 focus-visible:outline-primary`}>{label}</button>
       ) : (
         <span className={blockClass}>{label}</span>
       )}

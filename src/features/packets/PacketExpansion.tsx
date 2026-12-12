@@ -21,6 +21,7 @@ const ACTION_BUTTON_CLASS =
 
 interface Props {
   packet: PacketSummary;
+  compact?: boolean;
   onOpenAnalyzer: (observationId?: number) => void;
   onViewPath: () => void;
   selectedObservationId: number | null;
@@ -29,9 +30,10 @@ interface Props {
 
 // Expanded region under a packet row: a summary-driven timing strip (instant, no fetch wait) plus
 // the per-observer table, which does wait on usePacketDetail.
-export function PacketExpansion({ packet, onOpenAnalyzer, onViewPath, selectedObservationId, onSelectObservation }: Props) {
+export function PacketExpansion({ packet, compact = false, onOpenAnalyzer, onViewPath, selectedObservationId, onSelectObservation }: Props) {
   const { data, isLoading, isError, refetch } = usePacketDetail(packet.packetHash);
   const isMobile = useIsMobile();
+  const stacked = isMobile || compact;
   const { t } = useTranslation();
   const observer = packet.latestObserver;
   // firstHeardAt/lastHeardAt are epoch ms (same unit Timestamp expects), so the difference is
@@ -57,30 +59,34 @@ export function PacketExpansion({ packet, onOpenAnalyzer, onViewPath, selectedOb
     <div data-testid="packet-expansion" className="bg-bg-surface border-b border-primary px-3 py-2 md:pl-6 md:pr-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted pb-2">
         {/* the mobile card header right above already names the latest observer */}
-        <span className="hidden md:inline">
+        <span className={compact ? "hidden" : "hidden md:inline"}>
           {t("packetRow.observer")}{" "}
           {observer
             ? <span className="text-text-normal"><EmojiText text={observer.displayName ?? observer.id.slice(0, 8)} /></span>
             : <span className="text-text-dim">{t("packetEndpoints.na")}</span>}
         </span>
-        <span>{t("packetRow.first")} <Timestamp value={packet.firstHeardAt} /></span>
-        <span>{t("packetRow.last")} <Timestamp value={packet.lastHeardAt} /></span>
+        <span>{t("packetRow.first")} <Timestamp value={packet.firstHeardAt} mode="absolute" ms interactive={false} /></span>
+        <span>{t("packetRow.last")} <Timestamp value={packet.lastHeardAt} mode="absolute" ms interactive={false} /></span>
         <span>{t("packetRow.spread")} {formatPropagation(spread)}</span>
+        <button type="button" onClick={() => onOpenAnalyzer()} className={`${ACTION_BUTTON_CLASS} font-medium`}>
+          {t("packetList.openAnalyzer")}
+        </button>
         <button
           type="button"
           onClick={onViewPath}
           disabled={!ready || !hasPath}
-          title={hasPath ? undefined : t("packetRow.noPath")}
+          title={ready && !hasPath ? t("packetRow.noPath") : undefined}
           className={ACTION_BUTTON_CLASS}
         >
           {t("investigation.viewAll")}
         </button>
+        {ready && !hasPath && <span className="text-text-muted">{t("packetRow.noPath")}</span>}
       </div>
 
       {/* capped scroller is desktop-only; on touch it would trap the page scroll */}
-      <div data-testid="observation-scroller" className="md:max-h-[360px] md:overflow-y-auto">
+      <div data-testid="observation-scroller" className={compact ? "" : "md:max-h-[360px] md:overflow-y-auto"}>
         {isError ? (
-          <div className="flex flex-wrap items-center gap-3 text-xs text-danger py-2">
+          <div role="alert" className="flex flex-wrap items-center gap-3 text-xs text-danger py-2">
             <span>{t("packetRow.loadFailed")}</span>
             <button type="button" onClick={() => refetch()} className={ACTION_BUTTON_CLASS}>
               {t("observerPage.retry")}
@@ -103,7 +109,7 @@ export function PacketExpansion({ packet, onOpenAnalyzer, onViewPath, selectedOb
         ) : data ? (
           // The table's eight columns need ~407px, so below md its Path column lands off-screen
           // behind a nested sideways scroll. Cards give the path a full-width row of its own.
-          isMobile ? (
+          stacked ? (
             <div className="flex flex-col">
               {data.observations.map((o) => (
                 <ObservationCard

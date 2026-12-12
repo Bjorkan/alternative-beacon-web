@@ -97,7 +97,8 @@ describe("ObservationCard", () => {
 
     expect(screen.getByText("YVR")).toBeInTheDocument();
     expect(screen.getByText("8.50")).toBeInTheDocument();
-    expect(screen.getByText("-108")).toBeInTheDocument();
+    expect(screen.getByText("-108")).toHaveClass("text-text-normal");
+    expect(screen.getByText("-108")).not.toHaveClass("text-green");
     expect(screen.getByText("41")).toBeInTheDocument();
     fireEvent.click(screen.getByText("Observer 1"));
     expect(onClick).toHaveBeenCalledTimes(1);

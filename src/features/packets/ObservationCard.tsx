@@ -25,19 +25,20 @@ export function ObservationCard({ observation: obs, selected, onClick, onViewNod
       className={`border-b border-border-subtle px-2 py-2.5 transition-colors ${
         selected ? "bg-primary/10 outline outline-1 -outline-offset-1 outline-primary" : ""
       } ${onClick ? "cursor-pointer hover:bg-text-normal/3" : ""}`}
-      onClick={onClick}
     >
       <div
+        onClick={onClick}
+        className="focus-visible:outline-2 focus-visible:outline-primary"
         role={onClick ? "button" : undefined}
         tabIndex={onClick ? 0 : undefined}
         aria-label={selectLabel}
         aria-pressed={onClick && (selectLabel || selected !== undefined) ? !!selected : undefined}
         onKeyDown={onClick ? (e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) onClick(); } } : undefined}
       >
-        <div className="flex items-center gap-2 text-[11px] mb-1.5">
+        <div className="flex items-center gap-2 text-xs mb-1">
           <span className="flex-1 min-w-0 truncate text-text-bright font-semibold"><EmojiText text={obs.observerName ?? obs.observerId.slice(0, 8)} /></span>
           <IataChip>{obs.iata}</IataChip>
-          <Timestamp value={obs.heardAt} className="text-text-dim shrink-0 font-mono text-[11px]" />
+          <Timestamp value={obs.heardAt} interactive={false} className="text-text-dim shrink-0 font-mono text-[11px]" />
         </div>
 
         {/* equal columns keep stats aligned across stacked cards and fitting any card width */}
@@ -50,7 +51,7 @@ export function ObservationCard({ observation: obs, selected, onClick, onViewNod
           </div>
           <div className="flex flex-col min-w-0">
             <span className="text-text-muted text-[11px] font-medium">RSSI</span>
-            <span className={`font-medium ${level ? SIGNAL_LEVEL_CLASSES[level] : "text-text-normal"}`}>
+            <span className="font-medium text-text-normal">
               {obs.rssi ?? "—"}
             </span>
           </div>
@@ -64,7 +65,7 @@ export function ObservationCard({ observation: obs, selected, onClick, onViewNod
           </div>
         </div>
 
-        {obs.radio && (
+        {obs.radio && (obs.radio.freqMhz != null || obs.radio.spreadFactor != null || obs.radio.bandwidthKhz != null || obs.radio.codingRate != null) && (
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5 font-mono text-[11px] text-text-muted">
             <span className="text-text-muted text-[11px] font-medium mr-0.5">{t("observerPage.radio")}</span>
             {obs.radio.freqMhz != null && <span>{obs.radio.freqMhz} MHz</span>}
@@ -76,12 +77,12 @@ export function ObservationCard({ observation: obs, selected, onClick, onViewNod
       </div>
 
       {obs.pathBytes && (
-        <div className="flex items-center gap-1 mt-2 font-mono text-[11px] pt-1.5 border-t border-border-subtle">
+        <div className="flex items-start gap-1 mt-1.5 font-mono text-[11px]">
           <span className="text-text-muted text-[11px] font-medium mr-1">{t("observation.path")}</span>
           <PathData pathBytes={obs.pathBytes} hashSize={obs.pathLength.hashSize} resolvedPath={obs.resolvedPath} size="sm" onViewNode={onViewNode} snrValues={isTrace ? snrValues ?? [] : undefined} />
         </div>
       )}
-      {actions && <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5 border-t border-border-subtle pt-1.5" onClick={(e) => e.stopPropagation()}>{actions}</div>}
+      {actions && <div className="mt-1.5 flex flex-wrap items-center justify-end gap-1.5">{actions}</div>}
     </div>
   );
 }

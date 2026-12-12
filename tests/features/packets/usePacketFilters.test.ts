@@ -22,8 +22,10 @@ function pkt(over: Partial<PacketSummary>): PacketSummary {
 }
 
 describe("matchesFilters — hash search", () => {
-  it("matches a trimmed, case-insensitive substring of the hash", () => {
-    expect(matchesFilters(pkt({ packetHash: "abcd1234" }), { ...EMPTY_FILTERS, search: " CD12 " })).toBe(true);
+  it("uses the same case-insensitive prefix as the server, or a substring for short local queries", () => {
+    expect(matchesFilters(pkt({ packetHash: "abcd1234" }), { ...EMPTY_FILTERS, search: " CD12 " })).toBe(false);
+    expect(matchesFilters(pkt({ packetHash: "abcd1234" }), { ...EMPTY_FILTERS, search: " ABCD " })).toBe(true);
+    expect(matchesFilters(pkt({ packetHash: "abcd1234" }), { ...EMPTY_FILTERS, search: " CD " })).toBe(true);
     expect(matchesFilters(pkt({ packetHash: "abcd1234" }), { ...EMPTY_FILTERS, search: "ffff" })).toBe(false);
   });
 });

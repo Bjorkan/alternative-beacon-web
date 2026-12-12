@@ -497,6 +497,7 @@
       "possiblyForeignHint": "This node's position is outside this server's local area."
     },
     "packetRow": {
+      "resolvedNodes": "Resolved nodes",
       "noResolution": "No path resolution available",
       "observer": "observer",
       "first": "first",
@@ -834,6 +835,8 @@
       "all": "All"
     },
     "packetAnalyzer": {
+      "copyHex": "Copy hex data",
+      "partialPacket": "Packet data without observation path",
       "title": "Packet Analyzer",
       "close": "Close analyzer",
       "empty": "Select a packet to analyze",
@@ -1077,6 +1080,16 @@
       "busy": "Busy"
     },
     "packetList": {
+      "observerCoverage": "Observer filtering uses loaded packet data, not every historical reception.",
+      "hashPrefixHint": "Searches matching hash prefixes in live packets and history.",
+      "hashLocalHint": "Searches within hashes of loaded packets only.",
+      "shown_one": "{{count}} packet shown",
+      "shown_other": "{{count}} packets shown",
+      "paused": "Updates paused",
+      "pause": "Pause updates",
+      "resume": "Resume updates",
+      "arrivals_one": "{{count}} new arrival in region",
+      "arrivals_other": "{{count}} new arrivals in region",
       "pathSearchInvalid": "Enter whole hop hashes of the same length, separated by spaces, commas or → (e.g. 7f a4).",
       "pathSearchHint": "Searches the latest relay path in loaded packets. Use whole hop hashes, e.g. 7f a4 (spaces, commas or →). Trace packets are excluded.",
       "selectedPacket": "Selected packet",
@@ -1101,6 +1114,7 @@
       "loadOlder": "Load older packets"
     },
     "packetTable": {
+      "hashBytes": "Hash B",
       "hash": "Hash",
       "obs": "Obs",
       "hops": "Hops",

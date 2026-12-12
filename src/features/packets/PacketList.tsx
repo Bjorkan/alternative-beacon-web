@@ -11,7 +11,6 @@ import { useRegion } from "../../hooks/useRegion";
 import { useWsPacketHandler, useWsLaggedHandler } from "../../hooks/useWsHandlers";
 import { PacketVirtualList } from "./PacketVirtualList";
 import { FilterBar } from "../../components/FilterBar";
-import { LoadingPill } from "../../components/LoadingPill";
 import { SkeletonRows } from "../../components/SkeletonRows";
 import { CloseButton } from "../../components/CloseButton";
 import { PAYLOAD_TYPE_NAMES, ROUTE_TYPE_NAMES } from "../../types/enums";
@@ -52,10 +51,10 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
   const scopeOptions = useMemo(() => scopeNames.map((s) => ({ value: s, label: s })), [scopeNames]);
   const { regionKey } = useRegion();
 
-  // isAtTop drives the freeze (list held static while scrolled off the very top); isScrolledAway
-  // (a wider deadband) drives the banner. listResetKey remounts the list to reveal held packets.
-  const [isScrolledAway, setIsScrolledAway] = useState(false);
+  // Scrolling into history or manually pausing holds the list still while packets arrive.
   const [isAtTop, setIsAtTop] = useState(true);
+  const [manuallyPaused, setManuallyPaused] = useState(false);
+  const frozen = manuallyPaused || !isAtTop;
   const [listResetKey, setListResetKey] = useState(0);
 
   const {
@@ -67,6 +66,7 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
     hasNextPage,
     isFetching,
     isFetchingNextPage,
+    isFetchNextPageError,
     isLoading,
     isError,
     refetch,
@@ -75,7 +75,7 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
     handleLagged,
     laggedCount,
     dismissLagged,
-  } = usePackets(!isAtTop, serverFilter);
+  } = usePackets(frozen, serverFilter);
 
   const packets = useMemo(
     () => allPackets.filter((p) => matchesFilters(p, filters, observersByHash, pathSearch)),
@@ -121,15 +121,22 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
   useWsPacketHandler(wsManager, handleObservation);
   useWsLaggedHandler(wsManager, handleLagged);
 
-  const bannerCount = isScrolledAway ? newPacketCount : 0;
-
   // Remount the list (fresh at the top, no stale scroll anchor for the virtualizer to preserve)
   // when returning to the top with packets held while away — a big prepend into the live list
   // would otherwise keep the old row anchored instead of landing on the newest.
-  const [prevAtTop, setPrevAtTop] = useState(isAtTop);
-  if (prevAtTop !== isAtTop) {
-    setPrevAtTop(isAtTop);
-    if (isAtTop && newPacketCount > 0) setListResetKey((k) => k + 1);
+  const [prevFrozen, setPrevFrozen] = useState(frozen);
+  if (prevFrozen !== frozen) {
+    setPrevFrozen(frozen);
+    if (!frozen && newPacketCount > 0) setListResetKey((k) => k + 1);
+  }
+
+  // A new filter should start at its newest matching row, not inherit an old scroll anchor.
+  const filterKey = JSON.stringify(filters);
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (prevFilterKey !== filterKey) {
+    setPrevFilterKey(filterKey);
+    setListResetKey((k) => k + 1);
+    setIsAtTop(true);
   }
 
   // A region switch starts fresh at the top so the new region's list isn't held frozen.
@@ -138,21 +145,26 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
     setPrevRegionKey(regionKey);
     setListResetKey((k) => k + 1);
     setIsAtTop(true);
-    setIsScrolledAway(false);
+    setManuallyPaused(false);
   }
 
   // At the top the held packets are revealed, so acknowledge continuously there — the banner then
   // counts only what arrived while the user was away (and never flashes a count at the top).
   useEffect(() => {
-    if (isAtTop && newPacketCount > 0) acknowledgeNewPackets();
-  }, [isAtTop, newPacketCount, acknowledgeNewPackets]);
+    if (!frozen && newPacketCount > 0) acknowledgeNewPackets();
+  }, [frozen, newPacketCount, acknowledgeNewPackets]);
 
   // Returning to the top (revealing held packets) is a remount; releasing the freeze first lets
   // the fresh list mount with the newest packet already in place.
-  const handleScrollToTop = useCallback(() => {
-    setIsScrolledAway(false);
+  const toggleUpdates = () => {
+    if (!frozen) {
+      setManuallyPaused(true);
+      return;
+    }
+    if (!isAtTop && newPacketCount === 0) setListResetKey((k) => k + 1);
+    setManuallyPaused(false);
     setIsAtTop(true);
-  }, []);
+  };
 
   return (
     <div className="flex flex-1 min-h-0">
@@ -160,7 +172,7 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
         <FilterBar
           typeOptions={TYPE_OPTIONS}
           routeOptions={ROUTE_OPTIONS}
-          observerOptions={observerOptions}
+          observerOptions={[...observerOptions, ...filters.observers.filter(id => !observerOptions.some(option => option.value === id)).map(id => ({ value: id, label: id }))]}
           scopeOptions={scopeOptions}
           activeTypes={filters.payloadTypes.map(String)}
           activeRoutes={filters.routeTypes.map(String)}
@@ -178,12 +190,15 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
         />
 
         {filters.searchField === "path" && (
-          <p role={pathSearch === null ? "alert" : undefined} className={`px-4 py-1.5 text-xs font-mono ${pathSearch === null ? "text-danger" : "text-text-muted"}`}>
+          <p role={pathSearch === null ? "alert" : undefined} className={`px-4 py-1.5 text-xs ${pathSearch === null ? "text-danger" : "text-text-muted"}`}>
             {pathSearch === null
               ? t("packetList.pathSearchInvalid")
               : t("packetList.pathSearchHint")}
           </p>
         )}
+
+        {filters.observers.length > 0 && <p className="px-4 py-1 text-xs text-text-muted">{t("packetList.observerCoverage")}</p>}
+        {filters.searchField === "hash" && filters.search.trim() && <p className="px-4 py-1 text-xs text-text-muted">{t(serverFilter?.hashPrefix ? "packetList.hashPrefixHint" : "packetList.hashLocalHint")}</p>}
 
         {/* A hash-only link still selects a row; offer the existing analyzer when there is no row. */}
         {expandedHash && !isLoading && searchParams.get("analyze") !== "1" && !packets.some(p => p.packetHash === expandedHash) && (
@@ -212,28 +227,33 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
           </div>
         )}
 
-        {bannerCount > 0 ? (
-          <button
-            type="button"
-            className="flex min-h-9 items-center justify-between gap-2 px-3 py-2 border-b border-border bg-primary/10 hover:bg-primary/15 text-primary text-xs font-medium cursor-pointer transition-colors"
-            onClick={handleScrollToTop}
-          >
-            <span aria-hidden>▲</span>
-            {t("packetList.newPackets", { count: bannerCount })}
-            <span className="text-text-normal font-normal">{t("packetList.scrollToTop")}</span>
-          </button>
-        ) : (
-          <div className="flex items-center gap-1.5 px-3 py-1 border-b border-border-subtle text-text-muted text-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-            {t("packetList.live")}
+        {/* Connection status is already in AppShell. This strip describes this list, not the socket. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-1 border-b border-border-subtle text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+            {isLoading || isFetchingNextPage ? (
+              <span role="status" className="text-text-muted">{t("loadingPill.packets.loading", { count: packets.length })}</span>
+            ) : isError && allPackets.length > 0 ? (
+              <span className="flex flex-wrap items-center gap-2 text-danger">
+                <span role="status">{t("loadingPill.packets.partial", { count: packets.length })}</span>
+                <button type="button" disabled={isFetching} onClick={() => void (isFetchNextPageError ? fetchNextPage() : refetch())} className="min-h-8 underline cursor-pointer disabled:opacity-40">{t("packetList.retry")}</button>
+              </span>
+            ) : (
+              <span className="text-text-muted tabular-nums">{t("packetList.shown", { count: packets.length })}</span>
+            )}
+            {frozen && <span className="text-text-normal">
+              {t("packetList.paused")}{newPacketCount > 0 && ` · ${t("packetList.arrivals", { count: newPacketCount })}`}
+            </span>}
           </div>
-        )}
+          <button type="button" onClick={toggleUpdates} className="min-h-10 md:min-h-7 shrink-0 px-2 text-text-normal font-medium underline-offset-2 hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
+            {t(frozen ? "packetList.resume" : "packetList.pause")}
+          </button>
+        </div>
 
         {isLoading && packets.length === 0 ? (
           <SkeletonRows />
         ) : isError && allPackets.length === 0 ? (
           // a failed history load is not an empty region: say so and offer a retry
-          <p role="alert" className="py-4 text-center text-xs font-mono text-danger">
+          <p role="alert" className="py-4 text-center text-xs text-danger">
             {t("loadingPill.packets.failed")}{" · "}
             <button type="button" disabled={isFetching} className="underline cursor-pointer disabled:opacity-40" onClick={() => void refetch()}>{t("packetList.retry")}</button>
           </p>
@@ -244,7 +264,7 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
             hasNextPage={hasNextPage}
             isFetching={isFetching}
             fetchNextPage={fetchNextPage}
-            onScrollAwayFromTop={setIsScrolledAway}
+            autoPage={!isFetchNextPageError}
             onAtTopChange={setIsAtTop}
             expandedHash={expandedHash}
             onToggleExpand={handleToggleExpand}
@@ -254,13 +274,6 @@ export function PacketList({ wsManager, onAnalyze, onViewPath, selectedObservati
             onSelectObservation={onSelectObservation}
           />
         )}
-        <LoadingPill
-          loading={isLoading || isFetchingNextPage}
-          error={isError && allPackets.length > 0}
-          count={packets.length}
-          noun="packets"
-          position="bottom-3 right-3"
-        />
       </div>
     </div>
   );
