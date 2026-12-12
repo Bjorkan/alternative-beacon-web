@@ -20,9 +20,9 @@ vi.mock("../../../src/api/client", async (importOriginal) => ({
   getNodeTelemetry: vi.fn(),
   getNodePolling: vi.fn(),
 }));
-// ECharts needs a real canvas; what matters here is which series the dialog is handed.
-vi.mock("../../../src/features/stats/EChart", () => ({
-  EChart: ({ option }: { option: unknown }) => <output data-testid="chart">{JSON.stringify(option)}</output>,
+// The chart boundary receives the same raw timed series, including explicit gaps.
+vi.mock("../../../src/features/atlas/TileSeriesChart", () => ({
+  TileSeriesChart: ({ points }: { points: unknown }) => <output data-testid="chart">{JSON.stringify(points)}</output>,
 }));
 
 const HOUR = 3_600_000;
@@ -49,7 +49,7 @@ function mount(overrides: Partial<Parameters<typeof AtlasCard>[0]> = {}) {
     </QueryClientProvider>,
   );
 }
-const drawn = () => (JSON.parse(screen.getByTestId("chart").textContent!).series[0].data as [number, number | null][]);
+const drawn = () => (JSON.parse(screen.getByTestId("chart").textContent!) as [number, number | null][]);
 
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

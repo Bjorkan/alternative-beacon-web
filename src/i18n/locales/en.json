@@ -127,6 +127,7 @@
       "hoursWithRecords": "Active hours",
       "measurement": "Measured by each observer on the last hop. Times are UTC.",
       "window": "{{since}} to {{until}} UTC, current hour excluded. Blank hours don't mean an outage.",
+      "resetZoom": "Reset zoom",
       "histogramTitle": "{{metric}} distribution · {{unit}}",
       "meanTitle": "Hourly mean {{metric}} · {{unit}}",
       "availability": "Sample availability",

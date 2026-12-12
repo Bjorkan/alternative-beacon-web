@@ -1,13 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ACTION_BUTTON_CLASS } from "../../components/action-button";
 import { ModalOverlay } from "../../components/ModalOverlay";
-import { useChartColors } from "../stats/chartTheme";
-import { EChart } from "../stats/EChart";
-import type { EChartsInstance } from "../stats/echarts-setup";
+import { TileSeriesChart } from "./TileSeriesChart";
 import type { AtlasRange } from "./atlas";
-import { tileGraphOption, type GraphPoint, type TileMetric } from "./tile-graph";
+import { type GraphPoint, type TileMetric } from "./tile-graph";
 
 interface TileGraphProps {
   name: string; // the pinned radio
@@ -23,24 +20,6 @@ interface TileGraphProps {
 // One tile's series drawn large. It reads what the card already loaded, so it follows the card's refresh.
 export function TileGraph({ name, metric, range, color, points, spec, missing, onClose }: TileGraphProps) {
   const { t } = useTranslation();
-  const c = useChartColors();
-  const option = useMemo(() => tileGraphOption(points, c, { ...spec, name: metric, color, missing }), [points, c, spec, metric, color, missing]);
-
-  const chart = useRef<EChartsInstance | null>(null);
-  const zoom = useRef<{ start: number; end: number } | null>(null);
-  const onInit = useCallback((instance: EChartsInstance) => { chart.current = instance; }, []);
-  const onEvents = useMemo(() => ({
-    datazoom: (params: unknown) => {
-      const event = params as { start?: number; end?: number; batch?: { start?: number; end?: number }[] };
-      const { start, end } = event.batch?.[0] ?? event;
-      if (typeof start === "number" && typeof end === "number") zoom.current = { start, end };
-    },
-  }), []);
-  // Each refresh replaces the whole option, so the zoom the user set is put back.
-  useEffect(() => {
-    if (zoom.current) chart.current?.dispatchAction({ type: "dataZoom", ...zoom.current });
-  }, [option]);
-
   const title = t("atlas.graph.title", { name, metric });
   const empty = !points.some(([, v]) => v !== null);
   return createPortal(
@@ -57,7 +36,7 @@ export function TileGraph({ name, metric, range, color, points, spec, missing, o
           <div className="h-[min(60vh,26rem)] min-h-0">
             {empty
               ? <p className="flex h-full items-center justify-center font-mono text-[11px] text-text-dim">{t("common.noData")}</p>
-              : <EChart option={option} onEvents={onEvents} onInit={onInit} />}
+              : <TileSeriesChart points={points} metric={metric} color={color} spec={spec} missing={missing} />}
           </div>
         </div>
       </ModalOverlay>
