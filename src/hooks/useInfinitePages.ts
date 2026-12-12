@@ -53,7 +53,7 @@ export function useInfinitePages<T, C = number, P extends CursorPage<T, C> = Cur
 
   // In auto mode, chain to the next page once the current settles — this streams rows batch by batch,
   // paced by the shared page budget. In on-demand mode the caller drives loadMore() instead.
-  const canChain = auto && enabled && hasNextPage && fetchStatus === "idle" && !isFetchNextPageError;
+  const canChain = auto && enabled && hasNextPage && fetchStatus === "idle" && !isFetchNextPageError && !isPlaceholderData;
   // the page count re-arms the chain even when a fast page lands within one render
   const pageCount = data?.pages.length ?? 0;
   useEffect(() => {
