@@ -1,4 +1,7 @@
 import { useState, useRef, useEffect } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
+import { Debouncer } from "@tanstack/pacer";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useTranslation } from "react-i18next";
 import { Dropdown } from "./Dropdown";
 
@@ -22,45 +25,25 @@ interface SearchBarProps {
 
 export function SearchBar({ value, onChange, fields, field, onFieldChange, hideField = false, inputLabel }: SearchBarProps) {
   const { t } = useTranslation();
-  const [localValue, setLocalValue] = useState(value);
-  const [prevValue, setPrevValue] = useState(value);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // When the parent resets `value` (e.g. the Clear button), adopt it for display.
-  if (prevValue !== value) {
-    setPrevValue(value);
-    setLocalValue(value);
-  }
-
-  // Cancel any pending debounce when the parent value changes, so a stale timer
-  // can't fire afterwards and revert the reset.
+  const form = useForm({ defaultValues: { search: value } });
+  const localValue = useStore(form.store, (state) => state.values.search);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [debouncer] = useState(() => new Debouncer((next: string, commit: (value: string) => void) => commit(next), { wait: 300 }));
   useEffect(() => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-      debounceRef.current = null;
-    }
-  }, [value]);
-
-  useEffect(() => {
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, []);
+    debouncer.cancel();
+    form.reset({ search: value });
+  }, [value, form, debouncer]);
+  useEffect(() => () => debouncer.cancel(), [debouncer]);
 
   function handleChange(val: string) {
-    setLocalValue(val);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    // clearing should restore the full list right away
-    if (val === "") {
-      debounceRef.current = null;
-      onChange(val);
-      return;
-    }
-    debounceRef.current = setTimeout(() => {
-      onChange(val);
-    }, 300);
+    form.setFieldValue("search", val);
+    if (!val) {
+      debouncer.cancel();
+      onChange("");
+    } else debouncer.maybeExecute(val, onChange);
   }
 
+  useHotkey("Escape", () => handleChange(""), { target: inputRef, enabled: !!localValue, ignoreInputs: false });
   // fall back to the first field if the current selection is unknown
   const currentField = fields.find((f) => f.value === field) ?? fields[0];
 
@@ -118,6 +101,7 @@ export function SearchBar({ value, onChange, fields, field, onFieldChange, hideF
           <line x1="10.5" y1="10.5" x2="14.5" y2="14.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
         <input
+          ref={inputRef}
           type="text"
           value={localValue}
           aria-label={inputLabel ?? t("search.placeholder", { field: (currentField?.label ?? "").toLowerCase() })}
