@@ -25,12 +25,6 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Resolve new TanStack dependency lock (migration only)
-        if: github.event_name == 'pull_request' && github.head_ref == 'refactor/tanstack-integration'
-        run: |
-          cp package-lock.json /tmp/previous-lock.json
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          node --input-type=commonjs -e 'const fs=require("fs"),a=JSON.parse(fs.readFileSync("/tmp/previous-lock.json")),b=JSON.parse(fs.readFileSync("package-lock.json"));for(const [k,v] of Object.entries(b.packages))if(JSON.stringify(a.packages[k])!==JSON.stringify(v))console.log("LOCK_DELTA "+JSON.stringify([k,v]));for(const k of Object.keys(a.packages))if(!(k in b.packages))console.log("LOCK_DELTA "+JSON.stringify([k,null]));console.log("LOCK_COMPLETE");'
       - name: Install
         run: npm ci
 
