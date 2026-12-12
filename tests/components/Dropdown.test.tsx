@@ -26,6 +26,22 @@ describe("Dropdown", () => {
     expect(screen.getByRole("button", { name: "trigger" })).toHaveFocus();
   });
 
+  it("restores trigger focus when a menu item closes the dropdown", () => {
+    render(
+      <Dropdown renderTrigger={({ toggle }) => <button type="button" onClick={toggle}>trigger</button>}>
+        {(close) => <button type="button" onClick={close}>option</button>}
+      </Dropdown>,
+    );
+    const trigger = screen.getByRole("button", { name: "trigger" });
+    fireEvent.click(trigger);
+    const option = screen.getByRole("button", { name: "option" });
+    option.focus();
+    expect(option).toHaveFocus();
+    fireEvent.click(option);
+    expect(screen.queryByRole("button", { name: "option" })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
   it("Escape closes only the open dropdown, not the sheet underneath", () => {
     // regression: Escape in an open dropdown inside the mobile FilterSheet closed both layers
     const onClose = vi.fn();

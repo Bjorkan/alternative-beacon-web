@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect, type ReactNode } from "react";
+import { useState, useRef, useCallback, useEffect, useLayoutEffect, type ReactNode } from "react";
 import { useClickOutside } from "../hooks/useClickOutside";
 
 const ALIGN_CLASS = { left: "left-0", right: "right-0" } as const;
@@ -13,14 +13,17 @@ export function Dropdown({ renderTrigger, align = "right", width = "w-48", fullW
   up?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<"closed" | "open" | "restore-focus">("closed");
+  const open = state === "open";
   const ref = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
-  const closeFromInside = useCallback(() => {
-    ref.current?.querySelector<HTMLElement>("button")?.focus();
-    close();
-  }, [close]);
-  const toggle = useCallback(() => setOpen((v) => !v), []);
+  const close = useCallback(() => setState("closed"), []);
+  const closeFromInside = useCallback(() => setState("restore-focus"), []);
+  const toggle = useCallback(() => setState((v) => v === "open" ? "closed" : "open"), []);
+
+  // Restore focus after the panel closes, without exposing a ref to render props.
+  useLayoutEffect(() => {
+    if (state === "restore-focus") ref.current?.querySelector<HTMLElement>("button")?.focus();
+  }, [state]);
   useClickOutside(ref, open, close);
 
   // in the sheet, keep the opened field in view as the viewport changes
