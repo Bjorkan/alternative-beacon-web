@@ -32,7 +32,7 @@ interface UseInfinitePagesOptions<T, C, P extends CursorPage<T, C>> {
 // Infinity, no maxPages); dedupes by id because a non-unique cursor can repeat a row across a page
 // boundary. Shared by the map and the entity tables.
 export function useInfinitePages<T, C = number, P extends CursorPage<T, C> = CursorPage<T, C>>({ queryKey, queryFn, getId, keepPrevious, auto = true, enabled = true }: UseInfinitePagesOptions<T, C, P>) {
-  const { data, error, refetch, fetchNextPage, hasNextPage, isFetching, fetchStatus, isError, isFetchNextPageError, isLoading } =
+  const { data, error, refetch, fetchNextPage, hasNextPage, isFetching, fetchStatus, isError, isFetchNextPageError, isLoading, isPlaceholderData } =
     useInfiniteQuery({
       queryKey,
       // Leaving a view cancels its reads only when no other subscriber remains; completed pages stay cached.
@@ -48,8 +48,8 @@ export function useInfinitePages<T, C = number, P extends CursorPage<T, C> = Cur
   // didn't fail. The error guard matters because a failed fetchNextPage adds no page, so hasNextPage
   // stays true while isFetchingNextPage drops to false — without it we'd retry the failure forever.
   const loadMore = useCallback(() => {
-    if (enabled && hasNextPage && fetchStatus === "idle" && !isFetchNextPageError) void fetchNextPage({ cancelRefetch: false });
-  }, [enabled, hasNextPage, fetchStatus, isFetchNextPageError, fetchNextPage]);
+    if (enabled && hasNextPage && fetchStatus === "idle" && !isFetchNextPageError && !isPlaceholderData) void fetchNextPage({ cancelRefetch: false });
+  }, [enabled, hasNextPage, fetchStatus, isFetchNextPageError, isPlaceholderData, fetchNextPage]);
 
   // In auto mode, chain to the next page once the current settles — this streams rows batch by batch,
   // paced by the shared page budget. In on-demand mode the caller drives loadMore() instead.

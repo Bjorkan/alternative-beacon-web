@@ -140,8 +140,9 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
   const [laggedCount, setLaggedCount] = useState(0);
   const historyKey = useMemo(() => queryKeys.packets(regionKey, serverFilter), [regionKey, serverFilter]);
   const recoveryKey = useMemo(() => queryKeys.packetRecovery(regionKey, serverFilter), [regionKey, serverFilter]);
-  // Cancel an obsolete recovery when the region/filter changes or the view is left.
-  useEffect(() => () => { void queryClient.cancelQueries({ queryKey: recoveryKey, exact: true }); }, [queryClient, recoveryKey]);
+  const recoveryHash = hashKey(recoveryKey);
+  // Use the canonical key hash, not object identity: equivalent filter objects must not cancel recovery.
+  useEffect(() => () => { void queryClient.cancelQueries({ predicate: (q) => q.queryHash === recoveryHash }); }, [queryClient, recoveryHash]);
 
   const [prevRegionKey, setPrevRegionKey] = useState(regionKey);
   const regionChanged = prevRegionKey !== regionKey;
@@ -197,7 +198,7 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
     [store, iatas],
   );
 
-  // One request per notice, never an invalidate: that replays every cached page, up to 20 requests
+  // Concurrent notices share a head request, never an invalidate: that replays every cached page
   // during a flood. When the newest page overlaps the list, the missed packets go in through the
   // live buffer, so loaded pages and the scroll position stay; otherwise it alone becomes the list.
   const handleLagged = useCallback(
@@ -254,6 +255,7 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
     fetchNextPage: fetchOlder,
     hasNextPage,
     isFetching,
+    fetchStatus,
     isFetchingNextPage,
     isLoading,
     isError,
@@ -303,7 +305,7 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
     acknowledgeNewPackets,
     fetchNextPage,
     hasNextPage: hasNextPage ?? false,
-    isFetching,
+    isFetching: isFetching || fetchStatus === "paused",
     isFetchingNextPage,
     isLoading: isLoading || pending,
     isError,

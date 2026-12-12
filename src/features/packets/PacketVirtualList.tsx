@@ -116,7 +116,7 @@ export function PacketVirtualList({
           const expanded = expandedHash === packet.packetHash;
           return (
             <div
-              key={packet.packetHash}
+              key={virtualRow.key}
               data-index={virtualRow.index}
               data-testid={`packet-item-${packet.packetHash}`}
               ref={virtualizer.measureElement}
