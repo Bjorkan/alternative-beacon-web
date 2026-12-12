@@ -302,12 +302,13 @@ describe("PacketVirtualList responsive row", () => {
       <PacketVirtualList packets={[pkt("AA11")]} expandedHash={null} {...handlers} />,
     );
 
-    // PacketRow has no button role; PacketTableRow's toggle is a real <button>
-    expect(screen.queryByRole("button")).toBeNull();
-    const card = container.querySelector("button[aria-expanded]");
-    expect(card).not.toBeNull();
+    // The mobile row is itself an accessible disclosure button.
+    const card = screen.getByRole("button");
+    expect(card).toHaveAttribute("aria-expanded", "false");
+    expect(card).toHaveClass("block", "w-full");
+    expect(container.querySelector("button[aria-expanded]")).toBe(card);
 
-    fireEvent.click(card!);
+    fireEvent.click(card);
     expect(handlers.onToggleExpand).toHaveBeenCalledWith("AA11");
   });
 

@@ -25,7 +25,8 @@ describe("PayloadBreakdown — trace resolvedRoute overlay", () => {
 
   it("falls back to the plain hash badge when there is no resolvedRoute", () => {
     render(<PayloadBreakdown payload={tracePayload} />);
-    expect(screen.getByText("AB").className).toContain("text-primary");
+    expect(screen.getByText("AB")).toHaveClass("text-text-normal");
+    expect(screen.queryByRole("button", { name: "AB" })).not.toBeInTheDocument();
   });
 
   it("makes a single-resolution hop's badge directly clickable (like other packets)", () => {

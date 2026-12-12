@@ -91,14 +91,13 @@ describe("PacketExpansion", () => {
     expect(screen.queryByTestId("observation-skeleton")).not.toBeInTheDocument();
   });
 
-  // guards against mobile card styling leaking up: at md+ the expansion stays the flat
-  // left-accented strip under the grid row
+  // The expansion is a continuous strip under the row, indented on desktop.
   it("keeps the desktop strip framing at md and above", () => {
     usePacketDetail.mockReturnValue({ data: detailWithPath() });
     render(<PacketExpansion {...props} />);
 
     const cls = (screen.getByTestId("packet-expansion").getAttribute("class") ?? "").split(/\s+/);
-    expect(cls).toEqual(expect.arrayContaining(["md:border-0", "md:border-l-2", "md:rounded-none", "md:pl-6"]));
+    expect(cls).toEqual(expect.arrayContaining(["border-b", "border-primary", "md:pl-6", "md:pr-3"]));
   });
 
   it("keeps the observation scroll cap at md and above", () => {

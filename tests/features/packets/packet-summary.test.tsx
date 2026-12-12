@@ -8,12 +8,15 @@ const packet = {
   routeType: 1, routeTypeName: "FLOOD", firstHeardAt: 1, lastHeardAt: 2, observationCount: 1,
 };
 
-describe.each([["mobile", PacketRow], ["desktop", PacketTableRow]] as const)("%s packet summary", (_name, Row) => {
+describe.each([["mobile", PacketRow], ["desktop", PacketTableRow]] as const)("%s packet summary", (name, Row) => {
   it("shows the packet's advertised name and keeps row selection working", () => {
     const toggle = vi.fn();
     render(<Row packet={{ ...packet, summary: "MD00-Repeater 📡" }} expanded={false} onToggle={toggle} />);
     const summary = screen.getByText("MD00-Repeater 📡");
-    expect(summary).toHaveAttribute("title", "MD00-Repeater 📡");
+    expect(summary).toBeVisible();
+    if (name === "desktop") expect(summary).toHaveAttribute("title", "MD00-Repeater 📡");
+    else expect(summary).toHaveClass("break-words");
+    expect(summary.closest("button")).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(summary);
     expect(toggle).toHaveBeenCalledTimes(1);
   });
