@@ -150,12 +150,13 @@ function Centered({ children }: { children: ReactNode }) {
   );
 }
 
-// Card whose body is a fixed-height ECharts chart, with loading/empty/error states.
+// Shared loading/empty/error shell. Native TanStack charts own rendering and interactions.
 export function ChartCard({
   title,
   right,
   height = 200,
   option,
+  chart,
   isLoading,
   isEmpty,
   isError,
@@ -165,7 +166,8 @@ export function ChartCard({
   title: ReactNode;
   right?: ReactNode;
   height?: number;
-  option: EChartsOption;
+  option?: EChartsOption;
+  chart?: ReactNode;
   isLoading?: boolean;
   isEmpty?: boolean;
   isError?: boolean;
@@ -183,7 +185,7 @@ export function ChartCard({
         ) : isEmpty ? (
           <Centered>{t("common.noData")}</Centered>
         ) : (
-          <EChart option={option} onEvents={onEvents} />
+          chart ?? (option ? <EChart option={option} onEvents={onEvents} /> : null)
         )}
       </div>
     </Card>

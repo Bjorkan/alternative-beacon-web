@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { delayAction } from "../../api/page-pacer";
 import { queryKeys } from "../../lib/query-keys";
 
 export const DETAIL_REFRESH_MS = 5_000;
@@ -16,7 +17,7 @@ export function usePacketDetailRefresh(hash: string | null): (packetHash: string
     const options = { cancelRefetch: false };
     let lastStart = Date.now(); // opening the row fetches it
     let pending = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelDelay: (() => void) | undefined;
     let live = true;
 
     const refetch = async () => {
@@ -32,13 +33,13 @@ export function usePacketDetailRefresh(hash: string | null): (packetHash: string
       if (packetHash !== hash || pending) return;
       pending = true;
       const wait = lastStart + DETAIL_REFRESH_MS - Date.now();
-      if (wait > 0) timer = setTimeout(() => void refetch(), wait);
+      if (wait > 0) cancelDelay = delayAction(() => void refetch(), wait);
       else void refetch();
     };
 
     return () => {
       live = false;
-      clearTimeout(timer);
+      cancelDelay?.();
       observe.current = () => {};
     };
   }, [hash, queryClient]);

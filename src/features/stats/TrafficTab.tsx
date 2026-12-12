@@ -4,10 +4,10 @@ import { InfoTip } from "../../components/InfoTip";
 import { SectionInfo } from "./SectionInfo";
 import { formatCount } from "../../lib/formatters";
 import { useStatsObservations } from "./useStats";
-import { tooltipStyle, useChartColors } from "./chartTheme";
-import { donutOption } from "./chartOptions";
+import { useChartColors } from "./chartTheme";
+import { TrafficTrendChart, TrafficHeatmapChart, TrafficShareChart } from "./TrafficCharts";
 import { Card, ChartCard, StatCard } from "./cards";
-import { trafficAreaLabel, trafficModel, trafficHeatmapOption, trafficTrendOption } from "./traffic";
+import { trafficAreaLabel, trafficModel } from "./traffic";
 import type { StatsRange } from "./types";
 
 export function TrafficTab({ range }: { range: StatsRange }) {
@@ -17,12 +17,6 @@ export function TrafficTab({ range }: { range: StatsRange }) {
   const loading = query.isPending || query.isLoading || query.isPlaceholderData;
   const unavailable = loading || query.isError;
   const model = useMemo(() => trafficModel(unavailable ? [] : (query.data ?? []), range, query.dataUpdatedAt), [query.data, query.dataUpdatedAt, range, unavailable]);
-  const trend = useMemo(() => trafficTrendOption(model, colors, t), [model, colors, t]);
-  const heatmap = useMemo(() => trafficHeatmapOption(model, colors, t), [model, colors, t]);
-  const share = useMemo(() => {
-    const option = donutOption(model.series.map((area, i) => ({ name: trafficAreaLabel(area.name, t), value: area.total, color: colors.series[i] })), colors, formatCount(model.total), t("traffic.receptionsCenter"));
-    return { ...option, tooltip: { trigger: "item", renderMode: "richText", ...tooltipStyle(colors) }, aria: { enabled: true, label: { description: t("traffic.shareDescription") } } };
-  }, [model, colors, t]);
   const value = (number: number) => unavailable ? "—" : formatCount(number);
   const sparks = useMemo(() => unavailable ? null : {
     totals: model.hours.map((h) => h.total),
@@ -40,10 +34,10 @@ export function TrafficTab({ range }: { range: StatsRange }) {
         <StatCard label={t("traffic.busiestHour")} value={unavailable || !model.peak ? "—" : formatCount(model.peak.total)} accent={colors.series[2]!} spark={sparks?.totals} markPeak />
         <StatCard label={t("traffic.hoursWithRecords")} value={unavailable ? "—" : `${model.reportedHours}/${model.hours.length}`} accent={colors.series[3]!} presence={sparks?.reported} />
       </div>
-      <ChartCard title={t("traffic.trendTitle")} right={<span className="text-[10px] text-text-muted">{t("traffic.hourlyRecords")}</span>} option={trend} height={260} isLoading={loading} isError={query.isError} isEmpty={!model.total} />
-      <ChartCard title={t("traffic.hourlyTitle", { range: t(`stats.ranges.${range}`) })} option={heatmap} height={Math.max(150, model.days.length * 15 + 72)} isLoading={loading} isError={query.isError} isEmpty={!model.total} />
+      <ChartCard title={t("traffic.trendTitle")} right={<span className="text-[10px] text-text-muted">{t("traffic.hourlyRecords")}</span>} chart={<TrafficTrendChart model={model} colors={colors} height={260} />} height={260} isLoading={loading} isError={query.isError} isEmpty={!model.total} />
+      <ChartCard title={t("traffic.hourlyTitle", { range: t(`stats.ranges.${range}`) })} chart={<TrafficHeatmapChart model={model} colors={colors} height={Math.max(150, model.days.length * 15 + 72)} />} height={Math.max(150, model.days.length * 15 + 72)} isLoading={loading} isError={query.isError} isEmpty={!model.total} />
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-        <ChartCard title={t("traffic.shareTitle")} option={share} height={260} isLoading={loading} isError={query.isError} isEmpty={!model.total} />
+        <ChartCard title={t("traffic.shareTitle")} chart={<TrafficShareChart model={model} colors={colors} height={260} />} height={260} isLoading={loading} isError={query.isError} isEmpty={!model.total} />
         <Card title={t("traffic.byIata")} right={<InfoTip text={t("traffic.groupingHelp")} />}>
           {unavailable ? <p className="py-6 text-sm text-text-muted">{query.isError ? t("common.dataUnavailable") : t("traffic.loading")}</p> : !model.areas.length ? <p className="py-6 text-sm text-text-muted">{t("traffic.empty")}</p> : (
             <div className="max-h-[300px] overflow-y-auto"><table aria-label={t("traffic.byIata")} className="w-full text-left font-mono text-xs">

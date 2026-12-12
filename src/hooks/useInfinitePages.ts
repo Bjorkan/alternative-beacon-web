@@ -3,7 +3,7 @@ import { useInfiniteQuery, keepPreviousData, type QueryKey } from "@tanstack/rea
 import type { CursorPage, PageParam } from "../types/api";
 import { rateLimitWaitMs } from "../api/rate-limit";
 import { fetchPage, nextPageParam } from "../api/paging";
-import { releasePage, reservePage } from "../api/page-pacer";
+import { delayAction, schedulePage } from "../api/page-pacer";
 import { createPageFlattener } from "../lib/infinite-pages";
 
 // While a list pages itself in, its rows reach the caller at most this often: re-rendering a big
@@ -58,22 +58,7 @@ export function useInfinitePages<T, C = number, P extends CursorPage<T, C> = Cur
   const pageCount = data?.pages.length ?? 0;
   useEffect(() => {
     if (!canChain) return;
-    let fired = false;
-    const fetchNow = () => {
-      fired = true;
-      void fetchNextPage({ cancelRefetch: false });
-    };
-    const wait = reservePage();
-    if (wait <= 0) {
-      fetchNow();
-      return;
-    }
-    const timer = setTimeout(fetchNow, wait);
-    return () => {
-      if (fired) return;
-      clearTimeout(timer);
-      releasePage();
-    };
+    return schedulePage(() => { void fetchNextPage({ cancelRefetch: false }); });
   }, [canChain, pageCount, fetchNextPage]);
 
   // A 429 is a pause, not a failure: once Retry-After has passed, ask again for the page it refused.
@@ -81,8 +66,7 @@ export function useInfinitePages<T, C = number, P extends CursorPage<T, C> = Cur
   useEffect(() => {
     const wait = rateLimitWaitMs(error);
     if (wait === undefined || !enabled || fetchStatus !== "idle") return;
-    const timer = setTimeout(() => void (isFetchNextPageError ? fetchNextPage({ cancelRefetch: false }) : refetch({ cancelRefetch: false })), wait);
-    return () => clearTimeout(timer);
+    return delayAction(() => void (isFetchNextPageError ? fetchNextPage({ cancelRefetch: false }) : refetch({ cancelRefetch: false })), wait);
   }, [error, enabled, fetchStatus, isFetchNextPageError, fetchNextPage, refetch]);
 
   // Hold newly landed pages back while auto-paging, publishing them together; a held view only
@@ -93,11 +77,10 @@ export function useInfinitePages<T, C = number, P extends CursorPage<T, C> = Cur
   const visible = holdBack && shown && data && shown.pages[0] === data.pages[0] ? shown : data;
   useEffect(() => {
     if (!holdBack || shown === data) return;
-    const timer = setTimeout(() => {
+    return delayAction(() => {
       shownAt.current = Date.now();
       setShown(data);
     }, Math.max(0, shownAt.current + COMMIT_MS - Date.now()));
-    return () => clearTimeout(timer);
   }, [holdBack, data, shown]);
 
   // appends each new page instead of re-walking them all (getId is expected to be stable)
