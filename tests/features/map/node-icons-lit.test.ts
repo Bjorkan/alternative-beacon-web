@@ -6,11 +6,12 @@ const GLYPH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width
 describe("litIconSvg", () => {
   const svg = litIconSvg(GLYPH, "#A78BFA");
 
-  it("fills the disc with the type colour and draws the glyph in white", () => {
-    expect(svg).toContain('r="29" fill="#A78BFA"');
+  it("uses a neutral disc and type-coloured glyph without glow", () => {
+    expect(svg).toContain('r="29" fill="#17191C"');
     expect(svg).toContain('<line x1="32" y1="26" x2="32" y2="45"');
     expect(svg).not.toContain("currentColor");
-    expect(svg).toContain('stroke="#ffffff"');
+    expect(svg).not.toMatch(/radialGradient|url\(#glow\)/);
+    expect(svg).toContain('stroke="#A78BFA"');
   });
 
   it("bakes in the orange ring at 16 px radius, 2.5 px stroke in the 88-unit / 36 px box", () => {

@@ -168,26 +168,25 @@ export type { NodeTypeName } from "../../lib/node-types";
 export const NODE_ICON_UNKNOWN = "node-unknown";
 export const nodeIconId = (typeName: string): string => `node-${typeName}`;
 
-// --- Cluster marker (cyberpunk hexagon) ---
-// Cluster icon: a hexagon with a 12-segment gauge ring — bigger clusters light more segments. The
-// count sits in the middle (symbol text-field); the density level is picked by the step expression below.
+// --- Circular cluster markers ---
+// Count is printed inside a flat circle; its radius increases with density.
 export const CLUSTER_ICON_ID = "node-cluster";
 
 export interface ClusterBucket {
   minCount: number; // first point_count that maps to this level (buckets are ascending)
   id: string; // maplibre image id
-  lit: number; // gauge segments lit (of 12)
+  radius: number; // radius in the 72-unit SVG
 }
 
 // Six density levels (5/15/25/50/100). The first bucket (minCount 0) is the floor — maplibre only
-// forms clusters of 2+ — and the last is fully lit for clusters of 100+.
+// forms clusters of 2+ — and the last is largest for clusters of 100+.
 export const CLUSTER_BUCKETS: ClusterBucket[] = [
-  { minCount: 0, id: CLUSTER_ICON_ID, lit: 1 },
-  { minCount: 5, id: "node-cluster-2", lit: 2 },
-  { minCount: 15, id: "node-cluster-3", lit: 4 },
-  { minCount: 25, id: "node-cluster-4", lit: 5 },
-  { minCount: 50, id: "node-cluster-5", lit: 8 },
-  { minCount: 100, id: "node-cluster-6", lit: 12 },
+  { minCount: 0, id: CLUSTER_ICON_ID, radius: 21 },
+  { minCount: 5, id: "node-cluster-2", radius: 24 },
+  { minCount: 15, id: "node-cluster-3", radius: 26 },
+  { minCount: 25, id: "node-cluster-4", radius: 28 },
+  { minCount: 50, id: "node-cluster-5", radius: 30 },
+  { minCount: 100, id: "node-cluster-6", radius: 33 },
 ];
 
 export const CLUSTER_ICON_IDS = CLUSTER_BUCKETS.map((b) => b.id);

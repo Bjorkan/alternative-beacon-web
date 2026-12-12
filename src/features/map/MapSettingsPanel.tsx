@@ -1,12 +1,10 @@
-import { useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MapStyleSwitcher } from "./MapStyleSwitcher";
 import { SegmentedControl } from "./SegmentedControl";
 import { NODE_TYPE_FILTER_OPTIONS, type NeighborLinesMode } from "./types";
 import { liveNeighborLines } from "./live-map";
-import { Section } from "../../components/DetailPanel";
 import { CopyLinkButton } from "../../components/CopyLinkButton";
-import { useIsMobile } from "../../hooks/useMediaQuery";
 
 // Open/closed state persists across sessions; no click-outside dismiss, so it stays open while you pan.
 const OPEN_STORAGE_KEY = "beacon-map-settings-open";
@@ -15,7 +13,7 @@ const OPEN_STORAGE_KEY = "beacon-map-settings-open";
 function BorderLegend() {
   const { t } = useTranslation();
   return (
-    <div className="mt-2.5 flex items-center gap-1.5 text-xs text-text-muted">
+    <div className="pb-2 flex items-center gap-1.5 text-xs text-text-muted">
       <span
         className="inline-block h-2.5 w-4 rounded-sm border"
         style={{ borderColor: "var(--palette-secondary)", backgroundColor: "var(--palette-secondary)", opacity: 0.5 }}
@@ -30,7 +28,7 @@ function BorderLegend() {
 function NeighborLegend() {
   const { t } = useTranslation();
   return (
-    <div className="mt-2.5">
+    <div className="mt-2">
       <div className="text-xs font-medium text-text-muted mb-1">{t("map.observations")}</div>
       <div
         className="h-2 rounded-sm border border-border-subtle"
@@ -42,6 +40,39 @@ function NeighborLegend() {
         <span className="absolute right-0">150+</span>
       </div>
       <div className="text-[11px] text-text-muted mt-1">{t("map.fainter")}</div>
+    </div>
+  );
+}
+
+function SettingToggle({ label, ariaLabel, checked, onChange, disabled = false, note, children }: {
+  label: string;
+  ariaLabel?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+  note?: string;
+  children?: ReactNode;
+}) {
+  const noteId = useId();
+  return (
+    <div className="px-3 py-1 border-b border-border-subtle last:border-b-0">
+      <label className="flex items-center justify-between gap-3 min-h-10 md:min-h-8 text-sm text-text-normal cursor-pointer has-disabled:cursor-not-allowed has-disabled:opacity-60">
+        <span>{label}</span>
+        <input type="checkbox" className="size-4 shrink-0 accent-primary cursor-inherit" aria-label={ariaLabel ?? label}
+          checked={checked} disabled={disabled} aria-describedby={note ? noteId : undefined}
+          onChange={(event) => onChange(event.currentTarget.checked)} />
+      </label>
+      {note && <p id={noteId} className="pb-1 text-xs text-text-muted">{note}</p>}
+      {children}
+    </div>
+  );
+}
+
+function SettingGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="px-3 py-2 border-b border-border-subtle">
+      <div className="text-sm font-medium text-text-bright mb-1">{title}</div>
+      {children}
     </div>
   );
 }
@@ -68,6 +99,7 @@ interface MapSettingsPanelProps {
   buildShareParams: () => Record<string, string | null>;
   // Live Map forces clustering off while it runs; the saved choice comes back afterwards
   liveMap?: boolean;
+  action?: ReactNode;
 }
 
 export function MapSettingsPanel({
@@ -89,9 +121,10 @@ export function MapSettingsPanel({
   onPollersOnlyChange,
   buildShareParams,
   liveMap = false,
+  action,
 }: MapSettingsPanelProps) {
   const { t } = useTranslation();
-  const isMobile = useIsMobile();
+  const panelId = useId();
   const on = { value: "on", label: t("map.on") };
   const off = { value: "off", label: t("map.off") };
   const typeOptions = [
@@ -99,10 +132,10 @@ export function MapSettingsPanel({
     ...NODE_TYPE_FILTER_OPTIONS.map((o) => ({ value: o.value, label: t(`nodeTypes.${o.value}`, { defaultValue: o.label }) })),
   ];
   const neighborOptions = [on, { value: "selected", label: t("map.selected") }, off];
-  // collapsed by default on mobile (the card would cover the map); a saved preference still wins
+  // Map-first on every screen; honor an explicit saved preference.
   const [open, setOpen] = useState(() => {
     const stored = localStorage.getItem(OPEN_STORAGE_KEY);
-    return stored === null ? !isMobile : stored === "true";
+    return stored === "true";
   });
 
   const toggle = () => {
@@ -116,112 +149,51 @@ export function MapSettingsPanel({
   };
 
   return (
-    <div className="absolute top-3 left-3 z-10 w-64 max-w-[calc(100vw-1.5rem)] max-h-[calc(100%-1.5rem)] bg-bg-raised border border-border rounded-md overflow-y-auto font-sans">
-      <button
-        type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        className="flex items-center justify-between w-full px-3 py-2 min-h-10 text-sm font-medium text-text-normal hover:text-text-normal transition-colors cursor-pointer"
-      >
-        <span className="flex items-center gap-1.5">
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden>
-            <path d="M2 4.5h7M2 11.5h4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-            <circle cx="12" cy="4.5" r="1.7" fill="currentColor" />
-            <circle cx="9" cy="11.5" r="1.7" fill="currentColor" />
-            <path d="M9 11.5h5M12 4.5h2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <div className={`absolute top-3 left-3 z-10 flex flex-col max-w-[calc(100%-4rem)] max-h-[calc(100%-4rem)] bg-bg-surface border border-border rounded-sm font-sans ${open ? "w-72" : "w-fit"}`}>
+      <div className="flex shrink-0 items-stretch">
+        <button type="button" onClick={toggle} aria-expanded={open} aria-controls={panelId}
+          className="flex flex-1 items-center gap-2 min-w-0 px-3 min-h-11 md:min-h-9 text-sm font-medium text-text-bright hover:bg-bg-raised cursor-pointer">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0">
+            <path d="M2 4.5h7M2 11.5h4M9 11.5h5M12 4.5h2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+            <circle cx="10.5" cy="4.5" r="1.7" fill="currentColor" />
+            <circle cx="7.5" cy="11.5" r="1.7" fill="currentColor" />
           </svg>
-          {t("map.settings")}
-        </span>
-        <span aria-hidden className="text-text-dim text-[9px]">{open ? "▾" : "▸"}</span>
-      </button>
-
-      {open && (
-        <div className="border-t border-border-subtle">
-          <Section title={t("map.tiles")} first>
-            <MapStyleSwitcher styleId={styleId} onChange={onStyleChange} className="w-full" />
-          </Section>
-          <Section title={t("map.nodeType")}>
-            <SegmentedControl
-              wrap
-              ariaLabel={t("map.nodeTypeLabel")}
-              options={typeOptions}
-              value={typeFilter}
-              onChange={onTypeChange}
-            />
-          </Section>
-          {onPollersOnlyChange && (
-            <Section title={t("map.pollersOnly")}>
-              <SegmentedControl
-                ariaLabel={t("map.pollersOnly")}
-                options={[on, off]}
-                value={pollersOnly ? "on" : "off"}
-                onChange={(v) => onPollersOnlyChange(v === "on")}
-                className="w-full"
-              />
-            </Section>
-          )}
-          <Section title={t("map.clustering")}>
-            <SegmentedControl
-              ariaLabel={t("map.clustering")}
-              options={[on, off]}
-              value={clustered && !liveMap ? "on" : "off"}
-              onChange={(v) => onClusteredChange(v === "on")}
-              className="w-full"
-              disabled={liveMap}
-            />
-            {liveMap && <div className="text-[11px] text-text-muted mt-1">{t("map.clusteringLiveNote")}</div>}
-          </Section>
-          <Section title={t("map.neighborLines")}>
-            <SegmentedControl
-              ariaLabel={t("map.neighborLinesLabel")}
-              options={neighborOptions}
-              value={liveNeighborLines(neighborLines, liveMap)}
-              onChange={(v) => onNeighborLinesChange(v as NeighborLinesMode)}
-              className="w-full"
-              disabledValues={liveMap ? ["on"] : undefined}
-            />
-            {liveMap && <div className="text-[11px] text-text-muted mt-1">{t("map.neighborLinesLiveNote")}</div>}
-            {liveNeighborLines(neighborLines, liveMap) === "selected" && <NeighborLegend />}
-          </Section>
-          <Section title={t("map.areaBorders")}>
-            <SegmentedControl
-              ariaLabel={t("map.areaBordersLabel")}
-              options={[on, off]}
-              value={borders ? "on" : "off"}
-              onChange={(v) => onBordersChange(v === "on")}
-              className="w-full"
-            />
-            {borders && <BorderLegend />}
-          </Section>
-          <Section title={t("map.terrain")}>
-            <SegmentedControl
-              ariaLabel={t("map.terrainLabel")}
-              options={[on, off]}
-              value={terrain ? "on" : "off"}
-              onChange={(v) => onTerrainChange(v === "on")}
-              className="w-full"
-            />
-          </Section>
-          {onTelemetryChange && (
-            <Section title={t("map.telemetry")}>
-              <SegmentedControl
-                ariaLabel={t("map.telemetryLabel")}
-                options={[on, off]}
-                value={telemetry ? "on" : "off"}
-                onChange={(v) => onTelemetryChange(v === "on")}
-                className="w-full"
-              />
-            </Section>
-          )}
-          <div className="px-3 py-2.5 border-t border-border-subtle flex justify-end">
-            <CopyLinkButton
-              params={buildShareParams}
-              label={t("map.copyLink")}
-              ariaLabel={t("map.copyLinkLabel")}
-            />
-          </div>
+          <span>{t("map.settings")}</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden className={`shrink-0 ml-auto ${open ? "rotate-180" : ""}`}>
+            <path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        {action && <div className="flex shrink-0 border-l border-border">{action}</div>}
+      </div>
+      <div id={panelId} hidden={!open} className="min-h-0 overflow-y-auto overscroll-contain border-t border-border">
+        <SettingGroup title={t("map.tiles")}>
+          <MapStyleSwitcher styleId={styleId} onChange={onStyleChange} className="w-full" />
+        </SettingGroup>
+        <SettingGroup title={t("map.nodeType")}>
+          <select aria-label={t("map.nodeTypeLabel")} value={typeFilter} onChange={(event) => onTypeChange(event.currentTarget.value)}
+            className="w-full min-h-10 md:min-h-8 rounded-sm border border-border bg-bg-base px-2 text-sm text-text-bright">
+            {typeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </SettingGroup>
+        {onPollersOnlyChange && <SettingToggle label={t("map.pollersOnly")} checked={pollersOnly} onChange={onPollersOnlyChange} />}
+        <SettingToggle label={t("map.clustering")} checked={clustered && !liveMap} onChange={onClusteredChange}
+          disabled={liveMap} note={liveMap ? t("map.clusteringLiveNote") : undefined} />
+        <SettingGroup title={t("map.neighborLines")}>
+          <SegmentedControl ariaLabel={t("map.neighborLinesLabel")} options={neighborOptions}
+            value={liveNeighborLines(neighborLines, liveMap)} onChange={(v) => onNeighborLinesChange(v as NeighborLinesMode)}
+            className="w-full" disabledValues={liveMap ? ["on"] : undefined} />
+          {liveMap && <p className="mt-1 text-xs text-text-muted">{t("map.neighborLinesLiveNote")}</p>}
+          {liveNeighborLines(neighborLines, liveMap) === "selected" && <NeighborLegend />}
+        </SettingGroup>
+        <SettingToggle label={t("map.areaBorders")} ariaLabel={t("map.areaBordersLabel")} checked={borders} onChange={onBordersChange}>
+          {borders && <BorderLegend />}
+        </SettingToggle>
+        <SettingToggle label={t("map.terrain")} ariaLabel={t("map.terrainLabel")} checked={terrain} onChange={onTerrainChange} />
+        {onTelemetryChange && <SettingToggle label={t("map.telemetry")} ariaLabel={t("map.telemetryLabel")} checked={telemetry} onChange={onTelemetryChange} />}
+        <div className="px-3 py-2 border-t border-border-subtle flex justify-end">
+          <CopyLinkButton params={buildShareParams} label={t("map.copyLink")} ariaLabel={t("map.copyLinkLabel")} />
         </div>
-      )}
+      </div>
     </div>
   );
 }

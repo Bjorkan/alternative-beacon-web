@@ -212,7 +212,7 @@ export function useMapNodes(
     // a clustering toggle re-adds these after packet flow built its layers; keep the flow on top
     const beforeFlow = map.getLayer(PACKET_FLOW_TRAIL_LAYER_ID) ? PACKET_FLOW_TRAIL_LAYER_ID : undefined;
 
-    // Cluster as a SYMBOL layer (hexagon icon + count) — spiderfy requires a symbol layer. The icon
+    // Cluster as a SYMBOL layer (circle icon + count) — spiderfy requires a symbol layer. The icon
     // is a density level picked by point_count; the count is drawn as centered text (the icon has
     // none baked in). text-size isn't scaled by icon-size, so both are interpolated together.
     if (!map.getLayer(NODES_CLUSTER_LAYER_ID)) {
@@ -223,14 +223,14 @@ export function useMapNodes(
         filter: ["has", "point_count"],
         layout: {
           "icon-image": clusterIconImageExpression() as unknown as ExpressionSpecification,
-          "icon-size": ["interpolate", ["linear"], ["get", "point_count"], 2, 0.9, 25, 1.1, 100, 1.4],
+          "icon-size": 1,
           "icon-allow-overlap": true,
           "text-field": ["get", "point_count_abbreviated"],
           "text-font": ["Noto Sans Bold"],
-          "text-size": ["interpolate", ["linear"], ["get", "point_count"], 2, 13, 25, 16, 100, 20],
+          "text-size": ["interpolate", ["linear"], ["get", "point_count"], 2, 12, 25, 14, 100, 16],
           "text-allow-overlap": true,
         },
-        paint: { "text-color": "#FFFFFF", "text-halo-color": "rgba(0,0,0,0.55)", "text-halo-width": 1.2 },
+        paint: { "text-color": "#FFFFFF", "text-halo-color": "rgba(0,0,0,0.55)", "text-halo-width": 0.5 },
       } as SymbolLayerSpecification, beforeFlow);
     }
 
@@ -288,7 +288,7 @@ export function useMapNodes(
 
     // Ring under the selected node's icon. Only matches an unclustered point (clusters carry no id);
     // color tracks --palette-primary.
-    const primary = cssVar("--palette-primary", "#3B82F6");
+    const primary = cssVar("--palette-primary", "#4B9D73");
     if (!map.getLayer(NODES_SELECTED_LAYER_ID)) {
       map.addLayer(
         {
@@ -358,7 +358,7 @@ export function useMapNodes(
     }
     map.setPaintProperty(LIVE_DOTS_LAYER_ID, "circle-color", dotColor);
 
-    // node-label colors track the basemap dark/light flag (cluster count is white on the hexagon)
+    // node-label colors track the basemap dark/light flag (cluster count is white on the circle)
     map.setPaintProperty(NODES_POINT_LAYER_ID, "text-color", textColor);
     map.setPaintProperty(NODES_POINT_LAYER_ID, "text-halo-color", halo);
     map.setPaintProperty(NODES_TELEMETRY_LAYER_ID, "text-color", textColor);

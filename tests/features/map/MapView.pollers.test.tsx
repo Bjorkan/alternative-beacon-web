@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, within, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { WsManager } from "../../../src/api/ws-manager";
@@ -43,8 +43,8 @@ function mount(search = "") {
   );
 }
 
-const group = () => screen.getByRole("group", { name: "Pollers only" });
-const pressed = (name: "On" | "Off") => within(group()).getByRole("button", { name })?.getAttribute("aria-pressed");
+const group = () => screen.getByRole("checkbox", { name: "Pollers only" });
+const pressed = (name: "On" | "Off") => String((group() as HTMLInputElement).checked === (name === "On"));
 
 beforeEach(() => {
   localStorage.clear();
@@ -72,9 +72,9 @@ describe("MapView pollers only preference", () => {
 
   it("writes the stored value when toggled", () => {
     mount();
-    fireEvent.click(within(group()).getByRole("button", { name: "On" }));
+    fireEvent.click(group());
     expect(localStorage.getItem("beacon-map-pollers-only")).toBe("on");
-    fireEvent.click(within(group()).getByRole("button", { name: "Off" }));
+    fireEvent.click(group());
     expect(localStorage.getItem("beacon-map-pollers-only")).toBe("off");
   });
 

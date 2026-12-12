@@ -52,7 +52,7 @@ export function useMapNeighbors(
       paletteVar("--palette-danger", "#EF4444"),
       paletteVar("--palette-warn", "#EAB308"),
       paletteVar("--palette-green", "#22C55E"),
-      paletteVar("--palette-primary", "#3B82F6"),
+      paletteVar("--palette-primary", "#4B9D73"),
     );
 
     if (!map.getSource(NEIGHBORS_SOURCE_ID)) {

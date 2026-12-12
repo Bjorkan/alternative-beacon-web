@@ -27,13 +27,13 @@ export function SegmentedControl({ options, value, onChange, ariaLabel, wrap = f
 
   const buttonCls = (active: boolean) =>
     wrap
-      ? `min-h-8 px-2 py-1 text-xs border-b-2 transition-colors cursor-pointer ${
+      ? `min-h-10 md:min-h-8 px-2 py-1 text-sm border-b-2 transition-colors cursor-pointer ${
           active
-            ? "border-primary text-text-bright"
+            ? "border-primary text-text-bright font-medium"
             : "border-transparent text-text-muted hover:text-text-normal hover:bg-bg-surface"
         }`
-      : `flex-1 min-h-8 px-2 py-1 text-xs border-b-2 transition-colors cursor-pointer ${
-          active ? "border-primary text-text-bright" : "border-transparent text-text-muted hover:text-text-normal hover:bg-text-normal/3"
+      : `flex-1 min-h-10 md:min-h-8 px-2 py-1 text-sm border-b-2 transition-colors cursor-pointer ${
+          active ? "border-primary text-text-bright font-medium" : "border-transparent text-text-muted hover:text-text-normal hover:bg-text-normal/3"
         }`;
 
   return (

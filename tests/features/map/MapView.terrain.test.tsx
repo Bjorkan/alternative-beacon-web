@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, within, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { WsManager } from "../../../src/api/ws-manager";
@@ -44,7 +44,7 @@ function mount() {
   );
 }
 
-const terrainGroup = () => screen.getByRole("group", { name: "3D terrain and hillshade" });
+const terrainGroup = () => screen.getByRole("checkbox", { name: "3D terrain and hillshade" });
 
 beforeEach(() => {
   terrainArgs.length = 0;
@@ -55,12 +55,12 @@ describe("MapView terrain preference", () => {
   it("starts with terrain off", () => {
     mount();
     expect(terrainArgs.at(-1)).toBe(false);
-    expect(within(terrainGroup()).getByRole("button", { name: "Off" })).toHaveAttribute("aria-pressed", "true");
+    expect(terrainGroup()).not.toBeChecked();
   });
 
   it("turns terrain on and remembers it on the next visit", () => {
     const view = mount();
-    fireEvent.click(within(terrainGroup()).getByRole("button", { name: "On" }));
+    fireEvent.click(terrainGroup());
     expect(terrainArgs.at(-1)).toBe(true);
     expect(localStorage.getItem("beacon-map-terrain")).toBe("on");
     view.unmount();
@@ -68,14 +68,14 @@ describe("MapView terrain preference", () => {
     terrainArgs.length = 0;
     mount();
     expect(terrainArgs[0]).toBe(true);
-    expect(within(terrainGroup()).getByRole("button", { name: "On" })).toHaveAttribute("aria-pressed", "true");
+    expect(terrainGroup()).toBeChecked();
   });
 
   it("remembers switching it back off", () => {
     localStorage.setItem("beacon-map-terrain", "on");
     mount();
     expect(terrainArgs[0]).toBe(true);
-    fireEvent.click(within(terrainGroup()).getByRole("button", { name: "Off" }));
+    fireEvent.click(terrainGroup());
     expect(terrainArgs.at(-1)).toBe(false);
     expect(localStorage.getItem("beacon-map-terrain")).toBe("off");
   });

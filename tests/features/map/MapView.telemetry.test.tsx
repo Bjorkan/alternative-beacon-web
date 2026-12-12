@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, within, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { WsManager } from "../../../src/api/ws-manager";
@@ -61,7 +61,7 @@ function mount(search = "/?tab=Map") {
   );
 }
 
-const group = () => screen.getByRole("group", { name: "Show battery and temperature on the map" });
+const group = () => screen.getByRole("checkbox", { name: "Show battery and temperature on the map" });
 const lastLabel = () => h.geojson.at(-1)!.features[0]!.properties.telemetry;
 
 beforeEach(() => {
@@ -81,7 +81,7 @@ describe("MapView telemetry labels", () => {
     h.sampledAt = Date.now() - 10 * 60_000;
     mount();
     act(() => void vi.advanceTimersByTime(2 * 3_600_000));
-    fireEvent.click(within(group()).getByRole("button", { name: "On" }));
+    fireEvent.click(group());
     expect(lastLabel()).toBe("4.00V  2h");
   });
 

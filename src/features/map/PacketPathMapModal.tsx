@@ -21,13 +21,14 @@ function Row({ active, color, label, meta, onClick }: {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] font-mono border-l-2 transition-colors ${
-        active ? "border-l-secondary bg-secondary/5 text-text-bright" : "border-l-transparent text-text-normal hover:bg-text-normal/3"
+      aria-pressed={active}
+      className={`w-full flex items-center gap-2 px-3 py-2 text-left text-sm min-h-10 border-b border-border-subtle ${
+        active ? "bg-primary/10 text-text-bright font-medium" : "text-text-normal hover:bg-bg-raised"
       }`}
     >
-      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={color ? { backgroundColor: color } : undefined} />
+      <span className="w-3 h-0.5 shrink-0" style={color ? { backgroundColor: color } : undefined} />
       <span className="truncate">{label}</span>
-      {meta != null && <span className="ml-auto text-text-dim">{meta}</span>}
+      {meta != null && <span className="ml-auto text-text-dim font-mono tabular-nums text-xs">{meta}</span>}
     </button>
   );
 }
@@ -50,7 +51,7 @@ export function PacketPathMapModal({ detail, onClose, initialSelectedKey, inacti
     <ModalOverlay label={t("investigation.mapDialog")} onClose={onClose} inactive={inactive}>
       <div className="h-full w-full md:w-[860px] md:max-w-[92vw] bg-bg-surface flex flex-col">
         <div className="flex items-center justify-between px-3 py-2 border-b border-border-subtle shrink-0">
-          <span className="flex items-center gap-2 text-[13px] font-mono font-medium text-text-dim uppercase tracking-wider">{t("investigation.mapTitle")}<InfoTip text={t("investigation.mapNote")} /></span>
+          <span className="flex items-center gap-2 text-sm font-semibold text-text-bright">{t("investigation.mapTitle")}<InfoTip text={t("investigation.mapNote")} /></span>
           <div className="flex items-center gap-1.5">
             <CopyLinkButton
               preserveParams={["regions", "iata", "region"]}
@@ -64,7 +65,7 @@ export function PacketPathMapModal({ detail, onClose, initialSelectedKey, inacti
         {unavailable && <p role="status" className="px-3 py-2 text-sm text-warn">{t("investigation.unavailableMap")}</p>}
         {paths.length === 0 && !unavailable && <p role="status" className="px-3 py-2 text-sm text-text-muted">{t("investigation.unmappable")}</p>}
         <div className="flex-1 min-h-0 flex flex-col md:flex-row">
-          <div className="h-[55vh] max-md:shrink-0 md:h-auto md:flex-1 min-h-0 bg-bg-base">
+          <div className="h-[50dvh] max-md:shrink-0 md:h-auto md:flex-1 min-h-0 bg-bg-base">
             <Suspense fallback={<p role="status" className="p-4 text-sm text-text-muted">{t("common.loading")}</p>}>
               <PacketPathMap paths={paths} selectedKey={selectedKey} styleId={styleId} />
             </Suspense>

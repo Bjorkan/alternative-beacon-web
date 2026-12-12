@@ -113,51 +113,58 @@
   .animate-spin { animation: none; }
 }
 
-/* MapLibre controls ship light chrome; re-skin to the app's dark tokens when the active basemap
-   is dark (data-dark set on each map container — MapView and the packet-path mini-map). Glyphs are baked-in dark SVGs, so they
-   are inverted rather than recolored. Light basemaps (Liberty/Light) keep the default chrome. */
-[data-dark="true"] .maplibregl-ctrl-group {
-  background: var(--color-bg-raised);
-  border: 1px solid var(--color-border);
+/* Map chrome follows the basemap, independently of the application palette. */
+[data-dark] {
+  --map-control-bg: #FFFFFF;
+  --map-control-border: #D7DCE3;
+  --map-control-text: #18181B;
+  --map-control-muted: #575D67;
+}
+[data-dark="true"] {
+  --map-control-bg: #17191C;
+  --map-control-border: #34383D;
+  --map-control-text: #FAFAFA;
+  --map-control-muted: #B5B8BE;
+}
+[data-dark] .maplibregl-ctrl-group,
+[data-dark] .maplibregl-popup-content {
+  background: var(--map-control-bg);
+  color: var(--map-control-text);
+  border: 1px solid var(--map-control-border);
+  border-radius: 4px;
   box-shadow: none;
 }
-[data-dark="true"] .maplibregl-ctrl-group button + button {
-  border-top-color: var(--color-border);
+[data-dark] .maplibregl-ctrl-group button {
+  width: 36px;
+  height: 36px;
 }
-[data-dark="true"] .maplibregl-ctrl-group button:hover {
-  background: color-mix(in srgb, var(--color-text-normal) 10%, transparent);
+@media (max-width: 767px) {
+  [data-dark] .maplibregl-ctrl-group button { width: 44px; height: 44px; }
 }
-[data-dark="true"] .maplibregl-ctrl-icon {
-  filter: invert(1) brightness(1.6);
+[data-dark] .maplibregl-ctrl-group button + button {
+  border-top-color: var(--map-control-border);
 }
-[data-dark="true"] .maplibregl-ctrl-scale {
-  background: color-mix(in srgb, var(--color-bg-raised) 78%, transparent);
-  border-color: var(--color-border);
-  color: var(--color-text-normal);
+[data-dark] .maplibregl-ctrl-group button:hover {
+  background: color-mix(in srgb, var(--map-control-text) 8%, transparent);
 }
-[data-dark="true"] .maplibregl-ctrl-attrib {
-  background: color-mix(in srgb, var(--color-bg-raised) 78%, transparent);
+[data-dark="true"] .maplibregl-ctrl-icon { filter: invert(1); }
+[data-dark] .maplibregl-ctrl-scale,
+[data-dark] .maplibregl-ctrl-attrib {
+  background: var(--map-control-bg);
+  border-color: var(--map-control-border);
+  color: var(--map-control-text);
 }
-[data-dark="true"] .maplibregl-ctrl-attrib a {
-  color: var(--color-text-muted);
-}
-/* Path-node popup: dark chrome to match the controls, plus name/coords typography. */
-[data-dark="true"] .maplibregl-popup-content {
-  background: var(--color-bg-raised);
-  color: var(--color-text-normal);
-  border: 1px solid var(--color-border);
-  box-shadow: none;
-}
-[data-dark="true"] .maplibregl-popup-anchor-top .maplibregl-popup-tip,
-[data-dark="true"] .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
-[data-dark="true"] .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--color-bg-raised); }
-[data-dark="true"] .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
-[data-dark="true"] .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
-[data-dark="true"] .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--color-bg-raised); }
-[data-dark="true"] .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--color-bg-raised); }
-[data-dark="true"] .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--color-bg-raised); }
+[data-dark] .maplibregl-ctrl-attrib a { color: var(--map-control-muted); }
+[data-dark] .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+[data-dark] .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+[data-dark] .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--map-control-bg); }
+[data-dark] .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+[data-dark] .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+[data-dark] .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--map-control-bg); }
+[data-dark] .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--map-control-bg); }
+[data-dark] .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--map-control-bg); }
 .pp-popup-name { font-weight: 600; }
-.pp-popup-coords { font-family: ui-monospace, monospace; font-size: 11px; color: var(--color-text-muted); margin-top: 2px; }
+.pp-popup-coords { font-family: ui-monospace, monospace; font-size: 11px; color: var(--map-control-muted); margin-top: 2px; }
 
 /* Chrome on macOS lays emoji out 1em wide but paints Apple's ~1.3em at small sizes on 1x screens */
 @media (max-resolution: 1.5dppx) {

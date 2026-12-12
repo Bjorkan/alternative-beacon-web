@@ -45,6 +45,8 @@ describe("PacketPathMapModal", () => {
   it("isolates a path when its row is clicked", async () => {
     render(<PacketPathMapModal detail={detail} onClose={() => {}} />);
     fireEvent.click(screen.getByText("Bravo"));
+    expect(screen.getByRole("button", { name: /Bravo/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "All paths" })).toHaveAttribute("aria-pressed", "false");
     expect(await screen.findByTestId("mini-map")).toHaveTextContent("obs-bravo");
   });
 

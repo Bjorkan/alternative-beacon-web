@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MAP_ICON_IDS, nodeIconSvg, nodeObserverIconId, nodePollerIconId } from "../../../src/features/map/node-icons";
+import { MAP_ICON_IDS, clusterSvg, readableMarkerColor, nodeIconSvg, nodeObserverIconId, nodePollerIconId } from "../../../src/features/map/node-icons";
 import { nodeIconId, NODE_TYPE_NAMES } from "../../../src/features/map/types";
 
 describe("poller marker icons", () => {
@@ -22,4 +22,14 @@ describe("poller marker icons", () => {
       expect(nodePollerIconId(t)).toBe(`${nodeIconId(t)}-poller`);
     }
   });
+});
+
+it("uses flat, legible markers and count circles without glow", () => {
+  for (const type of NODE_TYPE_NAMES) {
+    for (const dark of [true, false]) expect(nodeIconSvg(nodeIconId(type), dark)).not.toContain("drop-shadow");
+  }
+  expect(clusterSvg(25)).toContain('<circle cx="36" cy="36" r="25"');
+  expect(clusterSvg(25)).not.toMatch(/gradient|filter|polygon/);
+  expect(readableMarkerColor("#14532D", true)).not.toBe("#14532d");
+  expect(readableMarkerColor("#14532D", false)).toBe("#14532d");
 });

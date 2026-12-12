@@ -15,12 +15,12 @@ describe("CLUSTER_BUCKETS", () => {
     }
   });
 
-  it("lights an ascending 1..12 number of gauge segments", () => {
+  it("uses ascending circle radii", () => {
     for (let i = 0; i < CLUSTER_BUCKETS.length; i++) {
-      const { lit } = CLUSTER_BUCKETS[i]!;
-      expect(lit).toBeGreaterThanOrEqual(1);
-      expect(lit).toBeLessThanOrEqual(12);
-      if (i > 0) expect(lit).toBeGreaterThan(CLUSTER_BUCKETS[i - 1]!.lit);
+      const { radius } = CLUSTER_BUCKETS[i]!;
+      expect(radius).toBeGreaterThanOrEqual(20);
+      expect(radius).toBeLessThanOrEqual(35);
+      if (i > 0) expect(radius).toBeGreaterThan(CLUSTER_BUCKETS[i - 1]!.radius);
     }
   });
 

@@ -5,9 +5,7 @@ interface PacketFlowButtonProps {
   onToggle: () => void;
 }
 
-// Floating play/stop control for the live packet-flow animation. Off by default; keeps an accent
-// border either way so it reads as a control, not decoration. Bottom-center, clear of the corner
-// map controls. Labelled "Live Map" to distinguish it from the header's LIVE websocket badge.
+// Compact play/stop action in the map toolbar. Accent only while active.
 export function PacketFlowButton({ active, onToggle }: PacketFlowButtonProps) {
   const { t } = useTranslation();
   const label = active ? t("map.stopFlow") : t("map.playFlow");
@@ -18,10 +16,10 @@ export function PacketFlowButton({ active, onToggle }: PacketFlowButtonProps) {
       aria-pressed={active}
       aria-label={label}
       title={label}
-      className={`absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 min-h-11 md:min-h-9 px-3 py-1.5 rounded-sm border shadow-sm text-xs font-medium transition-colors cursor-pointer ${
+      className={`flex items-center gap-1.5 min-h-11 md:min-h-9 px-2.5 text-xs font-medium cursor-pointer ${
         active
-          ? "bg-primary/15 border-primary text-text-bright"
-          : "bg-bg-raised border-primary-dim text-text-normal hover:text-text-bright hover:border-primary"
+          ? "bg-primary/10 text-primary"
+          : "text-text-normal hover:bg-bg-raised hover:text-text-bright"
       }`}
     >
       {active ? (

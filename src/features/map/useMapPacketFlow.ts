@@ -238,7 +238,7 @@ export function useMapPacketFlow(
         id: PACKET_FLOW_DOT_HALO_LAYER_ID,
         type: "circle",
         source: PACKET_FLOW_DOT_SOURCE_ID,
-        paint: { "circle-radius": ["+", ["get", "r"], 2.4], "circle-color": "rgba(0,0,0,0.5)", "circle-opacity": ["*", ["get", "a"], 0.5], "circle-blur": 0.5 },
+        paint: { "circle-radius": ["+", ["get", "r"], 2.4], "circle-color": "rgba(0,0,0,0.5)", "circle-opacity": ["*", ["get", "a"], 0.5], "circle-blur": 0 },
       } as CircleLayerSpecification);
     }
     if (!map.getLayer(PACKET_FLOW_DOT_LAYER_ID)) {

@@ -144,10 +144,9 @@ export function MapView({ wsManager, selectedNodeId, onSelectNode }: MapViewProp
   const regionPending = isResolved === false;
   const queryClient = useQueryClient();
   // marker/cluster icons are canvas-drawn from the active --palette-* vars, so useMapNodes has to
-  // re-register them whenever the palette changes: on a theme switch, and once on load when the async
-  // themes populate (from [] -> filled).
-  const { themeId, themes } = useTheme();
-  const themeKey = themes.length ? themeId : "";
+  // re-register them whenever the applied palette changes, including the initial async load.
+  const { themeId, paletteRev } = useTheme();
+  const themeKey = `${themeId}:${paletteRev ?? 0}`;
   const { data: iatas } = useQuery({ queryKey: ["iatas"], queryFn: getIatas, staleTime: 60_000 });
 
   // nodes for the selected region (its own key, independent of the Nodes-table filters/page cap).
@@ -304,10 +303,10 @@ export function MapView({ wsManager, selectedNodeId, onSelectNode }: MapViewProp
         onTelemetryChange={telemetryOffered ? handleTelemetryChange : undefined}
         buildShareParams={buildShareParams}
         liveMap={packetFlow}
+        action={<PacketFlowButton active={packetFlow} onToggle={() => setPacketFlow((v) => !v)} />}
       />
-      <PacketFlowButton active={packetFlow} onToggle={() => setPacketFlow((v) => !v)} />
       {/* streams in 50 at a time; the count climbs as pages land, then the pill disappears */}
-      <LoadingPill loading={isPaging || regionPending} error={nodesError} count={loadedCount} noun="nodes" />
+      <LoadingPill loading={isPaging || regionPending} error={nodesError} count={loadedCount} noun="nodes" position="bottom-10 left-3" />
       {error && (
         // z-20 so the failure overlay covers the settings card (z-10) instead of it floating on top
         <div className="absolute inset-0 z-20 bg-bg-base">

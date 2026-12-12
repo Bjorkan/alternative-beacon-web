@@ -23,10 +23,6 @@ const NODE_SOURCE = "pp-nodes";
 const NODE_LAYER = "pp-nodes";
 const NODE_LABEL_LAYER = "pp-node-labels";
 
-function paletteVar(name: string, fallback: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-}
-
 // A self-contained MapLibre map that draws a packet's resolved path(s). Owns its own instance so it
 // never touches the Map tab's map; the pure builders shape the data, this wires it to GL.
 export function PacketPathMap({ paths, selectedKey, styleId }: {
@@ -37,6 +33,7 @@ export function PacketPathMap({ paths, selectedKey, styleId }: {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false);
+  const isDark = resolveMapStyle(styleId).dark;
 
   // build the map once (styleId is read at creation; the popup doesn't hot-swap basemaps)
   useEffect(() => {
@@ -125,8 +122,8 @@ export function PacketPathMap({ paths, selectedKey, styleId }: {
         id: NODE_LABEL_LAYER, type: "symbol", source: NODE_SOURCE,
         layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
         paint: {
-          "text-color": paletteVar("--palette-text-bright", "#e5e7eb"),
-          "text-halo-color": paletteVar("--palette-bg-base", "#0a0a0a"),
+          "text-color": isDark ? "#FAFAFA" : "#18181B",
+          "text-halo-color": isDark ? "#09090B" : "#FFFFFF",
           "text-halo-width": 1.4,
         },
       } as SymbolLayerSpecification);
@@ -139,7 +136,7 @@ export function PacketPathMap({ paths, selectedKey, styleId }: {
       const b = bounds.reduce((acc, p) => acc.extend(p), new LngLatBounds(bounds[0], bounds[0]));
       map.fitBounds(b, { padding: 60, maxZoom: IATA_ZOOM });
     }
-  }, [ready, paths, selectedKey]);
+  }, [ready, paths, selectedKey, isDark]);
 
-  return <div ref={containerRef} data-dark={resolveMapStyle(styleId).dark} className="w-full h-full" />;
+  return <div ref={containerRef} data-dark={isDark} className="w-full h-full" />;
 }
