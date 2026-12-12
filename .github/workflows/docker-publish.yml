@@ -1,56 +1,78 @@
-name: Build and Publish Docker Image
+name: Edge
 
 on:
   push:
     branches: [dev]
-    tags: ["v*"]
+  pull_request:
+    branches: [dev]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: docker-publish-${{ github.ref }}
+  group: edge-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
-
 jobs:
-  build-and-push:
+  checks:
+    name: Build, lint and test
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
 
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+  publish:
+    name: Publish edge to GHCR
+    needs: checks
+    if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
-          registry: ${{ env.REGISTRY }}
+          registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract metadata (tags, labels)
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract image metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          labels: |
-            org.opencontainers.image.title=beacon-web
-            org.opencontainers.image.description=Beacon Web: real-time LoRa mesh packet analyzer
-            org.opencontainers.image.licenses=AGPL-3.0-or-later
+          images: ghcr.io/${{ github.repository }}
           flavor: |
             latest=false
           tags: |
-            type=raw,value=edge,enable=${{ github.ref == 'refs/heads/dev' }}
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=sha
+            type=raw,value=edge
+          labels: |
+            org.opencontainers.image.title=alternative-beacon-web
+            org.opencontainers.image.description=Beacon Web: real-time LoRa mesh packet analyzer
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
 
-      - name: Build and push
+      - name: Build and publish edge
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -58,3 +80,5 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=edge
+          cache-to: type=gha,scope=edge,mode=max
