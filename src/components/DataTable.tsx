@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createIncrementalSort } from "../lib/incremental-sort";
+import { useReactTable, getCoreRowModel, getSortedRowModel, functionalUpdate, type ColumnDef, type SortingState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { EmptyState } from "./EmptyState";
 import { SkeletonRows } from "./SkeletonRows";
@@ -48,6 +48,7 @@ const END_REACHED_THRESHOLD_PX = 200;
 const textCollator = new Intl.Collator(undefined, { numeric: true });
 
 // first-guess heights for the virtualizer; rows are measured once mounted
+const EMPTY_ROWS: never[] = [];
 const ROW_ESTIMATE_PX = 38;
 const CARD_ESTIMATE_PX = 100;
 
@@ -61,44 +62,58 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
   }));
   const sort = controlledSort ?? ownSort;
 
-  function toggleSort(id: string, firstDirection: SortDirection = "asc") {
-    const next: TableSort = sort.id === id
-      ? { id, direction: sort.direction === "asc" ? "desc" : "asc" }
-      : { id, direction: firstDirection };
-    if (onSortChange) onSortChange(next);
-    else setOwnSort(next);
-  }
-
-  const compareRows = useMemo(() => {
-    if (presorted) return undefined;
-    const col = columns.find((c) => (c.id ?? c.header) === sort.id && c.sortValue);
-    if (!col?.sortValue) return undefined;
-    const getValue = col.sortValue;
-    const dir = sort.direction === "asc" ? 1 : -1;
-    return (a: T, b: T) => {
-      const av = getValue(a);
-      const bv = getValue(b);
-      const aEmpty = av == null || av === "";
-      const bEmpty = bv == null || bv === "";
-      if (aEmpty || bEmpty) return aEmpty === bEmpty ? 0 : aEmpty ? 1 : -1; // empties sink to the bottom
-      if (typeof av === "number" && typeof bv === "number") return (av - bv) * dir;
-      return textCollator.compare(String(av), String(bv)) * dir;
-    };
-  }, [columns, sort, presorted]);
-
-  // paging and live patches only append or swap rows, so the last sort is reused rather than redone
-  const [sortRows] = useState(() => createIncrementalSort<T>());
-  const sortedRows = useMemo(
-    () => (rows && compareRows ? sortRows(rows, compareRows) : rows),
-    [rows, compareRows, sortRows],
-  );
+  const definitions = useMemo<ColumnDef<T>[]>(() => columns.map((col) => ({
+    id: col.id ?? col.header,
+    header: col.header,
+    accessorFn: col.sortValue ? (row) => {
+      const value = col.sortValue!(row);
+      return value == null || value === "" ? undefined : value;
+    } : undefined,
+    cell: ({ row }) => col.cell(row.original),
+    enableSorting: !!col.sortValue,
+    sortDescFirst: col.firstSortDirection === "desc",
+    sortUndefined: "last",
+    sortingFn: (a, b, id) => {
+      const av = a.getValue<string | number>(id);
+      const bv = b.getValue<string | number>(id);
+      return typeof av === "number" && typeof bv === "number" ? av - bv : textCollator.compare(String(av), String(bv));
+    },
+  })), [columns]);
+  const sorting = useMemo<SortingState>(() => sort.id ? [{ id: sort.id, desc: sort.direction === "desc" }] : [], [sort.id, sort.direction]);
+  const rowSelection = useMemo(() => selectedKey === null ? {} : { [selectedKey]: true }, [selectedKey]);
+  const table = useReactTable({
+    data: rows ?? EMPTY_ROWS,
+    columns: definitions,
+    getRowId: rowKey,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    manualSorting: presorted,
+    enableSortingRemoval: false,
+    enableMultiSort: false,
+    enableMultiRowSelection: false,
+    enableRowSelection: !!onSelect,
+    state: { sorting, rowSelection },
+    onSortingChange: (updater) => {
+      const next = functionalUpdate(updater, sorting)[0];
+      if (!next) return;
+      const value: TableSort = { id: next.id, direction: next.desc ? "desc" : "asc" };
+      if (onSortChange) onSortChange(value);
+      else setOwnSort(value);
+    },
+    onRowSelectionChange: (updater) => {
+      const next = functionalUpdate(updater, rowSelection);
+      onSelect?.(Object.keys(next).find((key) => next[key]) ?? null);
+    },
+  });
+  const tableRows = table.getRowModel().rows;
+  const sortedRows = tableRows;
 
   // kept stable, since a new one re-places every row; cards and rows differ in height, so they cache apart
   const getItemKey = useCallback((index: number) => {
     const row = sortedRows?.[index];
     if (!row) return index;
-    return asCards ? `card:${rowKey(row)}` : rowKey(row);
-  }, [sortedRows, rowKey, asCards]);
+    return asCards ? `card:${row.id}` : row.id;
+  }, [sortedRows, asCards]);
 
   // when virtualized, spacers stand in for the rows that aren't mounted
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -144,13 +159,13 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
             {mounted.map((index) => {
               const row = sortedRows[index];
               if (!row) return null;
-              const key = rowKey(row);
-              const isSelected = key === selectedKey;
+              const key = row.id;
+              const isSelected = row.getIsSelected();
               // divider by list position, not mounted position, so a card's height doesn't change as others mount
               const divider = index < sortedRows.length - 1 ? "border-b border-border/40" : "";
               if (!onSelect) return (
                 <div key={key} data-index={index} ref={measureRow} className={`w-full px-3 py-2.5 ${divider}`}>
-                  {renderCard!(row)}
+                  {renderCard!(row.original)}
                 </div>
               );
               return (
@@ -165,9 +180,9 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
                       ? "bg-primary/10 border-l-primary"
                       : "border-l-transparent hover:bg-primary/5 hover:border-l-primary/50"
                   }`}
-                  onClick={() => onSelect(isSelected ? null : key)}
+                  onClick={() => row.toggleSelected()}
                 >
-                  {renderCard!(row)}
+                  {renderCard!(row.original)}
                 </button>
               );
             })}
@@ -200,12 +215,13 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
                 if (!col.sortValue) {
                   return <th key={id} scope="col" className="text-left px-4 py-2 font-medium">{col.header}</th>;
                 }
-                const active = sort.id === id;
+                const tableColumn = table.getColumn(id)!;
+                const active = tableColumn.getIsSorted();
                 return (
                   <th key={id} scope="col" aria-sort={active ? sort.direction === "asc" ? "ascending" : "descending" : undefined} className="text-left px-4 py-2 font-medium">
                     <button
                       type="button"
-                      onClick={() => toggleSort(id, col.firstSortDirection)}
+                      onClick={tableColumn.getToggleSortingHandler()}
                       className="flex items-center gap-1 cursor-pointer hover:text-text-normal transition-colors"
                     >
                       {col.header}
@@ -223,8 +239,8 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
             {mounted.map((index) => {
               const row = sortedRows[index];
               if (!row) return null;
-              const key = rowKey(row);
-              const isSelected = key === selectedKey;
+              const key = row.id;
+              const isSelected = row.getIsSelected();
               return (
                 <tr
                   key={key}
@@ -236,7 +252,7 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
                   onKeyDown={onSelect ? (e) => {
                     if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                       e.preventDefault();
-                      if (!e.repeat) onSelect(isSelected ? null : key);
+                      if (!e.repeat) row.toggleSelected();
                     }
                   } : undefined}
                   className={`border-b border-border/40 ${onSelect ? "border-l-2 cursor-pointer transition-colors" : ""} ${
@@ -244,10 +260,10 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
                       ? "bg-primary/10 border-l-primary"
                       : "border-l-transparent hover:bg-primary/5 hover:border-l-primary/50"
                   }`}
-                  onClick={onSelect ? () => onSelect(isSelected ? null : key) : undefined}
+                  onClick={onSelect ? () => row.toggleSelected() : undefined}
                 >
-                  {columns.map((col) => (
-                    <td key={col.id ?? col.header} className={`px-4 py-2 ${col.className ?? ""}`}>{col.cell(row)}</td>
+                  {row.getVisibleCells().map((cell) => (
+                    <td key={cell.id} className={`px-4 py-2 ${columns.find((col) => (col.id ?? col.header) === cell.column.id)?.className ?? ""}`}>{columns.find((col) => (col.id ?? col.header) === cell.column.id)?.cell(row.original)}</td>
                   ))}
                 </tr>
               );

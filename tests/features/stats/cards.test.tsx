@@ -19,27 +19,27 @@ it("keeps a compact tile's value small and its chart at the foot so stretched ti
   expect(tile).not.toHaveClass("rounded-lg");
   expect(screen.getByText("-77.2 dBm")).toHaveClass("text-xl");
   expect(screen.getByText("-77.2 dBm")).not.toHaveClass("sm:text-2xl");
-  expect(container.querySelector("svg")!.parentElement).toHaveClass("mt-auto");
+  expect(container.querySelector("[data-sparkline]")!.parentElement).toHaveClass("mt-auto");
 });
 
 it("marks the peak hour on a sparkline when asked", () => {
   const { container } = render(<StatCard label="Busiest" value="9" accent="red" spark={[1, 9, null, 4]} markPeak />);
-  const dot = container.querySelector("[data-peak]")!;
-  expect(dot.getAttribute("x1")).toBe("40");
+  const dot = container.querySelector('circle[data-ts-key^="spark-peak:"]')!;
+  expect(dot.getAttribute("cx")).toBe("40");
 });
 
 it("draws a presence strip with one bar per run of reporting hours", () => {
   const { container } = render(<StatCard label="Active hours" value="3/5" accent="red" presence={[true, true, false, true, false]} />);
-  const bars = [...container.querySelectorAll("rect")];
+  const bars = [...container.querySelectorAll('g[data-ts-key="presence"] rect')];
   expect(bars.map((b) => [b.getAttribute("x"), b.getAttribute("width")])).toEqual([["0", "48"], ["72", "24"]]);
 });
 
 
 it("draws isolated samples and dashed gap connectors without filling missing readings", () => {
   const { container } = render(<StatCard label="History" value="0" accent="red" spark={[0, null, 2]} interpolateGaps />);
-  expect(container.querySelectorAll("[data-sample]")).toHaveLength(2);
-  expect(container.querySelectorAll("[data-gap]")).toHaveLength(1);
-  expect(container.querySelector("[data-gap]")).toHaveAttribute("stroke-dasharray", "3 3");
+  expect(container.querySelectorAll('circle[data-ts-key^="spark-samples:"]')).toHaveLength(2);
+  expect(container.querySelectorAll('polyline[data-ts-key^="spark-gaps:"]')).toHaveLength(1);
+  expect(container.querySelector('polyline[data-ts-key^="spark-gaps:"]')).toHaveAttribute("stroke-dasharray", "3 3");
 });
 
 it("makes a sparkline with data a named button, and nothing else", () => {

@@ -753,8 +753,8 @@ describe("AtlasCard", () => {
     it("draws two readings as dots, not a line", async () => {
       const { container } = mount({ view: "telemetry" });
       await screen.findByText("4.23V");
-      expect(container.querySelectorAll("polyline")).toHaveLength(0);
-      expect(container.querySelectorAll("line[data-sample]").length).toBeGreaterThanOrEqual(8);
+      expect(container.querySelectorAll('polyline[data-ts-key^="spark-lines:"]')).toHaveLength(0);
+      expect(container.querySelectorAll('circle[data-ts-key^="spark-samples:"]').length).toBeGreaterThanOrEqual(8);
     });
 
     it("draws many readings as a line", async () => {
@@ -862,9 +862,9 @@ describe("AtlasCard", () => {
       vi.mocked(api.getNodeTelemetry).mockResolvedValue({ ...week, points: [reading(1, { batteryMv: 4100 })] } as never);
       const { container } = mount({ view: "telemetry" });
       await screen.findByText("4.10V");
-      const dot = container.querySelector("line[data-sample]")!;
-      expect(dot.getAttribute("y1")).toBe("10");
-      expect(dot.getAttribute("x1")).toBe("60");
+      const dot = container.querySelector('circle[data-ts-key^="spark-samples:"]')!;
+      expect(dot.getAttribute("cy")).toBe("10");
+      expect(dot.getAttribute("cx")).toBe("60");
     });
 
     it("says when it was polled, with a lit dot, and who polls it on the right", async () => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -26,8 +26,6 @@ export function AlertRow({ target, kind, rule, goneQuietOn }: { target: AlertTar
   const queryClient = useQueryClient();
   const ended = useSessionEnded();
   const { temperature: tempUnit } = useDisplayUnits();
-  const [inputs, setInputs] = useState<Inputs>(() => inputsFor(kind, rule, tempUnit));
-  const [local, setLocal] = useState<string | null>(null);
 
   const save = useSessionMutation({
     mutationFn: (body: { threshold: number | null; thresholdHigh: number | null; enabled: boolean }) =>
@@ -48,40 +46,44 @@ export function AlertRow({ target, kind, rule, goneQuietOn }: { target: AlertTar
     return parseTemperature(next.a, next.b, tempUnit, { a: keepA ? rule?.threshold ?? undefined : undefined, b: keepB ? rule?.thresholdHigh ?? undefined : undefined });
   };
 
-  // Validates the inputs and sends them; an invalid value shows an error and sends nothing.
-  const send = (next: Inputs, enabled: boolean) => {
-    const parsed = resolve(next);
-    if (!parsed.ok) {
-      setLocal(parsed.error);
-      return;
-    }
-    setLocal(null);
-    save.mutate({ threshold: parsed.threshold, thresholdHigh: parsed.thresholdHigh, enabled });
+  // Form owns the draft and validation, including auto-saving on blur.
+  const form = useForm({
+    defaultValues: { ...inputsFor(kind, rule, tempUnit), enabled: rule?.enabled ?? false },
+    validators: { onSubmit: ({ value }) => {
+      const parsed = resolve(value);
+      return parsed.ok ? undefined : parsed.error;
+    } },
+    onSubmit: ({ value }) => {
+      const parsed = resolve(value);
+      if (parsed.ok) save.mutate({ threshold: parsed.threshold, thresholdHigh: parsed.thresholdHigh, enabled: value.enabled });
+    },
+  });
+  const inputs = useStore(form.store, (state) => state.values);
+  const local = useStore(form.store, (state) => state.errorMap.onSubmit);
+  const clearError = () => form.setErrorMap({ onSubmit: undefined });
+  const send = (enabled: boolean) => {
+    form.setFieldValue("enabled", enabled);
+    void form.handleSubmit();
   };
 
   const toggle = () => {
     if (checked) {
-      setLocal(null);
+      clearError();
       save.mutate({ threshold: rule?.threshold ?? null, thresholdHigh: rule?.thresholdHigh ?? null, enabled: false });
-    } else {
-      send(inputs, true);
-    }
+    } else send(true);
   };
 
   const change = (key: keyof Inputs, value: string, now: boolean) => {
-    const next = { ...inputs, [key]: value };
-    setInputs(next);
-    setLocal(null);
-    if (now && rule?.enabled) send(next, true);
+    form.setFieldValue(key, value);
+    clearError();
+    if (now && rule?.enabled) send(true);
   };
 
-  // Typed inputs save when focus leaves, and only if the value moved.
   const blur = () => {
     if (!rule?.enabled) return;
     const parsed = resolve(inputs);
-    if (!parsed.ok) return setLocal(parsed.error);
-    if (parsed.threshold === rule.threshold && parsed.thresholdHigh === rule.thresholdHigh) return;
-    send(inputs, true);
+    if (parsed.ok && parsed.threshold === rule.threshold && parsed.thresholdHigh === rule.thresholdHigh) return;
+    send(true);
   };
 
   const label = (key: string) => t(`account.alerts.fields.${key}`, { unit: tempSymbol(tempUnit) });

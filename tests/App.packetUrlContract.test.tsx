@@ -1,3 +1,4 @@
+import { readBeaconParams } from "../src/lib/beacon-location";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, within, waitFor } from "@testing-library/react";
 import { App } from "../src/App";
@@ -149,12 +150,12 @@ describe("Packets deep links", () => {
     expect(within(section).getByText("No path entries").closest("details")).toHaveAttribute("open");
     fireEvent.click(within(section).getByRole("button", { name: "Inspect observer" }));
     expect(await screen.findByRole("heading", { name: "Observer dashboard" })).toBeInTheDocument();
-    expect(new URLSearchParams(window.location.search).get("observation")).toBe("1");
+    expect(readBeaconParams(window.location).get("observation")).toBe("1");
     expect(screen.getByTestId("packet-analyzer-drawer")).toBeInTheDocument();
     act(() => window.history.back());
-    await waitFor(() => expect(new URLSearchParams(window.location.search).get("tab")).toBe("Packets"));
+    await waitFor(() => expect(readBeaconParams(window.location).get("tab")).toBe("Packets"));
     expect(await screen.findByTestId("packet-analyzer-drawer")).toBeInTheDocument();
-    const params = new URLSearchParams(window.location.search);
+    const params = readBeaconParams(window.location);
     expect(params.get("hash")).toBe("aa11"); expect(params.get("observation")).toBe("1");
     expect(params.get("iata")).toBe("YOW"); expect(params.get("q")).toBe("missing");
   });
@@ -167,7 +168,9 @@ describe("Packets deep links", () => {
     fireEvent.click(within(notice).getByRole("button", { name: "Open analyzer" }));
     expect(screen.getByTestId("packet-analyzer-drawer")).toHaveTextContent("BB22");
     expect(screen.queryByRole("region", { name: "Selected packet" })).not.toBeInTheDocument();
-    const params = new URLSearchParams(window.location.search);
+    const params = readBeaconParams(window.location);
+    expect(window.location.pathname).toBe("/packets/bb22/analyze");
+    expect(new URLSearchParams(window.location.search).has("analyze")).toBe(false);
     expect(params.get("analyze")).toBe("1");
     expect(params.get("hash")).toBe("bb22");
     expect(params.get("iata")).toBe("YOW");
@@ -188,8 +191,8 @@ describe("Packets deep links", () => {
     expect(screen.getByTestId("packet-expansion")).toBeInTheDocument();
   });
 
-  it("restores the expanded row and the drawer from ?hash&analyze=1", async () => {
-    window.history.pushState({}, "", "/?tab=Packets&hash=aa11&analyze=1");
+  it("restores the expanded row and drawer from the canonical packet route", async () => {
+    window.history.pushState({}, "", "/packets/aa11/analyze");
     render(<App />);
 
     expect(await screen.findByTestId("packet-expansion")).toBeInTheDocument();

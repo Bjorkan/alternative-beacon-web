@@ -1,3 +1,4 @@
+import { useForm, useStore } from "@tanstack/react-form";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -29,8 +30,10 @@ export function ResetView() {
 function RequestReset() {
   const { t } = useTranslation();
   const { open } = useView();
-  const [email, setEmail] = useState("");
-  const request = useMutation({ mutationFn: () => auth.requestReset(email.trim()) });
+  const request = useMutation({ mutationFn: (email: string) => auth.requestReset(email.trim()) });
+  const form = useForm({ defaultValues: { email: "" }, onSubmit: ({ value }) => { if (value.email.trim()) request.mutate(value.email); } });
+  const email = useStore(form.store, (state) => state.values.email);
+  const setEmail = (value: string) => form.setFieldValue("email", value);
   if (request.isSuccess) return <CheckEmail email={email.trim()} kind="reset" onDifferent={request.reset} onSignIn={() => open("signin")} />;
   return (
     <AccountLayout title={t("account.reset.title")} description={t("account.reset.intro")}>
@@ -38,7 +41,7 @@ function RequestReset() {
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          request.mutate();
+          void form.handleSubmit();
         }}
       >
         <TextField roomy label={t("account.fields.email")} name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} enterKeyHint="send" value={email} onChange={setEmail} disabled={request.isPending} />
@@ -53,9 +56,11 @@ function RequestReset() {
 function ConfirmReset({ token, onNewLink }: { token: string; onNewLink: () => void }) {
   const { t } = useTranslation();
   const { open } = useView();
-  const [password, setPassword] = useState("");
-  const confirm = useSecretSubmit(() => auth.confirmReset(token, password), {
-    onSuccess: () => setPassword(""),
+  const form = useForm({ defaultValues: { password: "" }, onSubmit: ({ value }): void => { if (newPasswordOk(value.password)) confirm.mutate(value); } });
+  const { password } = useStore(form.store, (state) => state.values);
+  const setPassword = (value: string) => form.setFieldValue("password", value);
+  const confirm = useSecretSubmit(({ password }: { password: string }) => auth.confirmReset(token, password), {
+    onSuccess: (): void => { setPassword(""); },
   });
 
   const tooLong = passwordTooLong(password);
@@ -79,7 +84,7 @@ function ConfirmReset({ token, onNewLink }: { token: string; onNewLink: () => vo
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            confirm.mutate();
+            void form.handleSubmit();
           }}
         >
           <PasswordField roomy label={t("account.fields.newPassword")} name="new-password" autoComplete="new-password" enterKeyHint="go" value={password} onChange={setPassword} error={tooLong ? t("account.errors.passwordTooLong") : code === "weak_password" ? message : undefined} hint={tooLong ? undefined : t("account.register.passwordHint")} disabled={confirm.isPending} />

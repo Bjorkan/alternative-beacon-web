@@ -91,6 +91,25 @@ describe("usePackets gap healing", () => {
     expect(result.current.laggedCount).toBe(5);
   });
 
+  it("coalesces overlapping recovery notices into one request", async () => {
+    const { result } = renderHook(() => usePackets(), { wrapper });
+    await waitFor(() => expect(result.current.allPackets).toHaveLength(1));
+    seedThreePages(qc);
+    getPackets.mockClear();
+    let resolve!: (page: unknown) => void;
+    getPackets.mockReturnValueOnce(new Promise((r) => { resolve = r; }));
+    const notice = { v: 1 as const, type: "lagged" as const, droppedCount: 2, since: 0, lastObservationId: 0 };
+    await act(async () => {
+      const a = result.current.handleLagged(notice);
+      const b = result.current.handleLagged(notice);
+      expect(getPackets).toHaveBeenCalledTimes(1);
+      resolve({ items: [packet("a1")], nextCursor: null, hasMore: false });
+      await Promise.all([a, b]);
+    });
+    expect(result.current.laggedCount).toBe(4);
+    expect(getPackets).toHaveBeenCalledTimes(1);
+  });
+
   it("skips the lag reset while the API is rate-limiting us, but still counts the drop", async () => {
     const { result } = renderHook(() => usePackets(), { wrapper });
     await waitFor(() => expect(getPackets).toHaveBeenCalledTimes(1));
@@ -578,7 +597,7 @@ describe("usePackets while the region loads", () => {
 
     Object.assign(region, { iatas: ["YOW"], regionKey: "YOW", isResolved: true });
     rerender();
-    await waitFor(() => expect(getPackets).toHaveBeenCalledWith(["YOW"], expect.anything()));
+    await waitFor(() => expect(getPackets).toHaveBeenCalledWith(["YOW"], expect.anything(), expect.any(AbortSignal)));
   });
 });
 

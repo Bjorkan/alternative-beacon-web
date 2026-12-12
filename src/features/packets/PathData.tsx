@@ -1,4 +1,6 @@
-import { useRef, useState, useEffect, useLayoutEffect, type MouseEvent as ReactMouseEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, useEffect, useLayoutEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import { Debouncer } from "@tanstack/pacer";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useHasHover } from "../../hooks/useMediaQuery";
@@ -31,27 +33,20 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
   const tipRef = useRef<HTMLSpanElement>(null);
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
-  const closeTimer = useRef<number | null>(null);
+  const [closer] = useState(() => new Debouncer((canClose: () => boolean) => {
+    if (canClose()) setAnchor(null);
+  }, { wait: 120 }));
   const focusOnOpen = useRef(false);
 
   const nodes = hop?.nodes ?? [];
   const clickable = nodes.length > 0 && !!onViewNode;
 
   function open() {
-    if (closeTimer.current != null) {
-      clearTimeout(closeTimer.current);
-      closeTimer.current = null;
-    }
+    closer.cancel();
     const rect = ref.current?.getBoundingClientRect();
     if (rect) setAnchor(rect);
   }
-  function scheduleClose() {
-    if (closeTimer.current != null) clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => {
-      if (!tipRef.current?.contains(document.activeElement)) setAnchor(null);
-      closeTimer.current = null;
-    }, 120);
-  }
+  function scheduleClose() { closer.maybeExecute(() => !tipRef.current?.contains(document.activeElement)); }
   // touch: tap toggles; stopPropagation so a hop tap doesn't also select the Route row/card it's in
   function toggle(e: ReactMouseEvent) {
     e.stopPropagation();
@@ -67,13 +62,12 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
     } else if (hasHover) open();
     else toggle(e);
   }
-  function onKeyDown(e: ReactKeyboardEvent) {
-    if (e.key !== "Escape" || !anchor) return;
-    e.preventDefault();
-    e.stopPropagation();
+  const escape = () => {
     setAnchor(null);
     ref.current?.querySelector("button")?.focus();
-  }
+  };
+  useHotkey("Escape", escape, { target: ref, enabled: !!anchor, ignoreInputs: false, preventDefault: true, stopPropagation: true });
+  useHotkey("Escape", escape, { target: tipRef, enabled: !!anchor, ignoreInputs: false, preventDefault: true, stopPropagation: true });
 
   // A fixed-position popover would drift away from its hash block on scroll/resize, so close it.
   useEffect(() => {
@@ -88,9 +82,7 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
   }, [anchor]);
 
   // clear any pending close timer on unmount
-  useEffect(() => () => {
-    if (closeTimer.current != null) clearTimeout(closeTimer.current);
-  }, []);
+  useEffect(() => () => closer.cancel(), [closer]);
 
   // touch: a tap outside the block and its popover dismisses it
   useEffect(() => {
@@ -123,7 +115,6 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
       onMouseEnter={hasHover ? open : undefined}
       onMouseLeave={hasHover ? scheduleClose : undefined}
       onClick={activate}
-      onKeyDown={onKeyDown}
       className="inline-flex min-w-0 max-w-full"
     >
       {children}

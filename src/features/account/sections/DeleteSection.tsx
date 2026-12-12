@@ -1,3 +1,4 @@
+import { useForm, useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -20,10 +21,15 @@ export function DeleteSection({ user }: { user: User }) {
   const ended = useSessionEnded();
   // Portal accounts have no password, so the typed username is the confirmation.
   const portal = user.provider === "portal";
-  const [password, setPassword] = useState("");
   const [confirming, setConfirming] = useState(false);
-  const [typed, setTyped] = useState("");
-  const remove = useSecretSubmit(() => me.deleteAccount(portal ? { confirmUsername: typed } : password), {
+  const form = useForm({ defaultValues: { password: "", typed: "" }, onSubmit: ({ value }): void => {
+    if (!confirming || (!portal && !value.password) || value.typed !== user.username) return;
+    remove.mutate(value);
+  } });
+  const { password, typed } = useStore(form.store, (s) => s.values);
+  const setPassword = (password: string) => form.setFieldValue("password", password);
+  const setTyped = (typed: string) => form.setFieldValue("typed", typed);
+  const remove = useSecretSubmit((value: { typed: string; password: string }) => me.deleteAccount(portal ? { confirmUsername: value.typed } : value.password), {
     onSuccess: () => {
       setPassword("");
       clearSession(queryClient);
@@ -45,8 +51,12 @@ export function DeleteSection({ user }: { user: User }) {
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!confirming) setConfirming(true);
-          else if (typed === user.username) remove.mutate();
+          // Opening a confirmation step is UI state, not an asynchronous form submission.
+          if (!confirming) {
+            if (portal || password) setConfirming(true);
+            return;
+          }
+          void form.handleSubmit();
         }}
       >
         {!portal && <PasswordField roomy label={t("account.profile.currentPassword")} name="deletePassword" autoComplete="current-password" value={password} onChange={setPassword} disabled={remove.isPending} />}

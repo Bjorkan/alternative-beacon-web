@@ -1,3 +1,4 @@
+import { useForm, useStore } from "@tanstack/react-form";
 import { useContext, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSession } from "../../hooks/useSession";
@@ -40,7 +41,16 @@ function RequestForm({ node }: { node: { id: string; publicKey: string } }) {
   const ended = useSessionEnded();
   const list = useTelemetryRequests();
   const pollerShown = useContext(PollerShownContext);
-  const [password, setPassword] = useState("");
+  const form = useForm({ defaultValues: { password: "" }, onSubmit: ({ value }): void => {
+    if (!list.data || list.data.requests.length >= list.data.limit || create.isPending) return;
+    const pw = value.password;
+    form.setFieldValue("password", "");
+    const polling = queryClient.getQueryData<NodePolling | null>(["node-polling", node.id]);
+    if ((polling?.foreign?.length ?? 0) > 0) ask(pw);
+    else create.mutate({ pw, ack: false });
+  } });
+  const password = useStore(form.store, (s) => s.values.password);
+  const setPassword = (password: string) => form.setFieldValue("password", password);
   // The password waiting on the foreign-observer question; it lives no longer than the field would.
   const held = useRef<string | null>(null);
   const [asking, setAsking] = useState(false);
@@ -88,12 +98,7 @@ function RequestForm({ node }: { node: { id: string; publicKey: string } }) {
       className="flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();
-        const pw = password;
-        setPassword("");
-        // The polling view already loaded by the panel can save the round trip; the server still answers 409 if it changed.
-        const polling = queryClient.getQueryData<NodePolling | null>(["node-polling", node.id]);
-        if ((polling?.foreign?.length ?? 0) > 0) ask(pw);
-        else create.mutate({ pw, ack: false });
+        void form.handleSubmit();
       }}
     >
       <PasswordField

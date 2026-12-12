@@ -3,7 +3,7 @@ import { useInfiniteQuery, keepPreviousData, type QueryKey } from "@tanstack/rea
 import type { CursorPage, PageParam } from "../types/api";
 import { rateLimitWaitMs } from "../api/rate-limit";
 import { fetchPage, nextPageParam } from "../api/paging";
-import { releasePage, reservePage } from "../api/page-pacer";
+import { delayAction, schedulePage } from "../api/page-pacer";
 import { createPageFlattener } from "../lib/infinite-pages";
 
 // While a list pages itself in, its rows reach the caller at most this often: re-rendering a big
@@ -32,7 +32,7 @@ interface UseInfinitePagesOptions<T, C, P extends CursorPage<T, C>> {
 // Infinity, no maxPages); dedupes by id because a non-unique cursor can repeat a row across a page
 // boundary. Shared by the map and the entity tables.
 export function useInfinitePages<T, C = number, P extends CursorPage<T, C> = CursorPage<T, C>>({ queryKey, queryFn, getId, keepPrevious, auto = true, enabled = true }: UseInfinitePagesOptions<T, C, P>) {
-  const { data, error, refetch, fetchNextPage, hasNextPage, isFetching, isFetchingNextPage, isError, isFetchNextPageError, isLoading } =
+  const { data, error, refetch, fetchNextPage, hasNextPage, isFetching, fetchStatus, isError, isFetchNextPageError, isLoading, isPlaceholderData } =
     useInfiniteQuery({
       queryKey,
       // Leaving a view cancels its reads only when no other subscriber remains; completed pages stay cached.
@@ -48,42 +48,26 @@ export function useInfinitePages<T, C = number, P extends CursorPage<T, C> = Cur
   // didn't fail. The error guard matters because a failed fetchNextPage adds no page, so hasNextPage
   // stays true while isFetchingNextPage drops to false — without it we'd retry the failure forever.
   const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
+    if (enabled && hasNextPage && fetchStatus === "idle" && !isFetchNextPageError && !isPlaceholderData) void fetchNextPage({ cancelRefetch: false });
+  }, [enabled, hasNextPage, fetchStatus, isFetchNextPageError, isPlaceholderData, fetchNextPage]);
 
   // In auto mode, chain to the next page once the current settles — this streams rows batch by batch,
   // paced by the shared page budget. In on-demand mode the caller drives loadMore() instead.
-  const canChain = auto && enabled && hasNextPage && !isFetchingNextPage && !isFetchNextPageError;
+  const canChain = auto && enabled && hasNextPage && fetchStatus === "idle" && !isFetchNextPageError && !isPlaceholderData;
   // the page count re-arms the chain even when a fast page lands within one render
   const pageCount = data?.pages.length ?? 0;
   useEffect(() => {
     if (!canChain) return;
-    let fired = false;
-    const fetchNow = () => {
-      fired = true;
-      void fetchNextPage();
-    };
-    const wait = reservePage();
-    if (wait <= 0) {
-      fetchNow();
-      return;
-    }
-    const timer = setTimeout(fetchNow, wait);
-    return () => {
-      if (fired) return;
-      clearTimeout(timer);
-      releasePage();
-    };
+    return schedulePage(() => { void fetchNextPage({ cancelRefetch: false }); });
   }, [canChain, pageCount, fetchNextPage]);
 
   // A 429 is a pause, not a failure: once Retry-After has passed, ask again for the page it refused.
   const rateLimited = rateLimitWaitMs(error) !== undefined;
   useEffect(() => {
     const wait = rateLimitWaitMs(error);
-    if (wait === undefined || !enabled || isFetching) return;
-    const timer = setTimeout(() => void (isFetchNextPageError ? fetchNextPage() : refetch()), wait);
-    return () => clearTimeout(timer);
-  }, [error, enabled, isFetching, isFetchNextPageError, fetchNextPage, refetch]);
+    if (wait === undefined || !enabled || fetchStatus !== "idle") return;
+    return delayAction(() => void (isFetchNextPageError ? fetchNextPage({ cancelRefetch: false }) : refetch({ cancelRefetch: false })), wait);
+  }, [error, enabled, fetchStatus, isFetchNextPageError, fetchNextPage, refetch]);
 
   // Hold newly landed pages back while auto-paging, publishing them together; a held view only
   // stands in for the same query (same first page), and errors or the last page show everything.
@@ -93,11 +77,10 @@ export function useInfinitePages<T, C = number, P extends CursorPage<T, C> = Cur
   const visible = holdBack && shown && data && shown.pages[0] === data.pages[0] ? shown : data;
   useEffect(() => {
     if (!holdBack || shown === data) return;
-    const timer = setTimeout(() => {
+    return delayAction(() => {
       shownAt.current = Date.now();
       setShown(data);
     }, Math.max(0, shownAt.current + COMMIT_MS - Date.now()));
-    return () => clearTimeout(timer);
   }, [holdBack, data, shown]);
 
   // appends each new page instead of re-walking them all (getId is expected to be stable)
@@ -114,7 +97,7 @@ export function useInfinitePages<T, C = number, P extends CursorPage<T, C> = Cur
     // drop the loading state on error so the pill hides instead of hanging on (hasNextPage stays true
     // after a failed page); callers surface isError separately. In auto mode hasNextPage counts as
     // "still paging" (more is coming); in on-demand mode only an in-flight fetch does.
-    isPaging: (isFetching || (auto && hasNextPage) || rateLimited) && !errored,
+    isPaging: enabled && (isFetching || fetchStatus === "paused" || (auto && hasNextPage) || rateLimited) && !errored,
     isError: errored,
     isLoading: isLoading || (rateLimited && data === undefined),
     hasMore: hasNextPage && !errored,

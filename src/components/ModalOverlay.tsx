@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from "react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 
 // Backdrop close fires only when the press started on the backdrop, so releasing a text
@@ -16,6 +17,7 @@ export function ModalOverlay({ label, onClose, inactive = false, centered = fals
   const ref = useRef<HTMLDivElement>(null);
   const pressedBackdrop = useRef(false);
   useFocusTrap(ref);
+  useHotkey("Escape", onClose, { target: ref, enabled: !inactive, ignoreInputs: false, preventDefault: true, stopPropagation: true });
 
   return (
     <div
@@ -26,13 +28,6 @@ export function ModalOverlay({ label, onClose, inactive = false, centered = fals
       aria-label={label}
       aria-hidden={inactive || undefined}
       tabIndex={-1}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && !inactive) {
-          e.preventDefault();
-          e.stopPropagation();
-          onClose();
-        }
-      }}
       onMouseDown={(e) => { pressedBackdrop.current = e.target === e.currentTarget; }}
       onClick={() => { if (!inactive && pressedBackdrop.current) onClose(); }}
     >

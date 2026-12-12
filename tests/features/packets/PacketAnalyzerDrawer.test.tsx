@@ -219,9 +219,10 @@ describe("PacketAnalyzerDrawer copy link", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy packet link" }));
 
     const copied = new URL(writeText.mock.calls[0]![0] as string);
-    expect(copied.searchParams.get("tab")).toBe("Packets");
-    expect(copied.searchParams.get("hash")).toBe("abcdef12");
-    expect(copied.searchParams.get("analyze")).toBe("1"); // the drawer is part of the shared state
+    expect(copied.pathname).toBe("/packets/abcdef12/analyze");
+    expect(copied.searchParams.has("tab")).toBe(false);
+    expect(copied.searchParams.has("hash")).toBe(false);
+    expect(copied.searchParams.has("analyze")).toBe(false);
   });
 });
 

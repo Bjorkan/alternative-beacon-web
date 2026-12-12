@@ -1,18 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Debouncer } from "@tanstack/pacer";
 
-// A confirmation that clears itself: show() turns it on, hide() or the timeout turns it off.
+// Pacer owns the trailing timeout; hide and unmount cancel it.
 export function useFlash(ms = 5000) {
   const [on, setOn] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const hide = useCallback(() => {
-    clearTimeout(timer.current);
-    setOn(false);
-  }, []);
-  const show = useCallback(() => {
-    clearTimeout(timer.current);
-    setOn(true);
-    timer.current = setTimeout(() => setOn(false), ms);
-  }, [ms]);
+  const [reset] = useState(() => new Debouncer(() => setOn(false), { wait: ms }));
+  useEffect(() => { reset.setOptions({ wait: ms }); }, [ms, reset]);
+  useEffect(() => () => reset.cancel(), [reset]);
+  const hide = useCallback(() => { reset.cancel(); setOn(false); }, [reset]);
+  const show = useCallback(() => { setOn(true); reset.maybeExecute(); }, [reset]);
   return { on, show, hide };
 }

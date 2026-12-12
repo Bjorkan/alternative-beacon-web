@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useBeaconSearchParams as useSearchParams, useBeaconNavigate as useNavigate } from "../../lib/useBeaconLocation";
 import { StatsSubHeader } from "./StatsSubHeader";
 import { SectionInfoSlot } from "./section-info-slot";
 import { MeshTab } from "./MeshTab";

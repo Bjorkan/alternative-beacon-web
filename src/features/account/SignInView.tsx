@@ -1,3 +1,4 @@
+import { useForm, useStore } from "@tanstack/react-form";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -25,16 +26,18 @@ export function SignInView() {
   const { user, loading } = useSession();
   const { view, open, close } = useView();
   const [params] = useSearchParams();
-  const [login, setLogin] = useState("");
-  const [password, setPassword] = useState("");
+  const form = useForm({ defaultValues: { login: "", password: "" }, onSubmit: ({ value }): void => { if (value.login.trim() && value.password) submit.mutate(value); } });
+  const { login, password } = useStore(form.store, (state) => state.values);
+  const setLogin = (value: string) => form.setFieldValue("login", value);
+  const setPassword = (value: string) => form.setFieldValue("password", value);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   const bridge = params.get("app") === "1";
   const challenge = params.get("code_challenge");
   const state = params.get("state");
 
-  const submit = useSecretSubmit(() => auth.login(login.trim(), password), {
-    onSuccess: ({ user: signedIn }) => {
+  const submit = useSecretSubmit(({ login, password }: { login: string; password: string }) => auth.login(login.trim(), password), {
+    onSuccess: ({ user: signedIn }): void => {
       setPassword("");
       startSession(queryClient, signedIn);
     },
@@ -73,7 +76,7 @@ export function SignInView() {
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          submit.mutate();
+          void form.handleSubmit();
         }}
       >
         <TextField roomy label={t("account.fields.login")} name="login" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} enterKeyHint="next" value={login} onChange={setLogin} disabled={submit.isPending} />

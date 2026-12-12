@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 
 // Mobile-only slide-up sheet. Mount it conditionally (don't toggle a prop) so the focus trap runs
@@ -12,13 +13,7 @@ export function BottomSheet({ onClose, label, role = "dialog", children }: {
   const ref = useRef<HTMLDivElement>(null);
   useFocusTrap(ref);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useHotkey("Escape", onClose, { target: ref, ignoreInputs: false });
 
   return (
     <div

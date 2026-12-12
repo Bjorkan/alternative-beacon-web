@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { useBeaconSearchParams as useSearchParams, useBeaconNavigate as useNavigate } from "../../lib/useBeaconLocation";
 
 export const VIEWS = ["signin", "register", "verify", "reset", "profile"] as const;
 export type AccountView = (typeof VIEWS)[number];

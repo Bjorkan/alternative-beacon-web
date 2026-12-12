@@ -126,6 +126,7 @@
       "hoursWithRecords": "Aktiva timmar",
       "measurement": "Mätt av varje observatör på det sista hoppet. Tiderna anges i UTC.",
       "window": "{{since}} till {{until}} UTC, aktuell timme exkluderad. Tomma timmar innebär inte ett avbrott.",
+      "resetZoom": "Återställ zoom",
       "histogramTitle": "Fördelning av {{metric}} · {{unit}}",
       "meanTitle": "Genomsnittligt {{metric}} per timme · {{unit}}",
       "availability": "Tillgängliga mätvärden",

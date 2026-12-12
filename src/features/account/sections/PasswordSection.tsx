@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { me } from "../../../api/auth";
@@ -15,11 +15,13 @@ export function PasswordSection() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const ended = useSessionEnded();
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
+  const form = useForm({ defaultValues: { current: "", next: "" }, onSubmit: ({ value }): void => { if (value.current && newPasswordOk(value.next)) change.mutate(value); } });
+  const { current, next } = useStore(form.store, (state) => state.values);
+  const setCurrent = (value: string) => form.setFieldValue("current", value);
+  const setNext = (value: string) => form.setFieldValue("next", value);
   const flash = useFlash(8000);
-  const change = useSecretSubmit(() => me.changePassword(current, next), {
-    onSuccess: () => {
+  const change = useSecretSubmit(({ current, next }: { current: string; next: string }) => me.changePassword(current, next), {
+    onSuccess: (): void => {
       setCurrent("");
       setNext("");
       flash.show();
@@ -35,7 +37,7 @@ export function PasswordSection() {
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          change.mutate();
+          void form.handleSubmit();
         }}
       >
         <PasswordField roomy label={t("account.profile.currentPassword")} name="currentPassword" autoComplete="current-password" value={current} onChange={(v) => { setCurrent(v); flash.hide(); }} disabled={change.isPending} />

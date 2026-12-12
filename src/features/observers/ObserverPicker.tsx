@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
+import { Debouncer } from "@tanstack/pacer";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { getObserversPage } from "../../api/client";
@@ -9,34 +12,33 @@ import { EmojiText } from "../../components/EmojiText";
 function PickerPanel({ id, onPick, excludeId, label }: { id: string; onPick: (id: string) => void; excludeId?: string; label: string }) {
   const { t } = useTranslation();
   const { iatas, regionKey, isResolved } = useRegion();
-  const [query, setQuery] = useState("");
-  // debounce so the server-side lookup fires once per pause, not once per keystroke
+  const form = useForm({ defaultValues: { query: "" } });
+  const query = useStore(form.store, (state) => state.values.query);
   const [q, setQ] = useState("");
-  useEffect(() => {
-    const timer = setTimeout(() => setQ(query.trim()), 250);
-    return () => clearTimeout(timer);
-  }, [query]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [debouncer] = useState(() => new Debouncer((text: string) => setQ(text.trim()), { wait: 250 }));
+  useEffect(() => () => debouncer.cancel(), [debouncer]);
+  const changeQuery = (text: string) => { form.setFieldValue("query", text); debouncer.maybeExecute(text); };
   const options = useQuery({
     queryKey: ["observer-picker", regionKey, q],
-    queryFn: () => getObserversPage(iatas, { name: q || undefined, limit: 50 }),
+    queryFn: ({ signal }) => getObserversPage(iatas, { name: q || undefined, limit: 50 }, signal),
     enabled: isResolved !== false,
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });
   const rows = (options.data?.items ?? []).filter((o) => o.id !== excludeId);
+  useHotkey("Enter", () => { if (rows[0]) onPick(rows[0].id); }, { target: inputRef, enabled: rows.length > 0 && !options.isPlaceholderData, ignoreInputs: false, preventDefault: true });
   const status = options.isPending ? t("common.loading") : options.isError ? null : rows.length === 0 ? t("observerPage.noMatches") : null;
 
   return (
     <>
       <div className="sticky -top-1 -mt-1 border-b border-border-subtle bg-bg-raised p-1.5">
         <input
+          ref={inputRef}
           type="search"
           autoFocus
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && rows[0]) { e.preventDefault(); onPick(rows[0].id); }
-          }}
+          onChange={(e) => changeQuery(e.target.value)}
           aria-label={`${t("observerPage.sidebarSearch")} · ${label}`}
           placeholder={`${t("observerPage.sidebarSearch")}…`}
           className="w-full rounded border border-border bg-bg-base px-2 py-1 font-mono text-base text-text-normal placeholder:text-text-dim sm:text-[12px]"

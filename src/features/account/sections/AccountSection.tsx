@@ -1,3 +1,4 @@
+import { useForm, useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -18,10 +19,12 @@ function DisplayNameForm({ user }: { user: User }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const ended = useSessionEnded();
-  const [name, setName] = useState(user.displayName);
+  const form = useForm({ defaultValues: { name: user.displayName }, onSubmit: ({ value }): void => { if (value.name.trim() && value.name.trim() !== user.displayName) save.mutate(value.name.trim()); } });
+  const name = useStore(form.store, (s) => s.values.name);
+  const setName = (name: string) => form.setFieldValue("name", name);
   const flash = useFlash();
   const save = useSessionMutation({
-    mutationFn: () => me.setDisplayName(name.trim()),
+    mutationFn: (name: string) => me.setDisplayName(name),
     onSuccess: ({ user: updated }) => {
       setName(updated.displayName);
       setSessionUser(queryClient, updated);
@@ -34,7 +37,7 @@ function DisplayNameForm({ user }: { user: User }) {
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        save.mutate();
+        void form.handleSubmit();
       }}
     >
       <TextField roomy label={t("account.profile.account.displayName")} name="displayName" autoComplete="nickname" maxLength={40} hint={t("account.profile.account.displayNameHint")} value={name} onChange={(v) => { setName(v); flash.hide(); }} disabled={save.isPending} />
@@ -50,12 +53,14 @@ function DisplayNameForm({ user }: { user: User }) {
 function ChangeEmailForm({ user }: { user: User }) {
   const { t } = useTranslation();
   const ended = useSessionEnded();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const form = useForm({ defaultValues: { email: "", password: "" }, onSubmit: ({ value }): void => { if (/^\S+@\S+$/.test(value.email.trim()) && value.password) change.mutate(value); } });
+  const { email, password } = useStore(form.store, (s) => s.values);
+  const setEmail = (email: string) => form.setFieldValue("email", email);
+  const setPassword = (password: string) => form.setFieldValue("password", password);
   const [sent, setSent] = useState<string | null>(null);
-  const change = useSecretSubmit((address: string) => me.changeEmail(address, password), {
-    onSuccess: (_, address) => {
-      setSent(address);
+  const change = useSecretSubmit((value: { email: string; password: string }) => me.changeEmail(value.email.trim(), value.password), {
+    onSuccess: (_, value) => {
+      setSent(value.email.trim());
       setEmail("");
       setPassword("");
     },
@@ -66,7 +71,7 @@ function ChangeEmailForm({ user }: { user: User }) {
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        change.mutate(email.trim());
+        void form.handleSubmit();
       }}
     >
       <TextField roomy label={t("account.profile.account.newEmail")} name="newEmail" type="email" autoComplete="email" value={email} onChange={setEmail} disabled={change.isPending} />

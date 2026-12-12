@@ -1,4 +1,5 @@
 import { useInfinitePages } from "../../hooks/useInfinitePages";
+import { queryKeys } from "../../lib/query-keys";
 import { getNodesPage } from "../../api/client";
 import { NODE_REGION_PAGE_SIZE } from "../../lib/constants";
 import type { NodeSummary } from "../nodes/types";
@@ -10,7 +11,7 @@ const nodeId = (n: NodeSummary) => n.id;
 // the auto-chain, dedup, and error handling). Loads once per region; WS updates keep nodes live.
 export function useMapNodesData(selectedIatas: string[] | undefined, regionKey: string, opts?: { enabled?: boolean }) {
   const { items, loadedCount, isPaging, isError } = useInfinitePages<NodeSummary>({
-    queryKey: ["map-nodes", regionKey],
+    queryKey: queryKeys.mapNodes(regionKey),
     // Always request neighborIds (just UUIDs) so the neighbor-lines toggle is a pure client-side
     // render switch over already-loaded data — no refetch when toggling.
     queryFn: (page, signal) => getNodesPage(selectedIatas, { cursor: page?.cursor, pageCursor: page?.pageCursor, neighbors: true, limit: NODE_REGION_PAGE_SIZE }, signal),

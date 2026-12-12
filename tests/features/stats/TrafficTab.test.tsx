@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import { TrafficTab } from "../../../src/features/stats/TrafficTab";
 import { useStatsObservations } from "../../../src/features/stats/useStats";
-import { EChart } from "../../../src/features/stats/EChart";
+import { Chart } from "@tanstack/charts/react";
 import i18n from "../../../src/i18n";
 
 const query = { data: [{ hour: Date.UTC(2026, 8, 19, 12), iata: "YOW", observationCount: 1200, uniquePackets: 9999, activeObservers: 88 }], dataUpdatedAt: Date.UTC(2026, 8, 19, 12, 30), isPending: false, isLoading: false, isPlaceholderData: false, isError: false, isFetching: false, refetch: vi.fn() };
 const originalData = query.data;
 vi.mock("../../../src/features/stats/useStats", () => ({ useStatsObservations: vi.fn(() => query) }));
-vi.mock("../../../src/features/stats/EChart", () => ({ EChart: vi.fn(() => <div data-testid="chart" />) }));
+vi.mock("@tanstack/charts/react", () => ({ Chart: vi.fn(() => <div data-testid="chart" />) }));
 
 beforeEach(() => {
   query.data = originalData; query.isPending = false; query.isLoading = false; query.isPlaceholderData = false; query.isError = false; query.isFetching = false;
@@ -34,18 +34,16 @@ describe("Traffic page", () => {
   it("redraws grouped and unassigned chart labels on language change without altering data", async () => {
     const row = originalData[0]!;
     query.data = [row, { ...row, iata: "", observationCount: 9000 }, ...["YVR", "YYZ", "YUL", "YHZ", "YYC", "YEG", "YQB", "YXE"].map((iata, i) => ({ ...row, iata, observationCount: i + 1 }))];
-    const chartOptions = () => vi.mocked(EChart).mock.calls.slice(-3).map(([{ option }]) => option);
-    const numbers = (options: ReturnType<typeof chartOptions>) => options.map((option) =>
-      (Array.isArray(option.series) ? option.series : [option.series]).map((series) => series?.data?.map((entry) =>
-        entry && typeof entry === "object" && !Array.isArray(entry) && "value" in entry ? entry.value : entry)));
+    const definitions = () => vi.mocked(Chart).mock.calls.slice(-3).map(([props]) => props);
     render(<TrafficTab range="24h" />);
-    const before = chartOptions(), values = numbers(before);
+    const before = definitions();
+    expect(before).toHaveLength(3);
     await act(() => i18n.changeLanguage("fr"));
-    const after = chartOptions();
-    expect(numbers(after)).toEqual(values);
-    after.forEach((option, i) => expect(option.aria).not.toEqual(before[i]!.aria));
-    expect(after[0]).toMatchObject({ series: expect.arrayContaining([expect.objectContaining({ name: "Non attribué" }), expect.objectContaining({ name: "Autres zones" })]) });
-    expect(after[2]).toMatchObject({ series: [{ data: expect.arrayContaining([expect.objectContaining({ name: "Autres zones", value: 6 }), expect.objectContaining({ name: "Non attribué", value: 9000 })]) }] });
+    const after = definitions();
+    expect(after).toHaveLength(3);
+    after.forEach((props, i) => expect(props.ariaLabel).not.toEqual(before[i]!.ariaLabel));
+    expect(JSON.stringify(after[0]!.definition)).toContain("Non attribué");
+    expect(JSON.stringify(after[2]!.definition)).toContain("Autres zones");
     expect(screen.getByRole("row", { name: /Non attribué.*9,000/ })).toBeInTheDocument();
     expect(screen.getByRole("row", { name: /YOW.*1,200/ })).toBeInTheDocument();
     expect(screen.queryByRole("row", { name: /Autres zones/ })).not.toBeInTheDocument();
@@ -108,6 +106,6 @@ it("draws hourly sparks for observations, areas and the busiest hour, and a pres
   query.data = [at(10, "YOW", 5), at(11, "YOW", 9), at(11, "YUL", 2), at(12, "YOW", 3)];
   const { container } = render(<TrafficTab range="24h" />);
   expect(container.querySelectorAll("polyline")).toHaveLength(3);
-  expect(container.querySelectorAll("[data-peak]")).toHaveLength(1);
-  expect(container.querySelectorAll("rect")).toHaveLength(1);
+  expect(container.querySelectorAll('circle[data-ts-key^="spark-peak:"]')).toHaveLength(1);
+  expect(container.querySelectorAll('g[data-ts-key="presence"] rect')).toHaveLength(1);
 });

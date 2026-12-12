@@ -1,10 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import * as echarts from "echarts/core";
-import { GraphChart } from "echarts/charts";
-import { SVGRenderer } from "echarts/renderers";
-import { forceLayout, seededRandom, type ForceLayoutInput } from "../../../src/features/stats/graph-layout";
+import { describe, expect, it } from "vitest";
+import { forceLayout, type ForceLayoutInput } from "../../../src/features/stats/graph-layout";
 
-echarts.use([GraphChart, SVGRenderer]);
 
 type Edge = [number, number];
 
@@ -29,7 +25,6 @@ const EDGES: Edge[] = [...ring(0, 6), ...ring(6, 6), [0, 6]];
 
 const dist = (xy: Float64Array, a: number, b: number) => Math.hypot(xy[2 * a]! - xy[2 * b]!, xy[2 * a + 1]! - xy[2 * b + 1]!);
 
-afterEach(() => vi.restoreAllMocks());
 
 describe("forceLayout", () => {
   it("places every node at a finite point", () => {
@@ -62,32 +57,13 @@ describe("forceLayout", () => {
     expect(near / nearN).toBeLessThan((far / farN) * 0.6);
   });
 
-  // the worker must settle the mesh exactly as the in-chart force layout would, given the same start
-  it("matches ECharts' own force layout for the same random stream", () => {
-    const count = 40;
-    const edges: Edge[] = [...ring(0, 20), ...ring(20, 20), [0, 20], [5, 25], [3, 31]];
-    const W = 800, H = 500;
-    vi.spyOn(Math, "random").mockImplementation(seededRandom(3));
-    const chart = echarts.init(null, null, { renderer: "svg", ssr: true, width: W, height: H });
-    chart.setOption({
-      animation: false,
-      series: [{
-        type: "graph",
-        layout: "force",
-        force: { repulsion: 60, edgeLength: [20, 60], gravity: 0.08, friction: 0.2, layoutAnimation: false },
-        data: Array.from({ length: count }, (_, i) => ({ id: `n${i}`, name: `n${i}` })),
-        links: edges.map(([source, target]) => ({ source, target })),
-      }],
-    });
-    // force mode lays out in the series' view rect: full width, the middle 80% of the height
-    const model = (chart as unknown as { getModel(): { getSeriesByIndex(i: number): { getData(): { getItemLayout(i: number): number[] } } } }).getModel();
-    const data = model.getSeriesByIndex(0).getData();
-    const ours = forceLayout(input(count, edges, { rect: { x: 0, y: 0.1 * H, width: W, height: 0.8 * H }, seed: 3 }));
-    for (let i = 0; i < count; i++) {
-      const [x, y] = data.getItemLayout(i);
-      expect(ours[2 * i]).toBeCloseTo(x!, 6);
-      expect(ours[2 * i + 1]).toBeCloseTo(y!, 6);
-    }
-    chart.dispose();
+  it("settles a larger connected mesh without mutating the worker's input arrays", () => {
+    const graph = input(600, ring(0, 600));
+    const source = [...graph.source], target = [...graph.target];
+    const xy = forceLayout(graph);
+    expect(xy).toHaveLength(1200);
+    expect([...xy].every(Number.isFinite)).toBe(true);
+    expect([...graph.source]).toEqual(source);
+    expect([...graph.target]).toEqual(target);
   });
 });

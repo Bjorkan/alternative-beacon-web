@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { NativeStatChart } from "./NativeStatChart";
+import { canRenderNative } from "./native-chart-options";
 import { useTranslation } from "react-i18next";
 import { echarts, type EChartsInstance, type EChartsOption } from "./echarts-setup";
 
@@ -16,7 +18,15 @@ interface EChartProps {
 // Thin React wrapper over the core ECharts API: init once, resize via ResizeObserver, dispose on
 // unmount, and re-apply the (memoized) option with notMerge so theme/data swaps fully replace state.
 // Hand-rolled on purpose — we avoid the echarts-for-react dependency.
-export function EChart({ option, className, style, onEvents, onInit }: EChartProps) {
+export function EChart(props: EChartProps) {
+  // Ordinary statistical charts use TanStack; specialised ECharts interactions remain isolated.
+  if (!props.onInit && (!props.onEvents || Object.keys(props.onEvents).every((key) => key === "click")) && canRenderNative(props.option)) {
+    return <NativeStatChart option={props.option} className={props.className} style={props.style} onClick={props.onEvents?.click} />;
+  }
+  return <LegacyChart {...props} />;
+}
+
+function LegacyChart({ option, className, style, onEvents, onInit }: EChartProps) {
   const { i18n } = useTranslation();
   // ECharts fixes its locale at init, so a language switch rebuilds the instance
   const locale = i18n.resolvedLanguage === "fr" ? "FR" : "EN";

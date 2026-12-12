@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useTranslation } from "react-i18next";
 import { auth } from "../../api/auth";
 import { useFeatures } from "../../hooks/useFeatures";
@@ -31,12 +31,14 @@ export function RegisterView() {
   const { t } = useTranslation();
   const features = useFeatures();
   const { open } = useView();
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const form = useForm({ defaultValues: { username: "", email: "", password: "" }, onSubmit: ({ value }): void => { if (value.username.trim() && value.email.trim() && newPasswordOk(value.password)) submit.mutate(value); } });
+  const { username, email, password } = useStore(form.store, (state) => state.values);
+  const setUsername = (value: string) => form.setFieldValue("username", value);
+  const setEmail = (value: string) => form.setFieldValue("email", value);
+  const setPassword = (value: string) => form.setFieldValue("password", value);
 
-  const submit = useSecretSubmit(() => auth.register({ username: username.trim(), email: email.trim(), password }), {
-    onSuccess: () => setPassword(""),
+  const submit = useSecretSubmit(({ username, email, password }: { username: string; email: string; password: string }) => auth.register({ username: username.trim(), email: email.trim(), password }), {
+    onSuccess: (): void => { setPassword(""); },
   });
 
   const toSignIn = <QuietLine text={t("account.register.havePrompt")} action={t("account.register.signInLink")} onAction={() => open("signin")} />;
@@ -65,7 +67,7 @@ export function RegisterView() {
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          submit.mutate();
+          void form.handleSubmit();
         }}
       >
         <TextField roomy label={t("account.fields.username")} name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} enterKeyHint="next" value={username} onChange={setUsername} error={fieldError("username")} hint={t("account.register.usernameHint")} disabled={submit.isPending} />

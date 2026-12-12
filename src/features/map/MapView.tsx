@@ -26,7 +26,9 @@ import { useRegion, useRegionSelection } from "../../hooks/useRegion";
 import { serializeSelection } from "../../hooks/region-selection";
 import { useTheme } from "../../hooks/useTheme";
 import { useWsNodeUpdateHandler } from "../../hooks/useWsHandlers";
-import { getIatas, getNodeNeighbors } from "../../api/client";
+import { getIatas } from "../../api/client";
+import { nodeNeighborsQuery } from "../../lib/query-options";
+import { queryKeys } from "../../lib/query-keys";
 import { upsertNodePages } from "../nodes/node-updates";
 import type { WsManager } from "../../api/ws-manager";
 import type { NodeSummary } from "../nodes/types";
@@ -151,7 +153,7 @@ export function MapView({ wsManager, selectedNodeId, onSelectNode }: MapViewProp
 
   // nodes for the selected region (its own key, independent of the Nodes-table filters/page cap).
   // Pages in 50 at a time so the map fills batch by batch; nodesKey matches the hook's query key.
-  const nodesKey = useMemo(() => ["map-nodes", regionKey], [regionKey]);
+  const nodesKey = useMemo(() => queryKeys.mapNodes(regionKey), [regionKey]);
   const { nodes, loadedCount, isPaging, isError: nodesError } = useMapNodesData(selectedIatas, regionKey, { enabled: !regionPending });
 
   // patch-or-insert the live update into the paged node cache (the shared helper preserves refs
@@ -164,7 +166,7 @@ export function MapView({ wsManager, selectedNodeId, onSelectNode }: MapViewProp
       );
       // mirror NodeTable: refresh the shared detail panel when the open node changes live
       if (selectedNodeId === data.nodeId) {
-        queryClient.invalidateQueries({ queryKey: ["node", data.nodeId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.node(data.nodeId), exact: true });
       }
     },
     [queryClient, nodesKey, selectedNodeId],
@@ -208,10 +210,8 @@ export function MapView({ wsManager, selectedNodeId, onSelectNode }: MapViewProp
   // detail endpoint carries (the list's neighborIds are bare uuids). Shares the panel's query cache
   // (same key), so selecting a node — which opens the panel — usually has this already warm.
   const { data: focusNeighbors } = useQuery({
-    queryKey: ["node-neighbors", selectedNodeId],
-    queryFn: ({ signal }) => getNodeNeighbors(selectedNodeId!, signal),
+    ...nodeNeighborsQuery(selectedNodeId),
     enabled: shownNeighborLines === "selected" && !!selectedNodeId,
-    staleTime: 30_000,
   });
 
   // "on" is a pure client-side render over already-loaded nodes (neighborIds ship with every map

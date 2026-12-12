@@ -129,6 +129,7 @@
       "hoursWithRecords": "Heures actives",
       "measurement": "Mesuré par chaque observateur sur le dernier saut. Heures en UTC.",
       "window": "{{since}} à {{until}} UTC, heure en cours exclue. Les heures vides ne signifient pas une panne.",
+      "resetZoom": "Réinitialiser le zoom",
       "histogramTitle": "Distribution du {{metric}} · {{unit}}",
       "meanTitle": "Moyenne horaire du {{metric}} · {{unit}}",
       "availability": "Disponibilité des échantillons",

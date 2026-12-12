@@ -329,3 +329,30 @@ describe("useInfinitePages", () => {
     expect(result.current.isPaging).toBe(false);
   });
 });
+
+it("stops automatic paging when a server repeats its continuation", async () => {
+  const queryFn = vi.fn()
+    .mockResolvedValueOnce({ items: [row("a")], nextCursor: 5, hasMore: true })
+    .mockResolvedValueOnce({ items: [row("b")], nextCursor: 5, hasMore: true });
+  const { result } = renderHook(() => useInfinitePages({ queryKey: ["repeat-cursor"], queryFn, getId: rowId }), { wrapper: wrapper() });
+  await waitFor(() => expect(result.current.items.map(rowId)).toEqual(["a", "b"]));
+  expect(result.current.hasMore).toBe(false);
+  expect(queryFn).toHaveBeenCalledTimes(2);
+});
+
+it("coalesces repeated loadMore calls while a page is in flight", async () => {
+  let finish!: (value: { items: Row[]; nextCursor: null; hasMore: false }) => void;
+  const queryFn = vi.fn()
+    .mockResolvedValueOnce({ items: [row("a")], nextCursor: 5, hasMore: true })
+    .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+  const { result } = renderHook(() => useInfinitePages({ queryKey: ["concurrent"], queryFn, getId: rowId, auto: false }), { wrapper: wrapper() });
+  await waitFor(() => expect(result.current.hasMore).toBe(true));
+  act(() => {
+    result.current.loadMore();
+    result.current.loadMore();
+    result.current.loadMore();
+  });
+  expect(queryFn).toHaveBeenCalledTimes(2);
+  await act(async () => finish({ items: [row("b")], nextCursor: null, hasMore: false }));
+  await waitFor(() => expect(result.current.items.map(rowId)).toEqual(["a", "b"]));
+});

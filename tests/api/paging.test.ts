@@ -5,6 +5,18 @@ import type { CursorPage } from "../../src/types/api";
 const page = (over: Partial<CursorPage<unknown>>): CursorPage<unknown> => ({ items: [], nextCursor: null, hasMore: true, ...over });
 
 describe("nextPageParam", () => {
+  it("stops a repeated opaque continuation even if the numeric cursor changed", () => {
+    expect(nextPageParam(page({ nextCursor: 9, nextPageCursor: "same" }), [], undefined, [undefined, { cursor: 5, pageCursor: "same" }])).toBeUndefined();
+  });
+
+  it("permits different opaque continuations sharing the same timestamp", () => {
+    expect(nextPageParam(page({ nextCursor: 5, nextPageCursor: "new" }), [], undefined, [{ cursor: 5, pageCursor: "old" }])).toEqual({ cursor: 5, pageCursor: "new" });
+  });
+
+  it("detects repeated structured legacy cursors regardless of property order", () => {
+    expect(nextPageParam({ items: [], nextCursor: { id: 3, lastSeen: 9 }, hasMore: true }, [], undefined, [{ cursor: { lastSeen: 9, id: 3 } }])).toBeUndefined();
+  });
+
   it("sends both cursors when the server returns both", () => {
     expect(nextPageParam(page({ nextCursor: 5, nextPageCursor: "v1:5000:ab" }))).toStrictEqual({ cursor: 5, pageCursor: "v1:5000:ab" });
   });

@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
+import { useReactTable, getCoreRowModel, type ColumnDef } from "@tanstack/react-table";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -36,7 +38,7 @@ function localTime(ms: number) {
 function ObserverSelect({ label, value, onChange, excludeId }: { label: string; value: string; onChange: (id: string) => void; excludeId?: string }) {
   const { t } = useTranslation();
   const selected = useQuery({
-    queryKey: ["observer", value], queryFn: () => getObserver(value),
+    queryKey: ["observer", value], queryFn: ({ signal }) => getObserver(value, signal),
     enabled: OBSERVER_UUID.test(value), staleTime: 30_000, retry: false,
   });
   return (
@@ -49,21 +51,18 @@ function ObserverSelect({ label, value, onChange, excludeId }: { label: string; 
 
 function ComparisonForm({ initial, onCompare }: { initial: Selection | null; onCompare: (value: Selection) => void }) {
   const { t } = useTranslation();
-  const [a, setA] = useState(initial?.observerA ?? "");
-  const [b, setB] = useState(initial?.observerB ?? "");
-  const [since, setSince] = useState(() => localTime(initial?.since ?? Math.floor((Date.now() - 86_400_000) / 60_000) * 60_000));
-  const [until, setUntil] = useState(() => localTime(initial?.until ?? Math.floor(Date.now() / 60_000) * 60_000));
-  const [error, setError] = useState<string | null>(null);
+  const [defaults] = useState(() => ({ a: initial?.observerA ?? "", b: initial?.observerB ?? "", since: localTime(initial?.since ?? Math.floor((Date.now() - 86_400_000) / 60_000) * 60_000), until: localTime(initial?.until ?? Math.floor(Date.now() / 60_000) * 60_000) }));
+  const parse = (value: typeof defaults): Selection => ({ observerA: value.a.toLowerCase(), observerB: value.b.toLowerCase(), since: new Date(value.since).getTime(), until: new Date(value.until).getTime() });
+  const form = useForm({ defaultValues: defaults, validators: { onSubmit: ({ value }) => validation(parse(value)) ?? undefined }, onSubmit: ({ value }) => onCompare(parse(value)) });
+  const { a, b, since, until } = useStore(form.store, (state) => state.values);
+  const error = useStore(form.store, (state) => state.errorMap.onSubmit);
+  const setA = (value: string) => form.setFieldValue("a", value);
+  const setB = (value: string) => form.setFieldValue("b", value);
+  const setSince = (value: string) => form.setFieldValue("since", value);
+  const setUntil = (value: string) => form.setFieldValue("until", value);
   const [retainedSince] = useState(() => Date.now() - RETENTION_HINT_MS);
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    const value = { observerA: a.toLowerCase(), observerB: b.toLowerCase(), since: new Date(since).getTime(), until: new Date(until).getTime() };
-    const message = validation(value);
-    setError(message);
-    if (!message) onCompare(value);
-  }
   return (
-    <form onSubmit={submit} className="space-y-3" noValidate>
+    <form onSubmit={(e) => { e.preventDefault(); void form.handleSubmit(); }} className="space-y-3" noValidate>
       <div className="grid gap-3 md:grid-cols-2">
         <ObserverSelect label={t("observerCompare.observerA")} value={a} onChange={setA} excludeId={b} />
         <ObserverSelect label={t("observerCompare.partner")} value={b} onChange={setB} excludeId={a} />
@@ -101,11 +100,11 @@ export function CompareObserversTab() {
     retry: false, staleTime: 30_000, refetchOnWindowFocus: false,
   });
   const observerA = useQuery({
-    queryKey: ["observer", selection?.observerA], queryFn: () => getObserver(selection!.observerA),
+    queryKey: ["observer", selection?.observerA], queryFn: ({ signal }) => getObserver(selection!.observerA, signal),
     enabled: selection !== null, staleTime: 30_000, retry: false,
   });
   const observerB = useQuery({
-    queryKey: ["observer", selection?.observerB], queryFn: () => getObserver(selection!.observerB),
+    queryKey: ["observer", selection?.observerB], queryFn: ({ signal }) => getObserver(selection!.observerB, signal),
     enabled: selection !== null, staleTime: 30_000, retry: false,
   });
   function compare(value: Selection) {
@@ -121,11 +120,17 @@ export function CompareObserversTab() {
     });
   }
   const data = result.data;
-  const groups = data ? [
+  const groups = useMemo(() => data ? [
     { name: t("observerCompare.onlyA"), count: data.onlyA, color: "var(--color-primary)" },
     { name: t("observerCompare.both"), count: data.both, color: "var(--color-green)" },
     { name: t("observerCompare.onlyB"), count: data.onlyB, color: "var(--color-secondary)" },
-  ] : [];
+  ] : [], [data, t]);
+  const columns = useMemo<ColumnDef<(typeof groups)[number]>[]>(() => [
+    { accessorKey: "name", header: t("observerCompare.heardBy") },
+    { accessorKey: "count", header: t("observerCompare.packets") },
+    { id: "share", header: t("observerCompare.percentUnion"), accessorFn: (row) => data?.totalPackets ? row.count / data.totalPackets * 100 : 0 },
+  ], [data?.totalPackets, t]);
+  const table = useReactTable({ data: groups, columns, getRowId: (row) => row.name, getCoreRowModel: getCoreRowModel() });
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-col gap-3.5 p-4">
       <SectionInfo text={t("observerCompare.retainedWindow")} />
@@ -143,8 +148,8 @@ export function CompareObserversTab() {
           {data.totalPackets === 0 ? <p className="text-sm text-text-muted">{t("observerCompare.emptyRegion")}</p> : <>
             <div aria-hidden className="mb-4 flex h-5 overflow-hidden rounded">{groups.map((g) => <div key={g.name} style={{ width: `${g.count / data.totalPackets * 100}%`, background: g.color }} />)}</div>
             <table className="w-full text-left text-sm tabular-nums" aria-label={t("observerCompare.tableLabel")}>
-              <thead className="text-text-muted"><tr><th scope="col">{t("observerCompare.heardBy")}</th><th scope="col" className="text-right">{t("observerCompare.packets")}</th><th scope="col" className="text-right">{t("observerCompare.percentUnion")}</th></tr></thead>
-              <tbody>{groups.map((g) => <tr key={g.name} className="border-t border-border"><th scope="row" className="py-2 font-normal text-text-normal"><span aria-hidden className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: g.color }} />{g.name}</th><td className="text-right">{g.count.toLocaleString()}</td><td className="text-right">{(g.count / data.totalPackets * 100).toFixed(1)}%</td></tr>)}</tbody>
+              <thead className="text-text-muted"><tr>{table.getFlatHeaders().map((header) => <th key={header.id} scope="col" className={header.column.id === "name" ? "" : "text-right"}>{String(header.column.columnDef.header)}</th>)}</tr></thead>
+              <tbody>{table.getRowModel().rows.map((row) => <tr key={row.id} className="border-t border-border"><th scope="row" className="py-2 font-normal text-text-normal"><span aria-hidden className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: row.original.color }} />{row.original.name}</th><td className="text-right">{row.getValue<number>("count").toLocaleString()}</td><td className="text-right">{row.getValue<number>("share").toFixed(1)}%</td></tr>)}</tbody>
             </table>
           </>}
         </>}
