@@ -12,7 +12,7 @@ import { useChartColors } from "./chartTheme";
 type Axis = { type?: string; data?: (string | number)[]; inverse?: boolean; min?: number; max?: number; scale?: boolean; axisLabel?: { show?: boolean; formatter?: string } };
 type Series = { type?: string; name?: string; data?: unknown[]; stack?: string; connectNulls?: boolean; symbol?: string; showSymbol?: boolean; areaStyle?: { color?: unknown; opacity?: number }; lineStyle?: { color?: string; width?: number; type?: string }; itemStyle?: { color?: string }; radius?: string | number | (string | number)[]; label?: { show?: boolean }; markLine?: unknown; markArea?: unknown; yAxisIndex?: number; xAxisIndex?: number };
 type Options = { xAxis?: Axis | Axis[]; yAxis?: Axis | Axis[]; series?: Series | Series[]; legend?: unknown; dataZoom?: unknown; visualMap?: unknown; aria?: { label?: { description?: string } } };
-type Datum = { id: string; category: string; x: number; value: number | null; name: string; color: string; index: number; raw: unknown };
+type Datum = { id: string; category: string; x: number; value: number | null; name: string; color: string; dataIndex: number; raw: unknown };
 const optionsOf = (option: EChartsOption) => option as unknown as Options;
 const seriesOf = (o: Options) => Array.isArray(o.series) ? o.series : o.series ? [o.series] : [];
 const number = (v: unknown): number | null => typeof v === "number" && Number.isFinite(v) ? v : null;
@@ -55,7 +55,7 @@ export function NativeStatChart({ option, className, style, onClick }: Props) {
     const rows = series.flatMap((s, i): Datum[] => (s.data ?? []).map((raw, index) => {
       const entry = item(raw);
       const tuple = Array.isArray(entry.value) ? entry.value : null;
-      return { id: i + ":" + index, index, raw, category: String(categories[index] ?? entry.name ?? index), x: number(tuple?.[0]) ?? index, value: number(tuple ? tuple[1] : entry.value), name: label(s, i), color: entry.itemStyle?.color || color(s, i) };
+      return { id: i + ":" + index, dataIndex: index, raw, category: String(categories[index] ?? entry.name ?? index), x: number(tuple?.[0]) ?? index, value: number(tuple ? tuple[1] : entry.value), name: label(s, i), color: entry.itemStyle?.color || color(s, i) };
     }).filter((d) => !s.connectNulls || d.value !== null));
     const palette = { domain: series.map(label), range: series.map(color), ...(o.legend ? { legend: colorLegend() } : {}) };
     if (series[0]?.type === "pie") {
@@ -70,10 +70,10 @@ export function NativeStatChart({ option, className, style, onClick }: Props) {
       const names = categories.map(String);
       const bands = () => scaleBand<string>().domain(horizontal && yAxis?.inverse ? [...names].reverse() : names).padding(0.25);
       const layout = series.some((s) => s.stack) ? stack() : group();
-      return { kind: "cartesian" as const, chart: horizontal ? defineChart({
+      return horizontal ? { kind: "horizontal" as const, chart: defineChart({
         marks: [barX(rows, { x: "value", y: "category", z: "name", color: "name", fill: selectColor, key: "id", layout, maxThickness: 26 })],
         scales: { x: { scale: scaleLinear, nice: true, axis: xAxis?.axisLabel?.show === false ? false : {} }, y: { scale: bands } }, color: palette, theme, tooltip,
-      }) : defineChart({
+      }) } : { kind: "vertical" as const, chart: defineChart({
         marks: [barY(rows, { x: "category", y: "value", z: "name", color: "name", fill: selectColor, key: "id", layout, maxThickness: 28 })],
         scales: { x: { scale: bands }, y: { scale: scaleLinear, grid: true, nice: true } }, color: palette, theme, tooltip,
       }) };
@@ -86,7 +86,7 @@ export function NativeStatChart({ option, className, style, onClick }: Props) {
         return s.areaStyle ? [areaY(data, { x: "x", y1: 0, y2: "value", color: "name", key: "id", fill: typeof s.areaStyle.color === "string" ? s.areaStyle.color : paint, fillOpacity: s.areaStyle.opacity ?? 0.22 }), line] : [line];
       });
     const time = xAxis?.type === "time";
-    return { kind: "cartesian" as const, chart: defineChart({
+    return { kind: "line" as const, chart: defineChart({
       marks,
       scales: {
         x: { scale: typeof xAxis?.min === "number" && typeof xAxis.max === "number" ? scaleLinear().domain([xAxis.min, xAxis.max]) : scaleLinear, axis: { ticks: { count: 6, format: (v) => time ? new Date(v).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", timeZone: "UTC" }) : String(v) } } },
@@ -96,9 +96,13 @@ export function NativeStatChart({ option, className, style, onClick }: Props) {
     }) };
   }, [option, colors]);
   const ariaLabel = optionsOf(option).aria?.label?.description ?? seriesOf(optionsOf(option)).map((s) => s.name).filter(Boolean).join(", ");
+  const select = (point: { datum: { dataIndex: number; raw: unknown } } | null) => {
+    if (point) onClick?.({ dataIndex: point.datum.dataIndex, data: point.datum.raw });
+  };
   return <div ref={host} className={className} style={{ width: "100%", height: "100%", ...style }}>
-    {definition.kind === "pie"
-      ? <Chart definition={definition.chart} height={height} ariaLabel={ariaLabel} onSelect={(point) => { if (point) onClick?.({ dataIndex: point.datum.data.index, data: point.datum.data.raw }); }} />
-      : <Chart definition={definition.chart} height={height} ariaLabel={ariaLabel} onSelect={(point) => { if (point) onClick?.({ dataIndex: point.datum.index, data: point.datum.raw }); }} />}
+    {definition.kind === "pie" && <Chart definition={definition.chart} height={height} ariaLabel={ariaLabel} onSelect={select} />}
+    {definition.kind === "horizontal" && <Chart definition={definition.chart} height={height} ariaLabel={ariaLabel} onSelect={select} />}
+    {definition.kind === "vertical" && <Chart definition={definition.chart} height={height} ariaLabel={ariaLabel} onSelect={select} />}
+    {definition.kind === "line" && <Chart definition={definition.chart} height={height} ariaLabel={ariaLabel} onSelect={select} />}
   </div>;
 }

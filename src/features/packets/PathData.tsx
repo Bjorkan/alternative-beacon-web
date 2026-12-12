@@ -82,9 +82,7 @@ export function HopPopover({ hop, onViewNode, showSnr = true, children }: {
   }, [anchor]);
 
   // clear any pending close timer on unmount
-  useEffect(() => () => {
-    if (closeTimer.current != null) clearTimeout(closeTimer.current);
-  }, []);
+  useEffect(() => () => closer.cancel(), [closer]);
 
   // touch: a tap outside the block and its popover dismisses it
   useEffect(() => {
