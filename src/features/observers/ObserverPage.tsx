@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { beaconLocation } from "../../lib/beacon-location";
+import { useBeaconSearchParams as useSearchParams, useBeaconNavigate as useNavigate } from "../../lib/useBeaconLocation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { getBrokerSources } from "../../api/client";
@@ -71,7 +73,8 @@ export function ObserverPage({ wsManager, onAnalyzePacket, onViewNode }: { wsMan
   const scopeOptions = useScopes(scope);
   const typeOptions = directory.observerTypes;
   const observers = directory.observers;
-  const share = new URL(window.location.pathname, window.location.origin); share.search = params.toString();
+  const shareLocation = beaconLocation(params, window.location.pathname);
+  const share = new URL(shareLocation.pathname, window.location.origin); share.search = shareLocation.search;
   if (id) share.searchParams.set("range", range);
   if (comparing && until != null) share.searchParams.set("compareUntil", String(until));
   const select = (observer: string | null) => { setMinimized(false); setParams(observerDestination(params, observer, range)); };

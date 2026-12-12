@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { beaconLocation, readBeaconParams } from "../lib/beacon-location";
 import { useTranslation } from "react-i18next";
 import { VARIANT_CLASSES, COPY_STATE_VARIANT } from "./badge-utils";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
@@ -26,12 +27,16 @@ export function CopyLinkButton({
 
   const handleCopy = useCallback(() => {
     const url = new URL(window.location.href);
-    if (preserveParams) for (const key of [...url.searchParams.keys()]) if (!preserveParams.includes(key)) url.searchParams.delete(key);
+    const search = readBeaconParams(url);
+    if (preserveParams) for (const key of [...search.keys()]) if (!preserveParams.includes(key)) search.delete(key);
     const resolved = typeof params === "function" ? params() : params;
     for (const [key, value] of Object.entries(resolved)) {
-      if (value === null) url.searchParams.delete(key);
-      else url.searchParams.set(key, value);
+      if (value === null) search.delete(key);
+      else search.set(key, value);
     }
+    const location = beaconLocation(search, url.pathname);
+    url.pathname = location.pathname;
+    url.search = location.search;
     copy(url.toString());
   }, [params, preserveParams, copy]);
 

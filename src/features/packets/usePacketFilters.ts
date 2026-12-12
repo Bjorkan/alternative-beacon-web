@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useBeaconSearchParams as useSearchParams } from "../../lib/useBeaconLocation";
 import { useMemo, useCallback } from "react";
 import type { PacketFilterState, PacketServerFilter, SearchField } from "./types";
 import type { PacketSummary } from "../../types/api";

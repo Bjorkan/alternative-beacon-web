@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useBeaconSearchParams as useSearchParams } from "../../lib/useBeaconLocation";
 import { useTranslation } from "react-i18next";
 import { usePackets } from "./usePackets";
 import { usePacketDetail } from "./usePacketDetail";

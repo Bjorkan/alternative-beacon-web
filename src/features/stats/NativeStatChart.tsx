@@ -60,23 +60,23 @@ export function NativeStatChart({ option, className, style, onClick }: Props) {
     const palette = { domain: series.map(label), range: series.map(color), ...(o.legend ? { legend: colorLegend() } : {}) };
     if (series[0]?.type === "pie") {
       const data = rows.filter((d) => d.value !== null && d.value >= 0);
-      return defineChart({
+      return { kind: "pie" as const, chart: defineChart({
         marks: [polar({ radiusRatio: 0.86, marks: [radialArc(pie(data, { value: (d) => d.value ?? 0 }), { innerRadius: ({ radius }) => radius * (Array.isArray(series[0]?.radius) ? 0.58 : 0), color: "category", key: "id" })], scales: { angle: null, radius: null } })],
         scales: { x: null, y: null }, color: { domain: data.map((d) => d.category), range: data.map(selectColor), ...(o.legend ? { legend: colorLegend() } : {}) }, theme, tooltip,
-      });
+      }) };
     }
     if (series[0]?.type === "bar") {
       const horizontal = yAxis?.type === "category";
       const names = categories.map(String);
       const bands = () => scaleBand<string>().domain(horizontal && yAxis?.inverse ? [...names].reverse() : names).padding(0.25);
       const layout = series.some((s) => s.stack) ? stack() : group();
-      return horizontal ? defineChart({
+      return { kind: "cartesian" as const, chart: horizontal ? defineChart({
         marks: [barX(rows, { x: "value", y: "category", z: "name", color: "name", fill: selectColor, key: "id", layout, maxThickness: 26 })],
         scales: { x: { scale: scaleLinear, nice: true, axis: xAxis?.axisLabel?.show === false ? false : {} }, y: { scale: bands } }, color: palette, theme, tooltip,
       }) : defineChart({
         marks: [barY(rows, { x: "category", y: "value", z: "name", color: "name", fill: selectColor, key: "id", layout, maxThickness: 28 })],
         scales: { x: { scale: bands }, y: { scale: scaleLinear, grid: true, nice: true } }, color: palette, theme, tooltip,
-      });
+      }) };
     }
     const marks = series[0]?.stack ? [areaY(rows, { x: "x", y: "value", color: "name", z: "name", key: "id", layout: stack({ order: series.map(label) }), fillOpacity: 0.45 })] :
       series.flatMap((s, i) => {
@@ -86,14 +86,19 @@ export function NativeStatChart({ option, className, style, onClick }: Props) {
         return s.areaStyle ? [areaY(data, { x: "x", y1: 0, y2: "value", color: "name", key: "id", fill: typeof s.areaStyle.color === "string" ? s.areaStyle.color : paint, fillOpacity: s.areaStyle.opacity ?? 0.22 }), line] : [line];
       });
     const time = xAxis?.type === "time";
-    return defineChart({
+    return { kind: "cartesian" as const, chart: defineChart({
       marks,
       scales: {
         x: { scale: typeof xAxis?.min === "number" && typeof xAxis.max === "number" ? scaleLinear().domain([xAxis.min, xAxis.max]) : scaleLinear, axis: { ticks: { count: 6, format: (v) => time ? new Date(v).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", timeZone: "UTC" }) : String(v) } } },
         y: { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: (v) => yAxis?.axisLabel?.formatter?.replace("{value}", String(v)) ?? String(v) } } },
       },
       color: palette, theme, tooltip,
-    });
+    }) };
   }, [option, colors]);
-  return <div ref={host} className={className} style={{ width: "100%", height: "100%", ...style }}><Chart definition={definition} height={height} ariaLabel={optionsOf(option).aria?.label?.description ?? seriesOf(optionsOf(option)).map((s) => s.name).filter(Boolean).join(", ")} onSelect={(point) => { if (point) onClick?.({ dataIndex: point.datum.index, data: point.datum.raw }); }} /></div>;
+  const ariaLabel = optionsOf(option).aria?.label?.description ?? seriesOf(optionsOf(option)).map((s) => s.name).filter(Boolean).join(", ");
+  return <div ref={host} className={className} style={{ width: "100%", height: "100%", ...style }}>
+    {definition.kind === "pie"
+      ? <Chart definition={definition.chart} height={height} ariaLabel={ariaLabel} onSelect={(point) => { if (point) onClick?.({ dataIndex: point.datum.data.index, data: point.datum.data.raw }); }} />
+      : <Chart definition={definition.chart} height={height} ariaLabel={ariaLabel} onSelect={(point) => { if (point) onClick?.({ dataIndex: point.datum.index, data: point.datum.raw }); }} />}
+  </div>;
 }

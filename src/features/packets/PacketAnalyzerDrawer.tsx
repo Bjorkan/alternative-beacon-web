@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useBeaconSearchParams as useSearchParams } from "../../lib/useBeaconLocation";
 import { useTranslation } from "react-i18next";
 import { CloseButton } from "../../components/CloseButton";
 import { CopyLinkButton } from "../../components/CopyLinkButton";
