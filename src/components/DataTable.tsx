@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useReactTable, getCoreRowModel, getSortedRowModel, flexRender, functionalUpdate, type ColumnDef, type SortingState } from "@tanstack/react-table";
+import { useReactTable, getCoreRowModel, getSortedRowModel, functionalUpdate, type ColumnDef, type SortingState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { EmptyState } from "./EmptyState";
 import { SkeletonRows } from "./SkeletonRows";
@@ -263,7 +263,7 @@ function DataTableView<T>({ columns, rows, rowKey, selectedKey, onSelect, isLoad
                   onClick={onSelect ? () => row.toggleSelected() : undefined}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className={`px-4 py-2 ${columns.find((col) => (col.id ?? col.header) === cell.column.id)?.className ?? ""}`}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    <td key={cell.id} className={`px-4 py-2 ${columns.find((col) => (col.id ?? col.header) === cell.column.id)?.className ?? ""}`}>{columns.find((col) => (col.id ?? col.header) === cell.column.id)?.cell(row.original)}</td>
                   ))}
                 </tr>
               );

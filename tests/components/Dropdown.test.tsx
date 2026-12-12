@@ -21,7 +21,7 @@ describe("Dropdown", () => {
     fireEvent.click(screen.getByText("trigger"));
     expect(screen.getByTestId("dropdown-panel")).toBeInTheDocument();
 
-    fireEvent.keyDown(document.body, { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("button", { name: "trigger" }), { key: "Escape" });
     expect(screen.queryByTestId("dropdown-panel")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "trigger" })).toHaveFocus();
   });
@@ -53,12 +53,12 @@ describe("Dropdown", () => {
     fireEvent.click(screen.getByText("trigger"));
     expect(screen.getByTestId("dropdown-panel")).toBeInTheDocument();
 
-    fireEvent.keyDown(document.body, { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("button", { name: "trigger" }), { key: "Escape" });
     expect(screen.queryByTestId("dropdown-panel")).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
 
     // with the dropdown closed, Escape reaches the sheet
-    fireEvent.keyDown(document.body, { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("button", { name: "trigger" }), { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -66,7 +66,7 @@ describe("FilterSheet", () => {
         <div />
       </FilterSheet>,
     );
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("dialog", { name: "Filters" }), { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

@@ -36,13 +36,13 @@ export function TrafficHeatmapChart({ model, colors, height }: Props) {
   const definition = useMemo(() => {
     const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
     const data = model.heatmap.map(([hour, day, value]) => ({
-      hour: hours[hour!]!, day: model.days[day!]!, value: value!,
+      hour: hours[hour!]!, day: model.days[day!]!, value: value!, id: `${day}:${hour}`,
     }));
     const max = Math.max(1, model.peak?.total ?? 0);
     // Keep an explicit intensity channel and stable cell keys. A missing hour has no cell.
     return defineChart({
       marks: [cell(data, {
-        x: "hour", y: "day", key: (d) => d.day + ":" + d.hour,
+        x: "hour", y: "day", key: "id",
         fill: (d) => `color-mix(in srgb, ${colors.series[0]} ${Math.round(15 + 85 * d.value / max)}%, ${colors.bgSurface})`,
         inset: 1,
       })],

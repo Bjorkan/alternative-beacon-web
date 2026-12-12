@@ -46,6 +46,7 @@ export function schedulePage(fetch: () => void): () => void {
   if (wait <= 0) attempt();
   else deferred.maybeExecute();
   return () => {
+    if (cancelled) return;
     cancelled = true;
     deferred.cancel();
     if (!sent) releasePage();
