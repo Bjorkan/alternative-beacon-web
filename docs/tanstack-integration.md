@@ -14,9 +14,9 @@ The high-frequency RAF-batched WebSocket packet buffer deliberately stays outsid
 
 ## Library ownership
 
-- Table 8.21.3 owns row models, sorting, selection and visible cells in the shared DataTable, packet observations and traffic area tables. Virtual owns the viewport; server-sorted results stay in API order.
-- Form 1.33.6 owns search, observer lookup, alert editing and authentication/profile/telemetry field values and submission. Confirmation steps stay explicit UI state. Network mutations and secret handling remain separate; passwords are not stored in Query.
-- Charts 1.5.0 owns traffic visualizations and supported statistical chart rendering. Existing option builders are transitional data inputs; imperative network/zoom graphs and unsupported chart configurations still use an isolated ECharts fallback. No claim of full chart parity yet.
+- Table 8.21.3 owns row models, sorting, selection and visible cells in the shared DataTable, packet observations, observer comparisons and traffic area tables. Virtual owns the viewport; server-sorted results stay in API order.
+- Form 1.33.6 owns search, observer lookup and comparison, alert editing and authentication/profile/telemetry field values and submission. Confirmation steps stay explicit UI state. Network mutations and secret handling remain separate; passwords are not stored in Query.
+- Charts 1.5.0 owns traffic visualizations, KPI sparklines and reporting strips (static scene/SVG), Atlas expanded time-series with native zoom/pan, the large mesh's settled force-layout computation in the existing worker, and supported statistical chart rendering. Existing option builders are transitional data inputs; live, draggable network graphs and unsupported chart configurations still use an isolated ECharts fallback. No claim of full chart parity yet.
 - Pacer 0.23.1 owns debounce timers, observer search, flash/clipboard notifications, hop popover delays and shared rolling request admission; the deployment-specific burst and spacing policy is retained.
 - Hotkeys 0.37.0 owns Escape bindings in the shared overlays, sheets, dropdowns, hop popovers and search inputs. Native focus trapping and ordinary control keyboard semantics remain separate.
 

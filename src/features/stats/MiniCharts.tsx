@@ -63,8 +63,8 @@ export function PresenceStrip({ hours, color }: { hours: boolean[]; color: strin
     });
     const definition = defineChart({
       marks: [
-        rect([{ start: 0, end: hours.length }], { id: "presence-baseline", x1: "start", x2: "end", y1: 0.475, y2: 0.525, fill: color, fillOpacity: 0.25, inset: 0 }),
-        rect(runs, { id: "presence", x1: "start", x2: "end", y1: 0.3, y2: 0.7, fill: color, key: "start", inset: 0 }),
+        rect([{ start: 0, end: hours.length }], { id: "presence-baseline", x1: "start", x2: "end", y1: () => 0.475, y2: () => 0.525, fill: color, fillOpacity: 0.25, inset: 0 }),
+        rect(runs, { id: "presence", x1: "start", x2: "end", y1: () => 0.3, y2: () => 0.7, fill: color, key: "start", inset: 0 }),
       ],
       scales: { x: { scale: scaleLinear().domain([0, hours.length]) }, y: { scale: scaleLinear().domain([0, 1]) } },
       margin: 0, guides: false,

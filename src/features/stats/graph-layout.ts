@@ -7,7 +7,7 @@ export interface ForceLayoutInput {
   repulsion: number;
   edgeLength: number;
   gravity: number;
-  friction: number; // starting value; cools by 0.992 a step and stops below 0.01, as in ECharts
+  friction: number; // retained worker input compatibility; Charts owns its simulation cooling
   rect: { x: number; y: number; width: number; height: number }; // random start box; gravity pulls to its centre
   seed: number;
 }

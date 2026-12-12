@@ -46,7 +46,7 @@ export function TileSeriesChart({ points, metric, color, spec, missing }: { poin
         dot(known, { id: "samples", x: "time", y: "value", key: "id", fill: color, r: 2 }),
       ],
       scales: {
-        x: { scale: scaleLinear().domain([window.start, window.end]), axis: { ticks: { count: 6, format: (value) => utc.format(value) } } },
+        x: { scale: scaleLinear().domain([extent.start, extent.end]), viewport: { domain: [window.start, window.end] }, axis: { ticks: { count: 6, format: (value) => utc.format(value) } } },
         y: { scale: scaleLinear().domain([spec.zero ? Math.min(0, min) : min - padding, Math.max(spec.zero ? 0 : min, max + padding)]), grid: true, axis: { label: spec.unit, ticks: { format: (value) => spec.axis?.(value) ?? String(Number(value.toPrecision(4))) } } },
       },
       theme: { foreground: colors.textNormal, muted: colors.textMuted, grid: colors.borderSubtle, background: "transparent" },
