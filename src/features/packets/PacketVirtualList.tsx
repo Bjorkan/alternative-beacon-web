@@ -53,13 +53,18 @@ export function PacketVirtualList({
   const atTopRef = useRef(true);
   const prevFirstKeyRef = useRef<string | undefined>(packets[0]?.packetHash);
 
+  // Desktop and mobile rows have different heights. Keep separate measurement keys.
+  const getItemKey = useCallback((index: number) => {
+    const hash = packets[index]?.packetHash;
+    return hash === undefined ? index : `${isMobile ? "card" : "row"}:${hash}`;
+  }, [packets, isMobile]);
   const virtualizer = useVirtualizer({
     count: packets.length,
     getScrollElement: () => parentRef.current,
     // a collapsed row: one grid line on desktop, a taller card below md. Expanded rows are remeasured.
     estimateSize: () => (isMobile ? 64 : 37),
     overscan: 10,
-    getItemKey: (index) => packets[index]?.packetHash ?? index,
+    getItemKey,
   });
 
   // The list is frozen at the data layer while scrolled away, so there's nothing to compensate

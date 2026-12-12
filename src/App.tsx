@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { RegionProvider, useRegion, useRegionSelection } from "./hooks/useRegion";
 import {
   ALL_REGIONS,
@@ -34,7 +34,7 @@ import { ChannelList } from "./features/channels/ChannelList";
 import { EmptyState } from "./components/EmptyState";
 import { usePacketDetail } from "./features/packets/usePacketDetail";
 import { WsManager } from "./api/ws-manager";
-import { queryRetryDefaults } from "./api/rate-limit";
+import { queryClient } from "./lib/query-client";
 import { WS_URL, ENABLED_TABS } from "./lib/constants";
 import { prefetchStatsTab } from "./features/stats/prefetch";
 import { asStatsRange, asStatsTab } from "./features/stats/stats-url";
@@ -53,15 +53,6 @@ const StatsOverview = lazy(() => import("./features/stats/StatsOverview").then((
 const AccountViews = lazy(() => import("./features/account/AccountViews").then((m) => ({ default: m.AccountViews })));
 
 // global singletons
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      ...queryRetryDefaults,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
 
 const wsManager = new WsManager(WS_URL);
 

@@ -104,6 +104,7 @@ function statsRegionParams(r: StatsRegion): { iatas?: string; region?: string } 
 export function getPackets(
   iatas: string[] | undefined,
   params?: { cursor?: number; pageCursor?: string; limit?: number; payloadTypes?: number[]; routeTypes?: number[]; scopes?: string[]; hashPrefix?: string },
+  signal?: AbortSignal,
 ): Promise<CursorPage<PacketSummary>> {
   if (noIatas(iatas)) return Promise.resolve(emptyPage());
   return request("/packets", {
@@ -115,7 +116,7 @@ export function getPackets(
     routeTypes: params?.routeTypes?.length ? params.routeTypes.join(",") : undefined,
     scopes: params?.scopes?.length ? params.scopes.join(",") : undefined,
     hashPrefix: params?.hashPrefix,
-  });
+  }, signal);
 }
 
 export function getPacketDetail(packetHash: string, signal?: AbortSignal): Promise<PacketDetail> {
@@ -211,9 +212,9 @@ export async function getBrokerSources(): Promise<BrokerSource[]> {
 
 // Transport scope names (e.g. "#bc", "#west") for the scope filter dropdowns. With IATAs the server
 // returns only that region's scopes (manual config + its MeshMapper catalogue); bare, every stored name.
-export function getScopes(iatas?: string[]): Promise<string[]> {
+export function getScopes(iatas?: string[], signal?: AbortSignal): Promise<string[]> {
   if (noIatas(iatas)) return Promise.resolve([]);
-  return request("/scopes", { iatas: iatasParam(iatas) });
+  return request("/scopes", { iatas: iatasParam(iatas) }, signal);
 }
 
 // Wrap a bare-array endpoint into a CursorPage so it can drive the cursor-paginated hooks. A page that
@@ -409,9 +410,9 @@ export function getNode(nodeId: string, signal?: AbortSignal): Promise<Node> {
   return request(`/nodes/${nodeId}`, undefined, signal);
 }
 
-export function getLatestNodeTelemetry(iatas: string[] | undefined): Promise<{ generatedAt: number; items: NodeLatestReading[] }> {
+export function getLatestNodeTelemetry(iatas: string[] | undefined, signal?: AbortSignal): Promise<{ generatedAt: number; items: NodeLatestReading[] }> {
   if (noIatas(iatas)) return Promise.resolve({ generatedAt: Date.now(), items: [] });
-  return request("/nodes/telemetry/latest", { iatas: iatasParam(iatas) });
+  return request("/nodes/telemetry/latest", { iatas: iatasParam(iatas) }, signal);
 }
 
 export function getNodeObservations(

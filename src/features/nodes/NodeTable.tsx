@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { queryKeys } from "../../lib/query-keys";
 import { getNodesPage } from "../../api/client";
 import { useRegion } from "../../hooks/useRegion";
 import { useScopes } from "../../hooks/useScopes";
@@ -253,7 +254,7 @@ export function NodeTable({ wsManager, selectedNodeId, onSelectNode }: NodeTable
       // the event rides on an advert just heard, so its row's Last heard becomes now; no row moves
       queryClient.setQueryData<InfiniteData<CursorPage<NodeSummary>>>(queryKey, (old) => patchNodePages(old, data, Date.now()));
       if (selectedNodeId === data.nodeId) {
-        queryClient.invalidateQueries({ queryKey: ["node", data.nodeId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.node(data.nodeId), exact: true });
       }
       // a node that just became a poller (Yes) can't join a filtered list by patching; refetch this exact
       // query (one per burst) so the server applies the other filters and the sort

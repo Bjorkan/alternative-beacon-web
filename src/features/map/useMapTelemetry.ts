@@ -1,17 +1,12 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getLatestNodeTelemetry } from "../../api/client";
+import { mapTelemetryQuery } from "../../lib/query-options";
 import type { NodeLatestReading } from "../nodes/types";
 
 const EMPTY = new Map<string, NodeLatestReading>();
 
-// Latest polled reading per node for the selected region, refetched every 5 minutes while on.
+// Latest readings use a single region-scoped cache and abort on a change of region.
 export function useMapTelemetry(selectedIatas: string[] | undefined, regionKey: string, enabled: boolean): Map<string, NodeLatestReading> {
-  const { data } = useQuery({
-    queryKey: ["map-telemetry", regionKey],
-    queryFn: () => getLatestNodeTelemetry(selectedIatas),
-    enabled,
-    refetchInterval: 300_000,
-  });
+  const { data } = useQuery({ ...mapTelemetryQuery(regionKey, selectedIatas), enabled });
   return useMemo(() => (enabled && data ? new Map(data.items.map((r) => [r.nodeId, r])) : EMPTY), [enabled, data]);
 }

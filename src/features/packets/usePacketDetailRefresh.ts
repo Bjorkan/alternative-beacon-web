@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "../../lib/query-keys";
 
 export const DETAIL_REFRESH_MS = 5_000;
 
@@ -11,7 +12,7 @@ export function usePacketDetailRefresh(hash: string | null): (packetHash: string
 
   useEffect(() => {
     if (!hash) return;
-    const filters = { queryKey: ["packet-detail", hash], exact: true };
+    const filters = { queryKey: queryKeys.packetDetail(hash), exact: true };
     const options = { cancelRefetch: false };
     let lastStart = Date.now(); // opening the row fetches it
     let pending = false;

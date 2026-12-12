@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from "react";
-import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient, hashKey, type InfiniteData } from "@tanstack/react-query";
 import { getPackets } from "../../api/client";
 import { isRateLimited } from "../../api/rate-limit";
 import { fetchPage, nextPageParam } from "../../api/paging";
@@ -8,6 +8,7 @@ import type { WsPacketObservation, WsLagged } from "../../types/ws";
 import type { CursorPage, PacketSummary, PageParam } from "../../types/api";
 import type { PacketServerFilter } from "./types";
 import { LIVE_BUFFER_CAP } from "../../lib/constants";
+import { queryKeys } from "../../lib/query-keys";
 
 // merge and deduplicate live + paginated packets
 
@@ -137,6 +138,10 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
   const queryClient = useQueryClient();
   const [store] = useState(() => new LivePacketStore());
   const [laggedCount, setLaggedCount] = useState(0);
+  const historyKey = useMemo(() => queryKeys.packets(regionKey, serverFilter), [regionKey, serverFilter]);
+  const recoveryKey = useMemo(() => queryKeys.packetRecovery(regionKey, serverFilter), [regionKey, serverFilter]);
+  // Cancel an obsolete recovery when the region/filter changes or the view is left.
+  useEffect(() => () => { void queryClient.cancelQueries({ queryKey: recoveryKey, exact: true }); }, [queryClient, recoveryKey]);
 
   const [prevRegionKey, setPrevRegionKey] = useState(regionKey);
   const regionChanged = prevRegionKey !== regionKey;
@@ -199,48 +204,54 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
     async (data: WsLagged): Promise<void> => {
       setLaggedCount((prev) => prev + data.droppedCount);
       // while the API is throttling us the refetch would only 429; the next lag notice or remount heals it
-      if (isRateLimited()) return;
-      const key = serverFilter ? ["packets", regionKey, serverFilter] : ["packets", regionKey];
+      if (pending || isRateLimited()) return;
+      const key = historyKey;
       const cached = queryClient.getQueryData<InfiniteData<CursorPage<PacketSummary>>>(key);
       if (!cached?.pages.length) {
-        await queryClient.resetQueries({ queryKey: ["packets", regionKey] });
+        await queryClient.resetQueries({ queryKey: key, exact: true }, { cancelRefetch: false });
         return;
       }
       const generation = store.generation;
       let newest: CursorPage<PacketSummary>;
       try {
-        newest = await getPackets(iatas, { ...serverFilter });
+        newest = await queryClient.fetchQuery({
+          queryKey: recoveryKey,
+          queryFn: ({ signal }) => getPackets(iatas, { ...serverFilter }, signal),
+          staleTime: 0, gcTime: 0, retry: false,
+        });
       } catch {
         return; // keep what is shown; the next notice or remount heals the gap
       }
       if (store.generation !== generation) return;
-      const shown = new Set(flattenPages(cached).map((p) => p.packetHash));
+      const current = queryClient.getQueryData<InfiniteData<CursorPage<PacketSummary>>>(key);
+      const shown = new Set(flattenPages(current ?? cached).map((p) => p.packetHash));
       const known = (p: PacketSummary) => shown.has(p.packetHash) || store.has(p.packetHash);
       if (newest.items.some(known)) {
         for (const p of [...newest.items].reverse()) if (!known(p)) store.pushOrUpdate(p);
       } else {
+        await queryClient.cancelQueries({ queryKey: key, exact: true });
+        if (store.generation !== generation) return;
         queryClient.setQueryData<InfiniteData<CursorPage<PacketSummary>>>(key, { pages: [newest], pageParams: [undefined] });
       }
       // other filter variants of this region can't be patched, so they start over when next shown
-      const active = JSON.stringify(key);
-      await queryClient.resetQueries({ queryKey: ["packets", regionKey], predicate: (q) => JSON.stringify(q.queryKey) !== active });
+      const active = hashKey(key);
+      await queryClient.resetQueries({ queryKey: queryKeys.packetRegion(regionKey), predicate: (q) => q.queryHash !== active });
     },
-    [queryClient, regionKey, serverFilter, iatas, store],
+    [queryClient, regionKey, serverFilter, iatas, store, pending, historyKey, recoveryKey],
   );
 
   // The WS handler is down whenever this tab is unmounted, so cached history may hide a gap right
   // where the live buffer begins. Refresh the first page on mount to close it (prefix match:
   // filtered variants included).
   useEffect(() => {
-    queryClient.resetQueries({ queryKey: ["packets", regionKey] });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only; region changes refetch via the key
-  }, []);
+    if (!pending) void queryClient.resetQueries({ queryKey: queryKeys.packetRegion(regionKey), predicate: (q) => q.state.data !== undefined });
+  }, [queryClient, regionKey, pending]);
 
   const dismissLagged = useCallback(() => setLaggedCount(0), []);
 
   const {
     data: history,
-    fetchNextPage,
+    fetchNextPage: fetchOlder,
     hasNextPage,
     isFetching,
     isFetchingNextPage,
@@ -250,15 +261,17 @@ export function usePackets(frozen: boolean = false, serverFilter: PacketServerFi
   } = useInfiniteQuery({
     // The unfiltered key must stay 2-element so its cached entry survives filter toggling; the
     // lagged/mount resets above match both shapes by prefix.
-    queryKey: serverFilter ? ["packets", regionKey, serverFilter] : ["packets", regionKey],
+    queryKey: historyKey,
     // first load and every scroll page are the default 50; getPackets fills in the limit
-    queryFn: ({ pageParam }) =>
-      fetchPage(pageParam, (page) => getPackets(iatas, { cursor: page?.cursor, pageCursor: page?.pageCursor, ...serverFilter })),
+    queryFn: ({ pageParam, signal }) =>
+      fetchPage(pageParam, (page) => getPackets(iatas, { cursor: page?.cursor, pageCursor: page?.pageCursor, ...serverFilter }, signal)),
     getNextPageParam: nextPageParam,
     initialPageParam: undefined as PageParam<number> | undefined,
     staleTime: Infinity,
     enabled: !pending,
   });
+
+  const fetchNextPage = useCallback(() => fetchOlder({ cancelRefetch: false }), [fetchOlder]);
 
   const allPackets = useMemo(
     () => dedup([...displayBuffer, ...flattenPages(history)]),

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getScopes } from "../api/client";
+import { scopesQuery } from "../lib/query-options";
 import { useRegion } from "./useRegion";
 
 // Scope names for the filter dropdowns, limited to the selected region ("All" lists every scope).
@@ -9,10 +9,8 @@ import { useRegion } from "./useRegion";
 export function useScopes(keep?: string | string[]): string[] {
   const { iatas, regionKey, isResolved } = useRegion();
   const { data } = useQuery({
-    queryKey: ["scopes", regionKey],
-    queryFn: () => getScopes(iatas),
+    ...scopesQuery(regionKey, iatas),
     enabled: isResolved !== false,
-    staleTime: 5 * 60_000,
   });
 
   const kept = typeof keep === "string" ? keep : keep?.join("\n");

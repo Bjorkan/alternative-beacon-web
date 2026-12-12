@@ -329,3 +329,13 @@ describe("useInfinitePages", () => {
     expect(result.current.isPaging).toBe(false);
   });
 });
+
+ it("stops automatic paging when a server repeats its continuation", async () => {
+  const queryFn = vi.fn()
+    .mockResolvedValueOnce({ items: [row("a")], nextCursor: 5, hasMore: true })
+    .mockResolvedValueOnce({ items: [row("b")], nextCursor: 5, hasMore: true });
+  const { result } = renderHook(() => useInfinitePages({ queryKey: ["repeat-cursor"], queryFn, getId: rowId }), { wrapper: wrapper() });
+  await waitFor(() => expect(result.current.items.map((item) => item.id)).toEqual(["a", "b"]));
+  expect(result.current.hasMore).toBe(false);
+  expect(queryFn).toHaveBeenCalledTimes(2);
+});

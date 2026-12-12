@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
-import { getObserverDirectoryPage, getServerInfo } from "../../api/client";
+import { getObserverDirectoryPage } from "../../api/client";
 import { isBelowVersion } from "../../lib/version";
 import { API_BASE } from "../../lib/constants";
+import { serverInfoQuery } from "../../lib/query-options";
 import { useWsObserverStatusHandler } from "../../hooks/useWsHandlers";
 import { useStatsRegion } from "../stats/useStats";
 import type { ObserverDirectoryItem, ObserverDirectoryPage, ObserverDirectorySort } from "./types";
@@ -28,11 +29,8 @@ export function useObserverDirectory(wsManager: WsManager, options: ObserverDire
   const queryClient = useQueryClient();
   // The version gate has already loaded /info; sharing its query keeps it from delaying the list.
   const info = useQuery({
-    queryKey: ["server-info"],
-    queryFn: getServerInfo,
+    ...serverInfoQuery(),
     enabled: isResolved !== false,
-    staleTime: 60_000,
-    retryDelay,
   });
   // a server without /info predates the directory
   const noInfo = (info.error as { status?: unknown } | null)?.status === 404;
@@ -93,10 +91,10 @@ export function useObserverDirectory(wsManager: WsManager, options: ObserverDire
     }
     return rows;
   }, [list.data]);
-  const { fetchNextPage, hasNextPage, isFetching } = list;
+  const { fetchNextPage, hasNextPage, fetchStatus } = list;
   const loadMore = useCallback(async () => {
-    if (hasNextPage && !isFetching) await fetchNextPage({ cancelRefetch: false });
-  }, [fetchNextPage, hasNextPage, isFetching]);
+    if (hasNextPage && fetchStatus === "idle") await fetchNextPage({ cancelRefetch: false });
+  }, [fetchNextPage, hasNextPage, fetchStatus]);
   const refresh = async () => {
     restartedKey.current = null;
     await queryClient.resetQueries({ queryKey, exact: true });
