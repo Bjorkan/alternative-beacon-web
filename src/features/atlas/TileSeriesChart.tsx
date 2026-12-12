@@ -52,7 +52,7 @@ export function TileSeriesChart({ points, metric, color, spec, missing }: { poin
       theme: { foreground: colors.textNormal, muted: colors.textMuted, grid: colors.borderSubtle, background: "transparent" },
       controls: [zoomX({
         window: controlledSignal<Window, ZoomXChange<number>>(window, setSelection),
-        extent, scaleExtent: [1, 32], ariaLabel: metric, format: (value) => utc.format(value),
+        extent: [extent.start, extent.end], scaleExtent: [1, 32], ariaLabel: metric, format: (value) => utc.format(value),
       })],
       tooltip: { use: tooltip, format: (point) => utc.format(point.datum.time) + " · " + (point.datum.value === null ? missing : spec.format(point.datum.value)) },
     });

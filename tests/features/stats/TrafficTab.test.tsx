@@ -106,6 +106,6 @@ it("draws hourly sparks for observations, areas and the busiest hour, and a pres
   query.data = [at(10, "YOW", 5), at(11, "YOW", 9), at(11, "YUL", 2), at(12, "YOW", 3)];
   const { container } = render(<TrafficTab range="24h" />);
   expect(container.querySelectorAll("polyline")).toHaveLength(3);
-  expect(container.querySelectorAll("[data-peak]")).toHaveLength(1);
-  expect(container.querySelectorAll("rect")).toHaveLength(1);
+  expect(container.querySelectorAll('circle[data-ts-key^="spark-peak:"]')).toHaveLength(1);
+  expect(container.querySelectorAll('g[data-ts-key="presence"] rect')).toHaveLength(1);
 });
