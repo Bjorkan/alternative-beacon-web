@@ -60,7 +60,7 @@ function SettingToggle({ label, ariaLabel, checked, onChange, disabled = false, 
         <span>{label}</span>
         <input type="checkbox" className="size-4 shrink-0 accent-primary cursor-inherit" aria-label={ariaLabel ?? label}
           checked={checked} disabled={disabled} aria-describedby={note ? noteId : undefined}
-          onChange={(event) => onChange(event.currentTarget.checked)} />
+          onChange={(event) => { if (!disabled) onChange(event.currentTarget.checked); }} />
       </label>
       {note && <p id={noteId} className="pb-1 text-xs text-text-muted">{note}</p>}
       {children}
