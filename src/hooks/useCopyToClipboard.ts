@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+import { Debouncer } from "@tanstack/pacer";
 
 export type CopyState = "idle" | "copied" | "failed";
 
@@ -6,20 +8,19 @@ export type CopyState = "idle" | "copied" | "failed";
 // context (plain http), so the call goes through a promise executor to turn that throw into a rejection.
 export function useCopyToClipboard(): { state: CopyState; copy: (text: string) => void } {
   const [state, setState] = useState<CopyState>("idle");
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const [reset] = useState(() => new Debouncer(() => setState("idle"), { wait: 1500 }));
+  useEffect(() => () => reset.cancel(), [reset]);
 
   const copy = useCallback((text: string) => {
     const flash = (next: CopyState) => {
       setState(next);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setState("idle"), 1500);
+      reset.maybeExecute();
     };
     new Promise<void>((resolve) => resolve(navigator.clipboard.writeText(text))).then(
       () => flash("copied"),
       () => flash("failed"),
     );
-  }, []);
+  }, [reset]);
 
   return { state, copy };
 }

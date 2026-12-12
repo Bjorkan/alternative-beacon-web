@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useBeaconSearchParams as useSearchParams, useBeaconNavigate as useNavigate } from "lib/useBeaconLocation";
+import { useBeaconSearchParams as useSearchParams, useBeaconNavigate as useNavigate } from "./lib/useBeaconLocation";
 import { useTranslation } from "react-i18next";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { RegionProvider, useRegion, useRegionSelection } from "./hooks/useRegion";

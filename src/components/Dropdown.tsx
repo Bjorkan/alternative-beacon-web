@@ -32,7 +32,7 @@ export function Dropdown({ renderTrigger, align = "right", width = "w-48", fullW
     if (open && fullWidth) ref.current?.scrollIntoView?.({ block: "nearest" });
   }, [open, fullWidth]);
 
-  useHotkey("Escape", closeFromInside, { target: ref, enabled: open, ignoreInputs: false });
+  useHotkey("Escape", closeFromInside, { target: ref, enabled: open, ignoreInputs: false, preventDefault: true, stopPropagation: true });
 
   return (
     <div ref={ref} className={`relative ${fullWidth ? "w-full" : ""}`}>
